@@ -1,0 +1,14 @@
+{
+  "name": "cabra-da-peste-mascote",
+  "private": true,
+  "description": "Ferramentas para regenerar a cabra mascote (opcional — o site não precisa disto para funcionar).",
+  "scripts": {
+    "visualizador": "esbuild fonte/visualizador-3d.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof \"--banner:js=/* Cabra da Peste Studios — visualizador 3D da mascote (inclui three.js, licença MIT). Fonte: ferramentas/mascote/fonte/visualizador-3d.js */\" --outfile=../../assets/js/mascote/visualizador-3d.min.js",
+    "comprimir": "gltfpack -i cabra-bruta.glb -o ../../assets/mascote/cabra.glb -kn -c"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "gltfpack": "0.22.0",
+    "three": "0.170.0"
+  }
+}

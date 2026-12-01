@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estúdio da cabra — Cabra da Peste Studios</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #100d0b; color: #f3ead8; display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 100vh; }
+    #palco { position: relative; background: radial-gradient(circle at 50% 60%, #3a2216, #100d0b 70%); }
+    #palco.xadrez { background: repeating-conic-gradient(#2a2420 0 25%, #1f1a17 0 50%) 0 0 / 24px 24px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    aside { padding: 1.4rem; border-left: 1px solid #3b2616; display: grid; align-content: start; gap: 1rem; }
+    h1 { margin: 0; font-size: 1.3rem; } p { margin: 0; color: #cdbd9e; font-size: .9rem; }
+    label { display: grid; gap: .3rem; font-size: .85rem; color: #cdbd9e; }
+    select, button { font: inherit; padding: .6rem .8rem; border-radius: 6px; border: 1px solid #6e4427; background: #1b1612; color: #f3ead8; }
+    button { cursor: pointer; background: #d9622b; color: #170b05; font-weight: 700; border-color: #ec7d3f; }
+    button.sec { background: #1b1612; color: #f3ead8; border-color: #6e4427; }
+    #status { font-size: .85rem; color: #ddb963; min-height: 1.2em; }
+    code { background: #251e18; padding: .05em .3em; border-radius: 3px; }
+  </style>
+  <!-- three.js via CDN: esta página funciona só com um servidor local, sem instalar nada -->
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <div id="palco"></div>
+  <aside>
+    <h1>Estúdio da cabra</h1>
+    <p>Visualize e exporte a mascote gerada por <code>fonte/modelo-cabra.js</code>. Arraste para girar, role para aproximar.</p>
+    <label>Expressão <select id="exp"></select></label>
+    <label><span><input type="checkbox" id="xadrez"> mostrar transparência</span></label>
+    <button id="renders">Baixar as 16 imagens (WebP)</button>
+    <button id="glb" class="sec">Baixar modelo 3D (cabra-bruta.glb)</button>
+    <button id="enquadrar" class="sec">Voltar ao enquadramento do site</button>
+    <p id="status"></p>
+    <p>Coloque as imagens em <code>assets/mascote/renders/</code>. Para o GLB, veja <code>LEIA-ME.md</code> (comprimir com gltfpack é opcional, mas deixa o arquivo ~6x menor).</p>
+  </aside>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { criarCabra, criarCabraParaExportar, EXPRESSOES, aplicarExpressao, ENQUADRAMENTO } from './fonte/modelo-cabra.js';
+    import { criarLuzes } from './fonte/cena-estudio.js';
+
+    const palco = document.getElementById('palco');
+    const status = (t) => { document.getElementById('status').textContent = t; };
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x000000, 0);
+    palco.appendChild(renderer.domElement);
+    const cena = new THREE.Scene();
+    criarLuzes(cena, renderer);
+    status('Modelando a cabra…');
+    const cabra = criarCabra({ qualidade: 1 });
+    cena.add(cabra);
+    status('');
+    const camera = new THREE.PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 100);
+    const controles = new OrbitControls(camera, renderer.domElement);
+    function enquadrar() { camera.position.set(...ENQUADRAMENTO.posicao); controles.target.set(...ENQUADRAMENTO.alvo); controles.update(); }
+    enquadrar();
+    function tamanho() { const w = palco.clientWidth, h = palco.clientHeight; renderer.setSize(w, h, false); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    new ResizeObserver(tamanho).observe(palco);
+    tamanho();
+    renderer.setAnimationLoop(() => { controles.update(); renderer.render(cena, camera); });
+
+    const sel = document.getElementById('exp');
+    sel.innerHTML = Object.keys(EXPRESSOES).map((e) => `<option>${e}</option>`).join('');
+    sel.onchange = () => aplicarExpressao(cabra, EXPRESSOES[sel.value]);
+    aplicarExpressao(cabra, EXPRESSOES.neutra);
+    document.getElementById('xadrez').onchange = (e) => palco.classList.toggle('xadrez', e.target.checked);
+    document.getElementById('enquadrar').onclick = enquadrar;
+
+    const baixar = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+
+    document.getElementById('renders').onclick = async () => {
+      const W = 1280, H = 1600;
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.setClearColor(0x000000, 0);
+      r.setSize(W, H, false);
+      const cam = new THREE.PerspectiveCamera(ENQUADRAMENTO.fov, ENQUADRAMENTO.proporcao, 0.1, 100);
+      cam.position.set(...ENQUADRAMENTO.posicao); cam.lookAt(...ENQUADRAMENTO.alvo);
+      for (const nome of Object.keys(EXPRESSOES)) {
+        status(`Renderizando ${nome}…`);
+        aplicarExpressao(cabra, EXPRESSOES[nome]);
+        r.render(cena, cam);
+        for (const [sufixo, w, h] of [['', 640, 800], ['-p', 320, 400]]) {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(r.domElement, 0, 0, w, h);
+          const blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', 0.86));
+          baixar(blob, `cabra-${nome}${sufixo}.webp`);
+          await new Promise((ok) => setTimeout(ok, 250));
+        }
+      }
+      r.dispose();
+      aplicarExpressao(cabra, EXPRESSOES[sel.value]);
+      status('Pronto! 16 imagens baixadas (o navegador pode pedir permissão para vários downloads).');
+    };
+
+    document.getElementById('glb').onclick = async () => {
+      status('Exportando o modelo…');
+      const m = criarCabraParaExportar({ qualidade: 0.8 });
+      const buf = await new GLTFExporter().parseAsync(m, { binary: true, onlyVisible: false });
+      baixar(new Blob([buf], { type: 'model/gltf-binary' }), 'cabra-bruta.glb');
+      status('cabra-bruta.glb baixado. Veja no LEIA-ME como comprimir e onde colocar.');
+    };
+  </script>
+</body>
+</html>

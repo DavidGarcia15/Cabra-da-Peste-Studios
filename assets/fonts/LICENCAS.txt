@@ -1,0 +1,8 @@
+Fontes usadas no site (todas sob a SIL Open Font License 1.1 — uso livre, inclusive comercial):
+
+- Big Shoulders Display — Copyright The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+- Fraunces — Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+- Figtree — Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+Texto completo da licença: https://openfontlicense.org/open-font-license-official-text/
+Arquivos obtidos via Fontsource (https://fontsource.org), subconjunto "latin" (inclui todos os acentos do português).

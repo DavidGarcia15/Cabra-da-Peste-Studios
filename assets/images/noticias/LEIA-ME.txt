@@ -1,0 +1,4 @@
+IMAGENS DO DIÁRIO DE DESENVOLVIMENTO
+====================================
+Coloque aqui as imagens das publicações e use o nome no campo "imagem" de
+data/noticias.json (ou dentro do texto: ![descrição](assets/images/noticias/arquivo.jpg)).

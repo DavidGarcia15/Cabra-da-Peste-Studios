@@ -1,0 +1,7 @@
+IMAGENS PRINCIPAIS DE TERRA DE BRASA
+====================================
+capa.jpg (ou .webp)  → imagem principal (key art), 1920x820 ou maior em 21:9 / 16:9.
+                       Depois, em data/jogos.json: "capa": "capa.jpg"
+logo.png (opcional)  → logotipo do jogo com fundo transparente.
+                       Em data/jogos.json: "logo": "logo.png"
+Enquanto "capa" estiver vazio, o site usa uma arte provisória identificada como tal.

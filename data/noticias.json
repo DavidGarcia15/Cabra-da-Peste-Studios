@@ -1,0 +1,49 @@
+{
+  "_ajuda": "Diário de desenvolvimento. Cada publicação: \"id\" (sem espaços nem acentos, vira o endereço da página), \"titulo\", \"data\" (formato AAAA-MM-DD), \"categoria\" (id da lista abaixo), \"projeto\" (id do jogo em data/jogos.json, ou vazio), \"imagem\" (arquivo em assets/images/noticias/), \"resumo\" e o texto. O texto pode ficar em \"texto\" (para textos curtos) ou num arquivo .md em conteudo/noticias/ indicado em \"arquivo\" (recomendado). Formatação: **negrito**, *itálico*, ## subtítulo, - listas, > citação, ![descrição](caminho-da-imagem) e [[video:id-do-video]]. As mais recentes aparecem primeiro. \"reservado\": true = exemplo (apague quando publicar de verdade).",
+
+  "categorias": [
+    { "id": "recursos", "nome": "Novos recursos" },
+    { "id": "graficos", "nome": "Melhorias gráficas" },
+    { "id": "fauna", "nome": "Fauna" },
+    { "id": "ambientes", "nome": "Ambientes" },
+    { "id": "gameplay", "nome": "Gameplay" },
+    { "id": "bastidores", "nome": "Bastidores" },
+    { "id": "marcos", "nome": "Marcos do desenvolvimento" }
+  ],
+
+  "publicacoes": [
+    {
+      "id": "modelo-de-publicacao",
+      "titulo": "Modelo de publicação do diário",
+      "data": "",
+      "categoria": "bastidores",
+      "projeto": "terra-de-brasa",
+      "imagem": "",
+      "resumo": "Espaço reservado que mostra como as publicações do diário de desenvolvimento aparecem no site.",
+      "arquivo": "modelo-de-publicacao.md",
+      "reservado": true
+    },
+    {
+      "id": "reservado-gameplay",
+      "titulo": "Espaço reservado: atualização de gameplay",
+      "data": "",
+      "categoria": "gameplay",
+      "projeto": "terra-de-brasa",
+      "imagem": "",
+      "resumo": "Aqui entra a próxima atualização de gameplay de Terra de Brasa.",
+      "texto": "Este é um **espaço reservado** para uma futura publicação sobre gameplay.\n\nQuando houver uma atualização de verdade, ela entra no lugar deste exemplo — edite `data/noticias.json`.",
+      "reservado": true
+    },
+    {
+      "id": "reservado-fauna",
+      "titulo": "Espaço reservado: fauna da Caatinga",
+      "data": "",
+      "categoria": "fauna",
+      "projeto": "terra-de-brasa",
+      "imagem": "",
+      "resumo": "Aqui entra a próxima novidade sobre os animais do sertão.",
+      "texto": "Este é um **espaço reservado** para uma futura publicação sobre a fauna da Caatinga.\n\nQuando houver novidade de verdade, ela entra no lugar deste exemplo — edite `data/noticias.json`.",
+      "reservado": true
+    }
+  ]
+}

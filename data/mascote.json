@@ -1,0 +1,48 @@
+{
+  "_ajuda": "A cabra mascote. \"ativa\": false desliga as falas automáticas. As imagens ficam em assets/mascote/renders/ (cada expressão tem uma versão grande e uma pequena terminada em -p). O modelo 3D fica em assets/mascote/ e só é carregado em computadores, sob demanda. Para trocar a mascote, substitua os arquivos mantendo os nomes (veja o README.md).",
+
+  "ativa": true,
+  "nome": "a cabra",
+  "descricaoImagem": "Cabra mascote do Cabra da Peste Studios, de chapéu de couro com estrela e lenço no pescoço",
+
+  "imagens": {
+    "pasta": "renders/",
+    "prefixo": "cabra-",
+    "expressoes": ["neutra", "piscar", "falando", "curiosa", "debochada", "surpresa", "feliz", "piscando"]
+  },
+
+  "modelo3D": {
+    "_ajuda": "Versão 3D interativa (só em computadores com WebGL, sem a opção 'reduzir movimento'). false = sempre usar as imagens.",
+    "ativo": true,
+    "arquivo": "cabra.glb"
+  },
+
+  "falas": {
+    "boasVindas": "Você veio conhecer os jogos ou alimentar a cabra?",
+    "opcaoJogos": "Conhecer os jogos",
+    "opcaoAlimentar": "Alimentar a cabra",
+    "respostaJogos": "Boa escolha. A cabra aprova. Desta vez.",
+    "respostaAlimentar": "Hmm, palma fresquinha. Agora sim: pode ir conhecer os jogos.",
+    "clique": [
+      "Estamos trabalhando duro. A cabra está fiscalizando.",
+      "Os bugs são recursos surpresa.",
+      "O desenvolvimento está avançando. Segundo fontes não muito confiáveis.",
+      "O sertão não é para amadores.",
+      "Tem novidade chegando. A cabra não pode revelar.",
+      "Se travar, é estilo artístico.",
+      "Chapéu de couro: obrigatório. Paciência: opcional.",
+      "Aqui até os bugs têm personalidade.",
+      "Quer spoiler? Traga mais palma.",
+      "Pode clicar à vontade. A cabra cobra por hora."
+    ],
+    "insistencia": "Tá bom, tá bom. Você agora é oficialmente um cabra da peste.",
+    "jogos": ["Mundo aberto, porteira aberta. Pode entrar."],
+    "videos": ["Imagens reais. Alguns acontecimentos continuam sem explicação.", "Pipoca? Aqui é palma."],
+    "galeria": ["Cada imagem dessas custou umas três xícaras de café."],
+    "sobre": ["Estamos trabalhando duro. A cabra está fiscalizando."],
+    "noticias": ["Tem novidade chegando. A cabra não pode revelar.", "Notícias quentes. O sol não está colaborando."],
+    "contato": ["A cabra adora correspondência. Principalmente as comestíveis."],
+    "ocioso": ["Ainda aí? A cabra também não tem pressa.", "Silêncio no sertão… dá até pra ouvir o compilador."],
+    "erro404": ["Essa vereda não dá em lugar nenhum. Nem a cabra passou por aqui."]
+  }
+}

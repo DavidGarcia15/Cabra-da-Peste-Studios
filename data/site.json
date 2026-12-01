@@ -1,0 +1,47 @@
+{
+  "_ajuda": "Configurações gerais do site. Edite os valores entre aspas e salve. Campos vazios (\"\") não aparecem como links — nada de endereço inventado. Instruções completas no README.md.",
+
+  "nome": "Cabra da Peste Studios",
+  "slogan": "Jogos feitos no Nordeste. Ideias sem porteira.",
+  "descricao": "Estúdio independente de desenvolvimento de jogos com identidade brasileira e nordestina.",
+
+  "_ajuda_urlPublica": "Endereço público do site depois de publicado, ex.: https://seu-usuario.github.io/seu-repositorio/ (usado nos links de compartilhamento).",
+  "urlPublica": "",
+
+  "_ajuda_exibirEspacosReservados": "true = mostra os espaços reservados (vídeos, imagens e notícias de exemplo). Mude para false quando publicar seu próprio conteúdo.",
+  "exibirEspacosReservados": true,
+
+  "contato": {
+    "_ajuda": "E-mail oficial do estúdio. Deixe vazio até ter um endereço definitivo.",
+    "email": "",
+    "descricaoEmail": "Imprensa, parcerias, criadores de conteúdo e contato direto."
+  },
+
+  "_ajuda_redes": "Redes sociais. Preencha \"url\" com o endereço completo (https://...) e \"usuario\" com o @. Ordem da lista = ordem no site.",
+  "redes": [
+    { "id": "tiktok", "nome": "TikTok", "url": "", "usuario": "", "descricao": "Bastidores rápidos e bugs que viraram estrela." },
+    { "id": "instagram", "nome": "Instagram", "url": "", "usuario": "", "descricao": "Imagens, novidades e um pouco do dia a dia do estúdio." },
+    { "id": "youtube", "nome": "YouTube", "url": "", "usuario": "", "descricao": "Trailers, gameplay e vídeos completos." },
+    { "id": "github", "nome": "GitHub", "url": "", "usuario": "", "descricao": "O perfil do estúdio no GitHub." }
+  ],
+
+  "_ajuda_navegacao": "Itens do menu. \"secao\" é o id da seção na página inicial (index.html).",
+  "navegacao": [
+    { "rotulo": "Início", "secao": "inicio" },
+    { "rotulo": "Jogos", "secao": "jogos" },
+    { "rotulo": "Vídeos", "secao": "videos" },
+    { "rotulo": "Galeria", "secao": "galeria" },
+    { "rotulo": "Sobre", "secao": "sobre" },
+    { "rotulo": "Notícias", "secao": "noticias" },
+    { "rotulo": "Contato", "secao": "contato" }
+  ],
+
+  "_ajuda_faixa": "Frases da faixa que corre logo abaixo do topo da página inicial.",
+  "faixa": [
+    "Do sertão para o mundo",
+    "Aqui até os bugs têm personalidade",
+    "Desenvolvendo mundos, uma cabra de cada vez",
+    "Ideias sem porteira",
+    "O sertão não é para amadores"
+  ]
+}

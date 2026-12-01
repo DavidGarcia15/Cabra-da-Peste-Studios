@@ -1,0 +1,55 @@
+{
+  "_ajuda": "Lista de jogos do estúdio. Para cadastrar um novo jogo, copie o bloco de um jogo, cole depois dele (separando com vírgula) e altere os campos. O jogo com \"destaque\": true aparece em grande na página inicial. Caminhos de imagem: só o nome do arquivo procura em assets/images/jogos/; caminhos começando com assets/ ou https:// são usados como estão. Veja o README.md.",
+
+  "_ajuda_status": "Valores aceitos em \"status\": em-desenvolvimento, em-breve, lancado, pausado, conceito.",
+
+  "jogos": [
+    {
+      "id": "terra-de-brasa",
+      "nome": "Terra de Brasa",
+      "destaque": true,
+      "ordem": 1,
+      "status": "em-desenvolvimento",
+      "pagina": "jogos/terra-de-brasa/",
+
+      "slogan": "Sertão nordestino, 1929. Um mundo aberto feito de sol, poeira e chão rachado.",
+      "chamadaCurta": "Mundo aberto no sertão de 1929.",
+      "resumo": "Um jogo de mundo aberto ambientado no sertão nordestino entre 1929 e 1930, com povoados, fazendas, rios, bichos e gente formando um mundo vivo na Caatinga.",
+      "descricao": [
+        "Terra de Brasa é um jogo de mundo aberto ambientado no sertão nordestino, entre 1929 e 1930. Na Caatinga, povoados, fazendas, rios, vegetação regional, animais e personagens ajudam a construir um mundo vivo — feito para ser explorado sem pressa.",
+        "O projeto busca a profundidade dos grandes mundos abertos sem copiar ninguém: a referência principal é o próprio sertão. A proposta é valorizar o ambiente, a história e a cultura da região, com respeito e atenção aos detalhes."
+      ],
+      "descricaoArquivo": "",
+
+      "capa": "",
+      "capaAlt": "",
+      "logo": "",
+      "trailer": "reservado-trailer-terra-de-brasa",
+
+      "pilares": [
+        { "icone": "mandacaru", "titulo": "A Caatinga viva", "texto": "Vegetação regional, rios e as paisagens do semiárido como protagonistas do mundo." },
+        { "icone": "casa", "titulo": "Povoados e fazendas", "texto": "Os lugares onde a vida do sertão acontece, cada um com seu próprio jeito." },
+        { "icone": "pegada", "titulo": "Fauna do sertão", "texto": "Animais da região ajudando a construir um mundo que parece respirar." },
+        { "icone": "chapeu", "titulo": "Gente do sertão", "texto": "Personagens que dão voz, memória e rosto à região." },
+        { "icone": "ampulheta", "titulo": "1929–1930", "texto": "Uma época marcante do sertão, retratada com cuidado e pesquisa." },
+        { "icone": "bussola", "titulo": "Mundo aberto", "texto": "Liberdade para explorar no próprio ritmo, por estradas de terra e veredas." }
+      ],
+
+      "ficha": [
+        { "rotulo": "Situação", "valor": "Em desenvolvimento" },
+        { "rotulo": "Gênero", "valor": "Mundo aberto" },
+        { "rotulo": "Ambientação", "valor": "Sertão nordestino, 1929–1930" },
+        { "rotulo": "Cenário", "valor": "Caatinga" },
+        { "rotulo": "Plataformas", "valor": "A anunciar" },
+        { "rotulo": "Lançamento", "valor": "A anunciar" },
+        { "rotulo": "Desenvolvimento", "valor": "Cabra da Peste Studios" }
+      ],
+
+      "_ajuda_links": "Links externos do jogo (loja, lista de desejos, press kit). Itens com url vazia não aparecem.",
+      "links": [
+        { "rotulo": "Lista de desejos", "url": "" },
+        { "rotulo": "Press kit", "url": "" }
+      ]
+    }
+  ]
+}

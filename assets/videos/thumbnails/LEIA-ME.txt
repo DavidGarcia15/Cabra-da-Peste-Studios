@@ -1,0 +1,5 @@
+MINIATURAS DOS VÍDEOS
+=====================
+Imagens de capa dos vídeos (recomendado: .jpg ou .webp, 1280x720, até ~200 KB).
+Nome do arquivo vai no campo "miniatura" de data/videos.json.
+Vídeos do YouTube ganham miniatura automática se o campo ficar vazio.

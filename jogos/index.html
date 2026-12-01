@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" data-raiz="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Página genérica de jogo: jogos/?id=id-do-jogo funciona para qualquer jogo de data/jogos.json -->
+  <title>Jogos — Cabra da Peste Studios</title>
+  <meta name="description" content="Os jogos do Cabra da Peste Studios, estúdio independente com identidade nordestina.">
+  <meta name="theme-color" content="#100d0b">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cabra da Peste Studios">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Jogos — Cabra da Peste Studios">
+  <meta property="og:description" content="Jogos feitos no Nordeste. Ideias sem porteira.">
+  <meta property="og:image" content="../assets/images/marca/og-cabra-da-peste.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fonts/big-shoulders-display-variavel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/componentes.css">
+  <link rel="stylesheet" href="../assets/css/paginas.css">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (location.protocol === 'file:') d.classList.add('arquivo-local');
+      setTimeout(function () { if (!window.__cdpPronto) d.classList.remove('js'); }, 3500);
+    })();
+  </script>
+  <script type="module" src="../assets/js/main.js"></script>
+</head>
+<body data-pagina="jogo" data-nav-atual="jogos">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <div class="aviso-local" role="alert"><strong>Quase lá!</strong> Abra o site por um servidor local para vê-lo completo (veja o README).</div>
+
+  <header class="cabecalho" id="cabecalho">
+    <div class="container cabecalho__interno">
+      <a class="marca" href="../" aria-label="Cabra da Peste Studios — página inicial">
+        <img class="marca__emblema" src="../assets/images/marca/emblema-ouro.svg" alt="" width="42" height="42">
+        <span class="marca__nome"><span class="marca__linha1">Cabra da Peste</span><span class="marca__linha2">Studios</span></span>
+      </a>
+      <nav class="nav" aria-label="Principal"><ul class="nav__lista" data-nav role="list"></ul></nav>
+      <button class="nav-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-abrir-menu>
+        <span class="nav-botao__linhas" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="jogo-hero" aria-label="Jogo">
+      <div class="container"><p class="carregando">Consultando os sábios do sertão…</p></div>
+    </section>
+  </main>
+
+  <footer class="rodape" id="rodape"></footer>
+</body>
+</html>

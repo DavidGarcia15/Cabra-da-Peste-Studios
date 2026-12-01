@@ -1,0 +1,14 @@
+{
+  "_ajuda": "Imagens da galeria. Coloque o arquivo em assets/images/galeria/ (sugestão: uma pasta por jogo, ex.: assets/images/galeria/terra-de-brasa/) e escreva o caminho a partir dessa pasta em \"arquivo\" (ex.: \"terra-de-brasa/vila.jpg\"). \"proporcao\" ajuda a montar o mosaico sem pulos (16:9, 21:9, 4:3, 3:2, 1:1, 9:16...). \"miniatura\" é opcional (versão menor para a grade). \"jogo\" é o id do jogo em data/jogos.json. \"reservado\": true = espaço reservado (apague quando tiver suas imagens).",
+
+  "imagens": [
+    { "id": "reservado-01", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura panorâmica", "alt": "", "jogo": "terra-de-brasa", "proporcao": "21:9", "ordem": 1, "reservado": true },
+    { "id": "reservado-02", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 2, "reservado": true },
+    { "id": "reservado-03", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para um retrato vertical", "alt": "", "jogo": "terra-de-brasa", "proporcao": "4:5", "ordem": 3, "reservado": true },
+    { "id": "reservado-04", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 4, "reservado": true },
+    { "id": "reservado-05", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para um detalhe quadrado", "alt": "", "jogo": "terra-de-brasa", "proporcao": "1:1", "ordem": 5, "reservado": true },
+    { "id": "reservado-06", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "3:2", "ordem": 6, "reservado": true },
+    { "id": "reservado-07", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma imagem vertical", "alt": "", "jogo": "terra-de-brasa", "proporcao": "9:16", "ordem": 7, "reservado": true },
+    { "id": "reservado-08", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 8, "reservado": true }
+  ]
+}

@@ -1,0 +1,6 @@
+IMAGENS DA GALERIA
+==================
+Crie uma pasta por jogo (já existe: terra-de-brasa/) e coloque as imagens dentro.
+Cadastre em data/galeria.json, campo "arquivo", ex.: "terra-de-brasa/povoado.jpg".
+Recomendado: .webp ou .jpg, até 1920 px de largura, idealmente abaixo de 400 KB.
+Use apenas imagens reais do jogo.

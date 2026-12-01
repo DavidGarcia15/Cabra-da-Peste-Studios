@@ -1,0 +1,5 @@
+TEXTOS LONGOS DOS JOGOS (opcional)
+==================================
+Para uma descrição longa (com subtítulos, listas etc.) na página do jogo, crie um
+arquivo .md aqui (ex.: terra-de-brasa.md) e indique em data/jogos.json:
+"descricaoArquivo": "terra-de-brasa.md"

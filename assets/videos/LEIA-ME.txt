@@ -1,0 +1,11 @@
+PASTA DOS VÍDEOS LOCAIS
+=======================
+
+1. Coloque aqui os arquivos de vídeo (recomendado: .mp4 com H.264 + AAC).
+2. Cadastre cada vídeo em data/videos.json, campo "arquivo", só com o nome do arquivo.
+   Exemplo: "arquivo": "terra-de-brasa-trailer.mp4"
+3. Miniaturas (capas) vão em assets/videos/thumbnails/ (campo "miniatura").
+
+Atenção: o GitHub não aceita arquivos acima de 100 MB e recomenda repositórios
+pequenos. Vídeos grandes ficam melhores no YouTube/Vimeo — basta colocar o link
+no campo "url". Veja no README como comprimir vídeos com o ffmpeg.
