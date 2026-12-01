@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR" data-raiz="./">
+<head>
+  <meta charset="utf-8">
+  <!-- Raiz do site para esta página (ela aparece em qualquer endereço inexistente).
+       "auto" descobre sozinho no GitHub Pages (usuario.github.io/repositorio/).
+       Se usar domínio próprio ou o repositório usuario.github.io, troque "auto" por "/". -->
+  <meta name="cdp-raiz" content="auto">
+  <script>
+    (function () {
+      var m = document.querySelector('meta[name="cdp-raiz"]');
+      var raiz = m && m.content && m.content !== 'auto' ? m.content : null;
+      if (!raiz) {
+        var p = location.pathname.split('/');
+        raiz = (/\.github\.io$/i.test(location.hostname) && p.length > 2 && p[1]) ? '/' + p[1] + '/' : '/';
+      }
+      document.write('<base href="' + raiz.replace(/["<>]/g, '') + '">');
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página não encontrada — Cabra da Peste Studios</title>
+  <meta name="description" content="Essa vereda não dá em lugar nenhum. Volte para o Cabra da Peste Studios.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#100d0b">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/componentes.css">
+  <link rel="stylesheet" href="assets/css/paginas.css">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      setTimeout(function () { if (!window.__cdpPronto) d.classList.remove('js'); }, 3500);
+    })();
+  </script>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body data-pagina="erro404">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho" id="cabecalho">
+    <div class="container cabecalho__interno">
+      <a class="marca" href="./" aria-label="Cabra da Peste Studios — página inicial">
+        <img class="marca__emblema" src="assets/images/marca/emblema-ouro.svg" alt="" width="42" height="42">
+        <span class="marca__nome"><span class="marca__linha1">Cabra da Peste</span><span class="marca__linha2">Studios</span></span>
+      </a>
+      <nav class="nav" aria-label="Principal"><ul class="nav__lista" data-nav role="list"></ul></nav>
+      <button class="nav-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-abrir-menu>
+        <span class="nav-botao__linhas" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="erro404" aria-labelledby="erro-titulo">
+      <div class="erro404__paisagem" aria-hidden="true"></div>
+      <div class="erro404__conteudo">
+        <p class="erro404__numero" aria-hidden="true">404</p>
+        <div class="mascote" data-mascote="erro404">
+          <div class="mascote-palco">
+            <img class="mascote-img" src="assets/mascote/renders/cabra-surpresa-p.webp" alt="A cabra mascote, surpresa por encontrar você aqui" width="320" height="400">
+          </div>
+          <button class="mascote-botao" type="button" aria-label="Conversar com a cabra"></button>
+        </div>
+        <h1 class="titulo-secao" id="erro-titulo">Essa vereda não dá em lugar nenhum.</h1>
+        <p class="lead">A página que você procurou não existe, mudou de lugar ou foi comida pela cabra. Acontece nas melhores famílias.</p>
+        <div class="hero__acoes" style="justify-content:center">
+          <a class="botao botao--brasa" href="./">Voltar ao início</a>
+          <a class="botao botao--fantasma" href="./#jogos">Ver os jogos</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape" id="rodape"></footer>
+</body>
+</html>

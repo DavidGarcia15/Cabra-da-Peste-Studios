@@ -1,23 +1,337 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-raiz="./" data-intro="sim">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#191d17">
-<meta name="description" content="Cabra da Peste Studios — jogos independentes, histórias do sertão e bugs que também querem créditos.">
-<title>Cabra da Peste Studios</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Rye&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cabra da Peste Studios — Jogos feitos no Nordeste. Ideias sem porteira.</title>
+  <meta name="description" content="Cabra da Peste Studios é um estúdio independente de jogos com identidade nordestina. Conheça Terra de Brasa, um mundo aberto no sertão de 1929, além de trailers, bastidores e o diário de desenvolvimento.">
+  <meta name="theme-color" content="#100d0b">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Ícones -->
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Compartilhamento (Open Graph). Depois de publicar, rode ferramentas/definir_url.py
+       ou troque os caminhos abaixo pelo endereço completo do site (veja o README). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cabra da Peste Studios">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Cabra da Peste Studios">
+  <meta property="og:description" content="Jogos feitos no Nordeste. Ideias sem porteira. Estúdio independente de jogos com identidade brasileira.">
+  <meta property="og:image" content="assets/images/marca/og-cabra-da-peste.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cabra da Peste Studios: a cabra mascote de chapéu de couro diante de um pôr do sol no sertão">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Fontes e estilos -->
+  <link rel="preload" href="assets/fonts/big-shoulders-display-variavel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-variavel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-variavel-italico.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/componentes.css">
+  <link rel="stylesheet" href="assets/css/paginas.css">
+
+  <script>
+    /* Prepara a página antes de desenhar: abertura (1x por visita), aviso de arquivo local e segurança caso o JS falhe */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (location.protocol === 'file:') d.classList.add('arquivo-local');
+      try {
+        var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (d.getAttribute('data-intro') !== 'nao' && !reduz && !sessionStorage.getItem('cdp-intro')) {
+          d.classList.add('com-intro');
+          sessionStorage.setItem('cdp-intro', '1');
+        }
+      } catch (e) { /* navegação privada */ }
+      setTimeout(function () { if (!window.__cdpPronto) { d.classList.remove('js'); d.classList.remove('com-intro'); } }, 3500);
+    })();
+  </script>
+  <script type="module" src="assets/js/main.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Cabra da Peste Studios",
+    "description": "Estúdio independente de desenvolvimento de jogos com identidade brasileira e nordestina.",
+    "slogan": "Jogos feitos no Nordeste. Ideias sem porteira."
+  }
+  </script>
 </head>
-<body>
-<header class="top"><a class="brand" href="#inicio"><span>🐐</span><b>CABRA DA PESTE<small>STUDIOS · PERNAMBUCO, BRASIL</small></b></a><button class="menu" aria-label="Abrir menu">☰</button><nav><a href="#jogos">Jogos</a><a href="#estudio">O estúdio</a><a href="#diario">Diário</a><a class="contact-link" href="#contato">Contato ↗</a></nav></header>
-<main>
-<section class="hero" id="inicio"><div class="hero-text"><label>✳ ESTÚDIO INDEPENDENTE · DESDE O SERTÃO</label><h1>Não somos a<br><em>Rockstar.</em><br>Mas temos uma cabra.</h1><p>Criamos mundos, contamos histórias e tentamos convencer os bugs a trabalharem em silêncio.</p><a class="btn" href="#jogos">Conheça nossos jogos ↓</a><small>Feito com teimosia, criatividade e uma quantidade preocupante de café.</small></div><div class="landscape"><div class="sun"></div><div class="hills"></div><div class="goat">🐐<small>DIRETOR DE QUALIDADE<br>APROVADO… MAIS OU MENOS</small></div><span class="land-label">DO SERTÃO<br>PRO MUNDO ✳</span></div><div class="hero-foot">JOGOS COM IDENTIDADE <span>BUGS COM PERSONALIDADE</span> PERNAMBUCO, BRASIL</div></section>
-<div class="ticker">JOGOS COM IDENTIDADE　✳　BUGS COM PERSONALIDADE　✳　DO SERTÃO PRO MUNDO　✳　JOGOS COM IDENTIDADE　✳</div>
-<section class="section" id="jogos"><div class="heading"><div><label>01 / O QUE ESTAMOS APRONTANDO</label><h2>Nossos <em>jogos.</em></h2></div><p>Do sertão à floresta. Cada projeto tem seu próprio mundo — e seus próprios problemas técnicos.</p></div>
-<article class="game"><div class="art brasa"><span class="tag">EM DESENVOLVIMENTO</span><div class="game-logo">TERRA<br>DE BRASA</div><small>ENTRE A LEI E O CANGAÇO</small><b>🐎</b></div><div class="game-copy"><label>01 — MUNDO ABERTO · 3D</label><h3>Terra de Brasa</h3><p>Um mundo inspirado no sertão nordestino do fim dos anos 1920. Uma terra de histórias, escolhas, poeira, rumores e gente que não esquece tão fácil.</p><div class="tags"><span>Aventura</span><span>Histórico</span><span>Exploração</span></div><a href="#diario">Acompanhe o projeto ↗</a></div></article>
-<article class="game reverse"><div class="art onrico"><span class="tag">EM DESENVOLVIMENTO</span><div class="hedgehog">🦔</div><div class="game-logo">ONriço</div><small>PEQUENO OURIÇO. GRANDES CURIOSIDADES.</small></div><div class="game-copy"><label>02 — EXPERIMENTO VIVO</label><h3>ONriço</h3><p>Uma pequena criatura virtual aprendendo sobre o mundo, explorando seu ambiente e descobrindo o que fazer com tanta curiosidade.</p><div class="tags"><span>Simulação</span><span>IA experimental</span><span>Autonomia</span></div><a href="#diario">Acompanhe o projeto ↗</a></div></article><p class="note">* Nenhum animal foi promovido a gerente sem entrevista. O urubu ainda está recorrendo.</p></section>
-<section class="about" id="estudio"><div class="about-art"><span>🐐</span><b>OXENTE!</b></div><div><label>02 / QUEM ESTÁ POR TRÁS</label><h2>Raiz nordestina.<br><em>Imaginação sem cerca.</em></h2><p>O Cabra da Peste Studios é um estúdio independente nascido em Pernambuco. Nossa ideia é criar jogos com personalidade, mundos interessantes e histórias que tenham algo próprio para contar.</p><p>A gente leva os projetos a sério. Os bugs, por outro lado, parecem levar a gente na brincadeira.</p><strong>CABRA DA PESTE ✳ STUDIOS</strong></div></section>
-<section class="section devlog" id="diario"><div class="heading"><div><label>03 / SINAL DE FUMAÇA</label><h2>Diário de <em>bordo.</em></h2></div><p>Novidades, bastidores, testes e acontecimentos que talvez nunca devessem ter acontecido.</p></div><div class="posts"><article><span>🎮　BASTIDORES</span><h3>Construindo mundos, um sistema de cada vez.</h3><p>Um pouco do processo por trás dos nossos projetos.</p><small>ATUALIZAÇÕES EM BREVE</small></article><article><span>🪶　RELATÓRIO DO URUBU</span><h3>O público ainda não estava pronto para nosso jogo.</h3><p>O urubu deu sua opinião. Ninguém perguntou, mas ele deu.</p><small>EM INVESTIGAÇÃO</small></article><article><span>🛠️　NOTAS DE DESENVOLVIMENTO</span><h3>Corrigimos três bugs. Nasceram outros cinco.</h3><p>É o famoso progresso tecnológico reverso.</p><small>ACOMPANHE AS REDES</small></article></div></section>
-<section class="contact" id="contato"><label>04 / CHEGUE MAIS</label><h2>Tem uma ideia?<br><em>Chame a cabra.</em></h2><p>Quer acompanhar os projetos, conversar ou avisar que o cavalo está voando? Nossas portas estão abertas.</p><div class="social"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok ↗</a><a href="https://github.com/DavidGarcia15" target="_blank" rel="noopener">GitHub ↗</a></div><small>🐐 O departamento de atendimento está sob supervisão do urubu.</small></section>
-</main><footer>🐐 CABRA DA PESTE STUDIOS <span>© <b id="year"></b> · Feito em Pernambuco, Brasil.</span><a href="#inicio">Voltar ao topo ↑</a></footer><script src="script.js"></script></body></html>
+<body data-pagina="inicio">
+
+  <!-- Abertura (aparece só na primeira visita da sessão) -->
+  <div class="intro" aria-hidden="true">
+    <img class="intro__emblema" src="assets/images/marca/emblema-ouro.svg" alt="" width="96" height="96">
+    <p class="intro__texto">Consultando os sábios do sertão…</p>
+    <div class="intro__barra"><span></span></div>
+  </div>
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="aviso-local" role="alert">
+    <strong>Quase lá!</strong> Para ver o site completo no seu computador, abra-o por um servidor local
+    (por exemplo, rode <code>python -m http.server</code> nesta pasta e acesse <code>http://localhost:8000</code>).
+    Abrindo o arquivo direto, o navegador bloqueia vídeos, notícias e outras partes. Veja o README.
+  </div>
+
+  <!-- ================================================================ CABEÇALHO -->
+  <header class="cabecalho" id="cabecalho">
+    <div class="container cabecalho__interno">
+      <a class="marca" href="./" aria-label="Cabra da Peste Studios — página inicial">
+        <img class="marca__emblema" src="assets/images/marca/emblema-ouro.svg" alt="" width="42" height="42">
+        <span class="marca__nome"><span class="marca__linha1">Cabra da Peste</span><span class="marca__linha2">Studios</span></span>
+      </a>
+      <nav class="nav" aria-label="Principal"><ul class="nav__lista" data-nav role="list"></ul></nav>
+      <button class="nav-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-abrir-menu>
+        <span class="nav-botao__linhas" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- ============================================================== HERO -->
+    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+      <div class="hero__ceu" aria-hidden="true"></div>
+      <div class="hero__camadas" aria-hidden="true">
+        <img class="hero__camada hero__camada--longe" src="assets/images/paisagem/longe.svg" alt="" width="1600" height="800" fetchpriority="high">
+        <img class="hero__camada hero__camada--meio" src="assets/images/paisagem/meio.svg" alt="" width="1600" height="800">
+        <img class="hero__camada hero__camada--perto" src="assets/images/paisagem/perto.svg" alt="" width="1600" height="800">
+      </div>
+      <div class="hero__poeira" aria-hidden="true">
+        <span style="--x:8%;--y:14%;--d:16s;--a:0s;--t:3px;--dx:120px"></span>
+        <span style="--x:21%;--y:22%;--d:19s;--a:3s;--t:2px;--dx:60px;--o:.6"></span>
+        <span style="--x:33%;--y:10%;--d:14s;--a:6s;--t:4px;--dx:140px"></span>
+        <span style="--x:47%;--y:18%;--d:21s;--a:1.5s;--t:2px;--dx:-40px;--o:.7"></span>
+        <span style="--x:58%;--y:12%;--d:17s;--a:8s;--t:3px;--dx:90px"></span>
+        <span style="--x:66%;--y:24%;--d:15s;--a:4.5s;--t:5px;--dx:160px;--o:.55"></span>
+        <span style="--x:74%;--y:9%;--d:20s;--a:10s;--t:2px;--dx:70px"></span>
+        <span style="--x:82%;--y:20%;--d:13s;--a:2s;--t:3px;--dx:110px;--o:.7"></span>
+        <span style="--x:90%;--y:15%;--d:18s;--a:7s;--t:4px;--dx:-60px"></span>
+        <span style="--x:15%;--y:28%;--d:22s;--a:12s;--t:2px;--dx:50px;--o:.5"></span>
+        <span style="--x:39%;--y:26%;--d:16s;--a:9s;--t:3px;--dx:130px"></span>
+        <span style="--x:53%;--y:6%;--d:24s;--a:5s;--t:2px;--dx:40px;--o:.6"></span>
+        <span style="--x:70%;--y:30%;--d:19s;--a:14s;--t:3px;--dx:100px"></span>
+        <span style="--x:96%;--y:26%;--d:15s;--a:11s;--t:2px;--dx:-30px;--o:.5"></span>
+      </div>
+      <div class="hero__vinheta" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero__conteudo">
+          <p class="kicker" style="--i:0">Estúdio independente de jogos · Nordeste do Brasil</p>
+          <h1 class="hero__titulo" id="hero-titulo" style="--i:1">
+            <span class="hero__titulo-linha">Cabra da Peste</span>
+            <span class="hero__titulo-studios">Studios</span>
+          </h1>
+          <p class="hero__slogan voz" style="--i:2">Jogos feitos no Nordeste. Ideias sem porteira.</p>
+          <p class="hero__texto" style="--i:3">Criamos jogos com personalidade, mundos vivos e histórias que merecem ser exploradas — do sertão para qualquer lugar onde exista uma tela.</p>
+          <div class="hero__acoes" style="--i:4">
+            <a class="botao botao--brasa" href="#jogos">Conheça nossos jogos
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a class="botao botao--fantasma" href="#videos" data-ver-trailers>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Assista aos trailers
+            </a>
+          </div>
+          <a class="hero__destaque" href="jogos/terra-de-brasa/" data-hero-destaque style="--i:5">
+            <span class="hero__destaque-arte" data-hd-arte aria-hidden="true"></span>
+            <span class="hero__destaque-rotulo"><span class="selo__ponto" aria-hidden="true"></span><span data-hd-rotulo>Em desenvolvimento</span></span>
+            <span class="hero__destaque-nome" data-hd-nome>Terra de Brasa</span>
+            <span class="hero__destaque-desc" data-hd-desc>Mundo aberto no sertão de 1929.</span>
+            <svg class="hero__destaque-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+
+
+      <div class="hero__mascote mascote" data-mascote="hero">
+        <div class="mascote-palco">
+          <img class="mascote-img" src="assets/mascote/renders/cabra-neutra.webp"
+               srcset="assets/mascote/renders/cabra-neutra-p.webp 320w, assets/mascote/renders/cabra-neutra.webp 640w"
+               sizes="(max-width: 760px) 116px, 300px"
+               alt="A cabra mascote do Cabra da Peste Studios, de chapéu de couro com estrela e lenço no pescoço, observa o visitante do alto de uma pedra"
+               width="640" height="800">
+        </div>
+        <img class="hero__pedra" src="assets/images/paisagem/pedra.svg" alt="" width="420" height="150">
+        <button class="mascote-botao" type="button" aria-label="Conversar com a cabra mascote"></button>
+      </div>
+
+      <a class="hero__rolar" href="#jogos" aria-label="Rolar até os jogos"><span>Role para explorar</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <!-- faixa de frases (gerada a partir de data/site.json) -->
+    <div class="faixa-envoltorio" aria-hidden="true">
+      <div class="faixa"><div class="faixa__trilho" data-faixa></div></div>
+    </div>
+
+    <!-- ============================================================== JOGOS -->
+    <section class="secao secao--escura jogos" id="jogos" aria-labelledby="jogos-titulo">
+      <div class="container">
+        <header class="secao__cabeca revelar">
+          <p class="kicker">Nossos jogos</p>
+          <h2 class="titulo-secao" id="jogos-titulo">Mundos com sotaque.</h2>
+          <p class="secao__intro">Cada projeto nasce de um lugar, de uma época e de uma vontade enorme de fazer diferente. O primeiro deles começa onde o asfalto termina.</p>
+        </header>
+        <div data-jogo-destaque><p class="carregando">Consultando os sábios do sertão…</p></div>
+        <div class="outros-jogos">
+          <h3 class="subtitulo revelar">Outros projetos</h3>
+          <div class="grade-jogos" data-outros-jogos></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== VÍDEOS -->
+    <section class="secao secao--cinema" id="videos" aria-labelledby="videos-titulo" data-cabra-fala="videos">
+      <div class="container">
+        <header class="secao__cabeca revelar">
+          <p class="kicker">Trailers e vídeos</p>
+          <h2 class="titulo-secao" id="videos-titulo">Sessão de cinema no sertão.</h2>
+          <p class="secao__intro">Trailers, gameplay, bichos da Caatinga, bastidores e alguns registros que a gente ainda está tentando explicar.</p>
+          <p class="secao__humor voz">Imagens reais. Alguns acontecimentos continuam sem explicação.</p>
+        </header>
+        <div data-videos-destaque><p class="carregando">Consultando os sábios do sertão…</p></div>
+        <div class="videos__barra" data-videos-barra>
+          <div class="chips" data-videos-chips role="group" aria-label="Filtrar vídeos por categoria"></div>
+        </div>
+        <p class="videos__descricao-cat" data-videos-desc aria-live="polite"></p>
+        <div class="grade-videos" data-videos-grade></div>
+        <div class="mais" data-videos-mais></div>
+      </div>
+    </section>
+
+    <!-- ============================================================== GALERIA -->
+    <section class="secao secao--escura galeria" id="galeria" aria-labelledby="galeria-titulo">
+      <div class="container">
+        <header class="secao__cabeca revelar">
+          <p class="kicker">Galeria</p>
+          <h2 class="titulo-secao" id="galeria-titulo">Paisagens, poeira e detalhes.</h2>
+          <p class="secao__intro">Imagens dos nossos jogos, em todos os formatos. Clique em qualquer uma para ampliar.</p>
+        </header>
+        <div class="chips" data-galeria-chips role="group" aria-label="Filtrar imagens por jogo"></div>
+        <div class="grade-galeria" data-galeria-grade><p class="carregando">Consultando os sábios do sertão…</p></div>
+        <div class="mais" data-galeria-mais></div>
+      </div>
+    </section>
+
+    <!-- ============================================================== SOBRE -->
+    <section class="secao secao--areia borda-rasgada sobre" id="sobre" aria-labelledby="sobre-titulo">
+      <div class="container">
+        <div class="sobre__grade">
+          <div class="revelar">
+            <p class="kicker">Sobre o estúdio</p>
+            <h2 class="titulo-secao sobre__titulo" id="sobre-titulo">Um estúdio independente com sotaque nordestino.</h2>
+            <div class="sobre__texto">
+              <p>O <strong>Cabra da Peste Studios</strong> é um estúdio independente de desenvolvimento de jogos. Criamos mundos com identidade própria, cuidamos dos detalhes como quem cuida da roça em tempo de seca e levamos cada projeto a sério — até quando um bug resolve fazer graça.</p>
+              <p>Desenvolver jogos no Nordeste também é levar para a indústria perspectivas, cenários e referências que ela ainda conhece pouco. O sertão, a Caatinga, a nossa fala, o nosso humor e a nossa história cabem em qualquer mundo — e merecem ser jogados.</p>
+              <p>Ser independente é escolha: dá liberdade para experimentar, errar, corrigir e insistir naquilo que pode virar uma experiência marcante.</p>
+            </div>
+          </div>
+          <div class="sobre__pilares">
+            <div class="pilar revelar" style="--atraso:0ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span>
+              <h3 class="pilar__titulo">Desenvolvimento de jogos</h3>
+              <p class="pilar__texto">Do primeiro esboço ao último ajuste, fazer jogos é o nosso ofício.</p>
+            </div>
+            <div class="pilar revelar" style="--atraso:70ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21V5.5a2 2 0 0 1 4 0V21"/><path d="M10 15H7.5A1.5 1.5 0 0 1 6 13.5V9a1 1 0 0 1 2 0v4h2"/><path d="M14 12.5h2.5a1.5 1.5 0 0 0 1.5-1.5V7a1 1 0 0 0-2 0v3.5h-2"/><path d="M3.5 21h17"/></svg></span>
+              <h3 class="pilar__titulo">Identidade brasileira</h3>
+              <p class="pilar__texto">Paisagens, falas, referências e personagens com a nossa cara.</p>
+            </div>
+            <div class="pilar revelar" style="--atraso:140ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg></span>
+              <h3 class="pilar__titulo">Criatividade independente</h3>
+              <p class="pilar__texto">Liberdade para criar sem fórmula pronta e sem pedir licença.</p>
+            </div>
+            <div class="pilar revelar" style="--atraso:210ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>
+              <h3 class="pilar__titulo">Construção de mundos</h3>
+              <p class="pilar__texto">Lugares com história, regras e vida própria — para explorar sem pressa.</p>
+            </div>
+            <div class="pilar revelar" style="--atraso:280ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg></span>
+              <h3 class="pilar__titulo">Experimentação</h3>
+              <p class="pilar__texto">Testar, quebrar, aprender e tentar de novo. Faz parte.</p>
+            </div>
+            <div class="pilar revelar" style="--atraso:350ms">
+              <span class="pilar__icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+              <h3 class="pilar__titulo">Experiências marcantes</h3>
+              <p class="pilar__texto">Jogos que fiquem na memória — feito causo bem contado.</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="sobre__citacao revelar">
+          <div>
+            <blockquote><p>Do sertão para o mundo. <span>Uma cabra de cada vez.</span></p></blockquote>
+            <figcaption>Estamos trabalhando duro · A cabra está fiscalizando</figcaption>
+          </div>
+          <div class="espiao mascote" data-mascote="sobre">
+            <div class="mascote-palco">
+              <img class="mascote-img" src="assets/mascote/renders/cabra-neutra-p.webp" alt="A cabra mascote, fiscalizando o trabalho do estúdio" width="320" height="400" loading="lazy">
+            </div>
+            <button class="mascote-botao" type="button" aria-label="Ouvir o que a cabra fiscal tem a dizer"></button>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============================================================== NOTÍCIAS -->
+    <section class="secao secao--areia noticias" id="noticias" aria-labelledby="noticias-titulo" data-cabra-fala="noticias">
+      <div class="container">
+        <div class="noticias__divisor"><div class="ornamento" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,1 13.76,7.75 19.78,4.22 16.25,10.24 23,12 16.25,13.76 19.78,19.78 13.76,16.25 12,23 10.24,16.25 4.22,19.78 7.75,13.76 1,12 7.75,10.24 4.22,4.22 10.24,7.75"/></svg></div></div>
+        <div class="noticias__cabeca">
+          <header class="secao__cabeca revelar">
+            <p class="kicker">Diário de desenvolvimento</p>
+            <h2 class="titulo-secao" id="noticias-titulo">Notícias quentes.</h2>
+            <p class="secao__humor voz">O sol não está colaborando.</p>
+            <p class="secao__intro">Atualizações dos projetos, novidades técnicas e bastidores, direto do estúdio.</p>
+          </header>
+          <div class="noticias__cabra revelar">
+            <a class="link-seta" href="noticias/">Ver todo o diário
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <div class="espiao mascote" data-mascote="noticias" style="width:112px">
+              <div class="mascote-palco">
+                <img class="mascote-img" src="assets/mascote/renders/cabra-curiosa-p.webp" alt="A cabra mascote, curiosa com as novidades" width="320" height="400" loading="lazy">
+              </div>
+              <button class="mascote-botao" type="button" aria-label="Perguntar à cabra se tem novidade"></button>
+            </div>
+          </div>
+        </div>
+        <div class="noticias__conteudo" data-noticias><p class="carregando">Consultando os sábios do sertão…</p></div>
+      </div>
+    </section>
+
+    <!-- ============================================================== CONTATO -->
+    <section class="secao secao--couro contato costura-topo" id="contato" aria-labelledby="contato-titulo" data-cabra-fala="contato">
+      <div class="container contato__grade">
+        <header class="secao__cabeca revelar">
+          <p class="kicker">Contato e redes</p>
+          <h2 class="titulo-secao contato__titulo" id="contato-titulo">Bora prosear?</h2>
+          <p class="secao__intro">Imprensa, parcerias, criadores de conteúdo ou quem só quer acompanhar de perto: estes são os canais oficiais do Cabra da Peste Studios.</p>
+          <p class="secao__humor voz">A cabra lê tudo. Responder fica com o resto do estúdio.</p>
+        </header>
+        <div class="canais" data-canais></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================ RODAPÉ (montado a partir de data/site.json) -->
+  <footer class="rodape" id="rodape">
+    <noscript>
+      <div class="container" style="padding:2rem 0">
+        <p>© Cabra da Peste Studios. Feito no Nordeste. Revisado pela cabra. Nem sempre aprovado por ela.</p>
+        <p>Ative o JavaScript para ver vídeos, galeria e notícias.</p>
+      </div>
+    </noscript>
+  </footer>
+</body>
+</html>

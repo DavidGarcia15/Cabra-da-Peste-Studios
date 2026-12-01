@@ -1,0 +1,6 @@
+# Cabra da Peste Studios — a cabra deixa todo mundo passar.
+User-agent: *
+Allow: /
+
+# Depois de publicar, rode: python ferramentas/definir_url.py https://seu-endereco/
+# (ele acrescenta aqui o endereço do sitemap)
