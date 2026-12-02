@@ -1,5 +1,5 @@
 {
-  "_ajuda": "Lista de jogos do estúdio. Para cadastrar um novo jogo, copie o bloco de um jogo, cole depois dele (separando com vírgula) e altere os campos. O jogo com \"destaque\": true aparece em grande na página inicial. Caminhos de imagem: só o nome do arquivo procura em assets/images/jogos/; caminhos começando com assets/ ou https:// são usados como estão. Veja o README.md.",
+  "_ajuda": "Lista de jogos e projetos do estúdio. Para cadastrar um novo projeto, copie um bloco, cole depois dele (separando com vírgula) e altere os campos. O projeto com \"destaque\": true aparece em grande na página inicial. Caminhos de imagem: só o nome do arquivo procura em assets/images/jogos/; caminhos começando com assets/ ou https:// são usados como estão. Veja o README.md.",
 
   "_ajuda_status": "Valores aceitos em \"status\": em-desenvolvimento, em-breve, lancado, pausado, conceito.",
 
@@ -50,6 +50,37 @@
         { "rotulo": "Lista de desejos", "url": "" },
         { "rotulo": "Press kit", "url": "" }
       ]
+    },
+    {
+      "id": "onrico",
+      "nome": "ONriço",
+      "ordem": 2,
+      "status": "em-desenvolvimento",
+      "slogan": "Uma pequena criatura virtual, um mundo inteiro para descobrir.",
+      "chamadaCurta": "Uma criatura virtual que aprende e explora.",
+      "resumo": "Um projeto experimental sobre uma criatura virtual que aprende explorando seu ambiente e interagindo com um computador.",
+      "descricao": [
+        "ONriço é um projeto experimental de criatura virtual autônoma. A proposta é acompanhar uma pequena criatura que começa com pouco conhecimento e vai descobrindo o ambiente em que vive e o computador que tem à disposição.",
+        "Com o tempo, ONriço poderá desenvolver curiosidades, registrar descobertas, experimentar ferramentas simples e criar seus próprios interesses. A ideia é construir uma presença digital com memória, iniciativa e vontade de explorar."
+      ],
+      "descricaoArquivo": "",
+      "capa": "assets/images/ONriço_trailer.jpg",
+      "capaAlt": "Imagem de divulgação do trailer do projeto ONriço",
+      "logo": "",
+      "trailer": "trailer-onrico",
+      "pilares": [
+        { "icone": "brain", "titulo": "Aprendizado", "texto": "Descobrir o ambiente e aprender gradualmente com as próprias experiências." },
+        { "icone": "compass", "titulo": "Curiosidade", "texto": "Explorar o pequeno mundo ao redor e desenvolver interesses próprios." },
+        { "icone": "monitor", "titulo": "Vida no computador", "texto": "Interagir com ferramentas digitais e experimentar pequenas atividades." },
+        { "icone": "book-open", "titulo": "Memória", "texto": "Registrar descobertas e construir uma história contínua ao longo do tempo." }
+      ],
+      "ficha": [
+        { "rotulo": "Situação", "valor": "Em desenvolvimento" },
+        { "rotulo": "Tipo", "valor": "Criatura virtual autônoma" },
+        { "rotulo": "Proposta", "valor": "Exploração e aprendizado" },
+        { "rotulo": "Desenvolvimento", "valor": "Cabra da Peste Studios" }
+      ],
+      "links": []
     }
   ]
 }
