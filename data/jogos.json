@@ -69,10 +69,10 @@
       "logo": "",
       "trailer": "trailer-onrico",
       "pilares": [
-        { "icone": "brain", "titulo": "Aprendizado", "texto": "Descobrir o ambiente e aprender gradualmente com as próprias experiências." },
+        { "icone": "brilho", "titulo": "Aprendizado", "texto": "Descobrir o ambiente e aprender gradualmente com as próprias experiências." },
         { "icone": "compass", "titulo": "Curiosidade", "texto": "Explorar o pequeno mundo ao redor e desenvolver interesses próprios." },
-        { "icone": "monitor", "titulo": "Vida no computador", "texto": "Interagir com ferramentas digitais e experimentar pequenas atividades." },
-        { "icone": "book-open", "titulo": "Memória", "texto": "Registrar descobertas e construir uma história contínua ao longo do tempo." }
+        { "icone": "camadas", "titulo": "Vida no computador", "texto": "Interagir com ferramentas digitais e experimentar pequenas atividades." },
+        { "icone": "calendar", "titulo": "Memória", "texto": "Registrar descobertas e construir uma história contínua ao longo do tempo." }
       ],
       "ficha": [
         { "rotulo": "Situação", "valor": "Em desenvolvimento" },
