@@ -1,11 +1,30 @@
-PASTA DOS VÍDEOS LOCAIS
-=======================
+PASTA DE VÍDEOS
+===============
 
-1. Coloque aqui os arquivos de vídeo (recomendado: .mp4 com H.264 + AAC).
-2. Cadastre cada vídeo em data/videos.json, campo "arquivo", só com o nome do arquivo.
-   Exemplo: "arquivo": "terra-de-brasa-trailer.mp4"
-3. Miniaturas (capas) vão em assets/videos/thumbnails/ (campo "miniatura").
+Coloque aqui os arquivos de vídeo do site.
+Formatos recomendados: .mp4 (H.264 + AAC).
 
-Atenção: o GitHub não aceita arquivos acima de 100 MB e recomenda repositórios
-pequenos. Vídeos grandes ficam melhores no YouTube/Vimeo — basta colocar o link
-no campo "url". Veja no README como comprimir vídeos com o ffmpeg.
+CAPAS DOS VÍDEOS:
+Coloque as imagens de capa em:
+assets/videos/thumbnails/
+
+Use preferencialmente .jpg, .png ou .webp.
+Para os vídeos atuais, nomes sugeridos:
+- trailer-terra-de-brasa.jpg
+- fauna-e-flora.jpg
+- plantao-sertao.jpg
+- humor-terra-de-brasa.jpg
+- trailer-onrico.jpg
+
+VÍDEOS LOCAIS:
+Quando houver um arquivo de vídeo, cadastre-o em data/videos.json,
+no campo "arquivo", usando apenas o nome do arquivo.
+Exemplo: "arquivo": "terra-de-brasa-trailer.mp4"
+
+LINKS EXTERNOS:
+Se o vídeo estiver no TikTok, YouTube ou Vimeo, mantenha o link no
+campo "url". A capa pode ser associada pelo campo "miniatura".
+
+ATENÇÃO:
+O GitHub não aceita arquivos acima de 100 MB e recomenda repositórios
+pequenos. Vídeos grandes ficam melhores no YouTube/Vimeo.
