@@ -27,10 +27,6 @@ export function avisoReservado(video) {
   });
 }
 
-/**
- * Cria o player dentro de "palco" (elemento com proporção definida).
- * Retorna uma função para destruir o player (parar a reprodução).
- */
 export function montarPlayer(palco, video, { autoplay = true } = {}) {
   palco.replaceChildren();
   const info = analisarVideo(video);
@@ -42,6 +38,24 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
   }
   if (info.tipo === 'vazio') {
     palco.appendChild(aviso({ icone: 'triangle-alert', titulo: 'Vídeo sem arquivo', texto: 'Este vídeo ainda não tem <strong>arquivo</strong> nem <strong>url</strong> em <code>data/videos.json</code>.' }));
+    return () => palco.replaceChildren();
+  }
+
+  if (info.tipo === 'externo') {
+    const painel = aviso({
+      icone: 'play-circle',
+      titulo: 'Assista no TikTok',
+      texto: 'O TikTok não permite a reprodução incorporada em alguns navegadores. O vídeo abre diretamente no TikTok, sem aquela tela de conexão recusada.',
+    });
+    const link = document.createElement('a');
+    link.href = info.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Abrir vídeo no TikTok ↗';
+    link.setAttribute('aria-label', `Assistir ${titulo} no TikTok (abre em nova aba)`);
+    link.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;padding:.85rem 1.25rem;border-radius:999px;background:var(--cor-destaque, #c58b45);color:#17130f;font-weight:700;text-decoration:none;max-width:100%;';
+    painel.appendChild(link);
+    palco.appendChild(painel);
     return () => palco.replaceChildren();
   }
 
@@ -57,9 +71,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
       const s = document.createElement('source');
       s.src = f.src;
       if (f.type) s.type = f.type;
-      if (i === info.fontes.length - 1) {
-        s.addEventListener('error', () => falhou(f.nome));
-      }
+      if (i === info.fontes.length - 1) s.addEventListener('error', () => falhou(f.nome));
       el.appendChild(s);
     });
     [].concat(video.legendas || []).filter((l) => l && l.arquivo).forEach((l, i) => {
@@ -92,7 +104,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
     return () => { encerrado = true; el.pause(); el.removeAttribute('src'); el.replaceChildren(); el.load(); palco.replaceChildren(); };
   }
 
-  // incorporados (YouTube, Vimeo, TikTok, Drive, iframe)
+  // Incorporados (YouTube, Vimeo, Drive e outros provedores).
   const iframe = document.createElement('iframe');
   let src = info.embed;
   if (!autoplay) src = src.replace(/([?&])autoplay=1&?/, '$1').replace(/[?&]$/, '');
