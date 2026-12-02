@@ -1,121 +1,108 @@
 {
-  "_ajuda": "Vídeos do site. VÍDEO LOCAL: coloque o arquivo em assets/videos/ e escreva só o nome em \"arquivo\" (ex.: \"trailer.mp4\"). VÍDEO EXTERNO: deixe \"arquivo\" vazio e cole o link em \"url\" (YouTube, Vimeo, TikTok ou link direto .mp4/.webm). MINIATURA: coloque a imagem em assets/videos/thumbnails/ e escreva o nome em \"miniatura\" (vídeos do YouTube ganham miniatura automática). \"ordem\": menor aparece primeiro. \"destaque\": true = vídeo principal da seção. \"reservado\": true = espaço reservado (apague esses itens quando tiver seus vídeos). Veja o README.md.",
-
+  "_ajuda": "Vídeos do site. Vídeos externos são incorporados quando o provedor permite. Os links do TikTok foram cadastrados a partir dos endereços fornecidos.",
   "categorias": [
-    { "id": "trailers", "nome": "Trailers", "descricao": "Os grandes momentos, em poucos minutos." },
-    { "id": "gameplay", "nome": "Gameplay", "descricao": "O jogo rodando, do jeito que ele é." },
-    { "id": "fauna-e-flora", "nome": "Fauna e Flora", "descricao": "Os bichos e as plantas da Caatinga." },
-    { "id": "bastidores", "nome": "Bastidores", "descricao": "Como as coisas são feitas — e refeitas." },
-    { "id": "noticias-do-sertao", "nome": "Notícias do Sertão", "descricao": "O jornalismo mais confiável da Caatinga. Segundo a própria Caatinga." },
-    { "id": "humor-e-bugs", "nome": "Humor e Bugs", "descricao": "Os bugs são recursos surpresa." }
+    {
+      "id": "trailers",
+      "nome": "Trailers",
+      "descricao": "Os grandes momentos, em poucos minutos."
+    },
+    {
+      "id": "gameplay",
+      "nome": "Gameplay",
+      "descricao": "O jogo rodando, do jeito que ele é."
+    },
+    {
+      "id": "fauna-e-flora",
+      "nome": "Fauna e Flora",
+      "descricao": "Os bichos e as plantas da Caatinga."
+    },
+    {
+      "id": "bastidores",
+      "nome": "Bastidores",
+      "descricao": "Como as coisas são feitas — e refeitas."
+    },
+    {
+      "id": "noticias-do-sertao",
+      "nome": "Notícias do Sertão",
+      "descricao": "O jornalismo mais confiável da Caatinga. Segundo a própria Caatinga."
+    },
+    {
+      "id": "humor-e-bugs",
+      "nome": "Humor e Bugs",
+      "descricao": "Os bugs são recursos surpresa."
+    }
   ],
-
   "videos": [
     {
-      "id": "reservado-trailer-terra-de-brasa",
-      "titulo": "Trailer de Terra de Brasa",
-      "descricao": "Espaço preparado para o trailer oficial de Terra de Brasa.",
+      "id": "trailer-oficial-terra-de-brasa",
+      "titulo": "Trailer oficial — Terra de Brasa",
+      "descricao": "Conheça Terra de Brasa: um mundo aberto no sertão nordestino de 1929.",
       "categoria": "trailers",
       "jogo": "terra-de-brasa",
       "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 1,
-      "destaque": true,
-      "reservado": true
-    },
-    {
-      "id": "reservado-gameplay",
-      "titulo": "Gameplay de Terra de Brasa",
-      "descricao": "Espaço preparado para vídeos de gameplay.",
-      "categoria": "gameplay",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 2,
-      "reservado": true
-    },
-    {
-      "id": "reservado-fauna-e-flora",
-      "titulo": "Fauna e flora da Caatinga",
-      "descricao": "Espaço preparado para as demonstrações de animais e vegetação.",
-      "categoria": "fauna-e-flora",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 3,
-      "reservado": true
-    },
-    {
-      "id": "reservado-bastidores",
-      "titulo": "Bastidores do desenvolvimento",
-      "descricao": "Espaço preparado para os vídeos de bastidores do estúdio.",
-      "categoria": "bastidores",
-      "jogo": "",
-      "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 4,
-      "reservado": true
-    },
-    {
-      "id": "reservado-noticias-do-sertao",
-      "titulo": "Notícias do Sertão",
-      "descricao": "Espaço preparado para as notícias humorísticas do universo de Terra de Brasa.",
-      "categoria": "noticias-do-sertao",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 5,
-      "reservado": true
-    },
-    {
-      "id": "reservado-humor-e-bugs",
-      "titulo": "Bugs memoráveis",
-      "descricao": "Espaço preparado para os bugs mais engraçados. Que, oficialmente, são recursos surpresa.",
-      "categoria": "humor-e-bugs",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "",
-      "miniatura": "",
-      "duracao": "",
-      "data": "",
-      "proporcao": "16:9",
-      "ordem": 6,
-      "reservado": true
-    },
-    {
-      "id": "reservado-video-vertical",
-      "titulo": "Vídeo curto (vertical)",
-      "descricao": "Exemplo de espaço para vídeos verticais, como os publicados no TikTok.",
-      "categoria": "humor-e-bugs",
-      "jogo": "",
-      "arquivo": "",
-      "url": "",
+      "url": "https://vt.tiktok.com/ZSsx29TNN/",
       "miniatura": "",
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 7,
-      "reservado": true
+      "ordem": 1,
+      "destaque": true
+    },
+    {
+      "id": "fauna-e-flora-terra-de-brasa",
+      "titulo": "Fauna e Flora de Terra de Brasa",
+      "descricao": "Um olhar sobre os animais e a vegetação que dão vida à Caatinga.",
+      "categoria": "fauna-e-flora",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsx2X4rH/",
+      "miniatura": "",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 2
+    },
+    {
+      "id": "reportagem-humoristica-terra-de-brasa",
+      "titulo": "Plantão de Notícias do Sertão",
+      "descricao": "Uma reportagem nada convencional diretamente do universo de Terra de Brasa.",
+      "categoria": "noticias-do-sertao",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsx2VjBe/",
+      "miniatura": "",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 3
+    },
+    {
+      "id": "humor-terra-de-brasa",
+      "titulo": "Humor de Terra de Brasa",
+      "descricao": "As situações inesperadas que só acontecem no sertão — ou nos bugs do jogo.",
+      "categoria": "humor-e-bugs",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsx24sxJ/",
+      "miniatura": "",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 4
+    },
+    {
+      "id": "trailer-onrico",
+      "titulo": "Trailer — ONriço",
+      "descricao": "Conheça ONriço, a pequena criatura virtual que explora, aprende e descobre o mundo ao redor.",
+      "categoria": "trailers",
+      "jogo": "",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsx2bYRs/",
+      "miniatura": "",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 5
     }
   ]
 }
