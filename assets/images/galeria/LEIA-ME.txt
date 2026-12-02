@@ -1,6 +1,16 @@
-IMAGENS DA GALERIA
-==================
-Crie uma pasta por jogo (já existe: terra-de-brasa/) e coloque as imagens dentro.
-Cadastre em data/galeria.json, campo "arquivo", ex.: "terra-de-brasa/povoado.jpg".
-Recomendado: .webp ou .jpg, até 1920 px de largura, idealmente abaixo de 400 KB.
-Use apenas imagens reais do jogo.
+PASTA DE FOTOS / IMAGENS
+=========================
+
+Coloque aqui as fotos e imagens usadas na galeria do site.
+Para organizar, use uma subpasta por projeto (ex.: terra-de-brasa/).
+
+Formatos recomendados: .jpg, .png ou .webp.
+Prefira imagens com até 1920 px de largura e tamanho otimizado.
+
+IMPORTANTE:
+- Esta pasta é para fotos da galeria, não para capas dos vídeos.
+- As capas dos vídeos devem ser colocadas em:
+  assets/videos/thumbnails/
+
+Depois de enviar as fotos da galeria, elas precisam ser cadastradas em
+data/galeria.json, no campo "arquivo".
