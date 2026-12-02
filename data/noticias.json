@@ -1,27 +1,45 @@
 {
-  "_ajuda": "Diário de desenvolvimento. Cada publicação: \"id\" (sem espaços nem acentos, vira o endereço da página), \"titulo\", \"data\" (formato AAAA-MM-DD), \"categoria\" (id da lista abaixo), \"projeto\" (id do jogo em data/jogos.json, ou vazio), \"imagem\" (arquivo em assets/images/noticias/), \"resumo\" e o texto. O texto pode ficar em \"texto\" (para textos curtos) ou num arquivo .md em conteudo/noticias/ indicado em \"arquivo\" (recomendado). Formatação: **negrito**, *itálico*, ## subtítulo, - listas, > citação, ![descrição](caminho-da-imagem) e [[video:id-do-video]]. As mais recentes aparecem primeiro. \"reservado\": true = exemplo (apague quando publicar de verdade).",
-
+  "_ajuda": "Diário de desenvolvimento. Cada publicação tem id, título, data (AAAA-MM-DD), categoria, projeto, imagem, resumo e texto. O texto pode ficar no campo texto ou num arquivo Markdown em conteudo/noticias/. Use [[video:id-do-video]] para inserir um vídeo cadastrado em data/videos.json.",
   "categorias": [
-    { "id": "recursos", "nome": "Novos recursos" },
-    { "id": "graficos", "nome": "Melhorias gráficas" },
-    { "id": "fauna", "nome": "Fauna" },
-    { "id": "ambientes", "nome": "Ambientes" },
-    { "id": "gameplay", "nome": "Gameplay" },
-    { "id": "bastidores", "nome": "Bastidores" },
-    { "id": "marcos", "nome": "Marcos do desenvolvimento" }
+    {
+      "id": "recursos",
+      "nome": "Novos recursos"
+    },
+    {
+      "id": "graficos",
+      "nome": "Melhorias gráficas"
+    },
+    {
+      "id": "fauna",
+      "nome": "Fauna"
+    },
+    {
+      "id": "ambientes",
+      "nome": "Ambientes"
+    },
+    {
+      "id": "gameplay",
+      "nome": "Gameplay"
+    },
+    {
+      "id": "bastidores",
+      "nome": "Bastidores"
+    },
+    {
+      "id": "marcos",
+      "nome": "Marcos do desenvolvimento"
+    }
   ],
-
   "publicacoes": [
     {
-      "id": "modelo-de-publicacao",
-      "titulo": "Modelo de publicação do diário",
-      "data": "",
-      "categoria": "bastidores",
+      "id": "novidades-fauna-flora-caatinga",
+      "titulo": "Fauna e flora: a Caatinga ganha vida em Terra de Brasa",
+      "data": "2026-12-01",
+      "categoria": "fauna",
       "projeto": "terra-de-brasa",
       "imagem": "",
-      "resumo": "Espaço reservado que mostra como as publicações do diário de desenvolvimento aparecem no site.",
-      "arquivo": "modelo-de-publicacao.md",
-      "reservado": true
+      "resumo": "Um pouco dos animais e da vegetação que ajudam a construir a identidade do sertão dentro do jogo.",
+      "texto": "A Caatinga é parte essencial da identidade de Terra de Brasa. No vídeo desta atualização, mostramos um pouco da fauna e da flora que estamos trazendo para o mundo do jogo.\\n\\nA ideia é que os animais e a vegetação façam parte da paisagem e contribuam para dar personalidade ao ambiente — não sejam apenas elementos decorativos.\\n\\nAssista ao vídeo e conheça um pouco desse trabalho:\\n\\n[[video:fauna-e-flora-terra-de-brasa]]"
     },
     {
       "id": "reservado-gameplay",
@@ -31,18 +49,7 @@
       "projeto": "terra-de-brasa",
       "imagem": "",
       "resumo": "Aqui entra a próxima atualização de gameplay de Terra de Brasa.",
-      "texto": "Este é um **espaço reservado** para uma futura publicação sobre gameplay.\n\nQuando houver uma atualização de verdade, ela entra no lugar deste exemplo — edite `data/noticias.json`.",
-      "reservado": true
-    },
-    {
-      "id": "reservado-fauna",
-      "titulo": "Espaço reservado: fauna da Caatinga",
-      "data": "",
-      "categoria": "fauna",
-      "projeto": "terra-de-brasa",
-      "imagem": "",
-      "resumo": "Aqui entra a próxima novidade sobre os animais do sertão.",
-      "texto": "Este é um **espaço reservado** para uma futura publicação sobre a fauna da Caatinga.\n\nQuando houver novidade de verdade, ela entra no lugar deste exemplo — edite `data/noticias.json`.",
+      "texto": "Este é um espaço reservado para uma futura publicação sobre gameplay.",
       "reservado": true
     }
   ]
