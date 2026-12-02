@@ -2,5 +2,4 @@
 User-agent: *
 Allow: /
 
-# Depois de publicar, rode: python ferramentas/definir_url.py https://seu-endereco/
-# (ele acrescenta aqui o endereço do sitemap)
+Sitemap: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/sitemap.xml
