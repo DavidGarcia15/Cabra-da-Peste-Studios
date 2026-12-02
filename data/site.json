@@ -29,6 +29,13 @@
       "descricao": "Imagens, novidades e um pouco do dia a dia do estúdio."
     },
     {
+      "id": "instagram",
+      "nome": "Instagram do fundador",
+      "url": "https://www.instagram.com/davidlvz7/",
+      "usuario": "@davidlvz7",
+      "descricao": "Perfil pessoal do desenvolvedor do estúdio."
+    },
+    {
       "id": "youtube",
       "nome": "YouTube",
       "url": "https://www.youtube.com/@Marcosdavidalvesgarcia",
