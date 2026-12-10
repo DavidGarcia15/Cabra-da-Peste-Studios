@@ -1,8 +1,6 @@
 {
   "_ajuda": "Lista de jogos e projetos do estúdio. Para cadastrar um novo projeto, copie um bloco, cole depois dele (separando com vírgula) e altere os campos. O projeto com \"destaque\": true aparece em grande na página inicial. Caminhos de imagem: só o nome do arquivo procura em assets/images/jogos/; caminhos começando com assets/ ou https:// são usados como estão. Veja o README.md.",
-
   "_ajuda_status": "Valores aceitos em \"status\": em-desenvolvimento, em-breve, lancado, pausado, conceito.",
-
   "jogos": [
     {
       "id": "terra-de-brasa",
@@ -11,7 +9,6 @@
       "ordem": 1,
       "status": "em-desenvolvimento",
       "pagina": "jogos/terra-de-brasa/",
-
       "slogan": "Sertão nordestino, 1929. Um mundo aberto feito de sol, poeira e chão rachado.",
       "chamadaCurta": "Mundo aberto no sertão de 1929.",
       "resumo": "Um jogo de mundo aberto ambientado no sertão nordestino entre 1929 e 1930, com povoados, fazendas, rios, bichos e gente formando um mundo vivo na Caatinga.",
@@ -20,35 +17,82 @@
         "O projeto busca a profundidade dos grandes mundos abertos sem copiar ninguém: a referência principal é o próprio sertão. A proposta é valorizar o ambiente, a história e a cultura da região, com respeito e atenção aos detalhes."
       ],
       "descricaoArquivo": "",
-
       "capa": "",
       "capaAlt": "",
       "logo": "",
       "trailer": "trailer-oficial-terra-de-brasa",
-
       "pilares": [
-        { "icone": "mandacaru", "titulo": "A Caatinga viva", "texto": "Vegetação regional, rios e as paisagens do semiárido como protagonistas do mundo." },
-        { "icone": "casa", "titulo": "Povoados e fazendas", "texto": "Os lugares onde a vida do sertão acontece, cada um com seu próprio jeito." },
-        { "icone": "pegada", "titulo": "Fauna do sertão", "texto": "Animais da região ajudando a construir um mundo que parece respirar." },
-        { "icone": "chapeu", "titulo": "Gente do sertão", "texto": "Personagens que dão voz, memória e rosto à região." },
-        { "icone": "ampulheta", "titulo": "1929–1930", "texto": "Uma época marcante do sertão, retratada com cuidado e pesquisa." },
-        { "icone": "bussola", "titulo": "Mundo aberto", "texto": "Liberdade para explorar no próprio ritmo, por estradas de terra e veredas." }
+        {
+          "icone": "mandacaru",
+          "titulo": "A Caatinga viva",
+          "texto": "Vegetação regional, rios e as paisagens do semiárido como protagonistas do mundo."
+        },
+        {
+          "icone": "casa",
+          "titulo": "Povoados e fazendas",
+          "texto": "Os lugares onde a vida do sertão acontece, cada um com seu próprio jeito."
+        },
+        {
+          "icone": "pegada",
+          "titulo": "Fauna do sertão",
+          "texto": "Animais da região ajudando a construir um mundo que parece respirar."
+        },
+        {
+          "icone": "chapeu",
+          "titulo": "Gente do sertão",
+          "texto": "Personagens que dão voz, memória e rosto à região."
+        },
+        {
+          "icone": "ampulheta",
+          "titulo": "1929–1930",
+          "texto": "Uma época marcante do sertão, retratada com cuidado e pesquisa."
+        },
+        {
+          "icone": "bussola",
+          "titulo": "Mundo aberto",
+          "texto": "Liberdade para explorar no próprio ritmo, por estradas de terra e veredas."
+        }
       ],
-
       "ficha": [
-        { "rotulo": "Situação", "valor": "Em desenvolvimento" },
-        { "rotulo": "Gênero", "valor": "Mundo aberto" },
-        { "rotulo": "Ambientação", "valor": "Sertão nordestino, 1929–1930" },
-        { "rotulo": "Cenário", "valor": "Caatinga" },
-        { "rotulo": "Plataformas", "valor": "A anunciar" },
-        { "rotulo": "Lançamento", "valor": "A anunciar" },
-        { "rotulo": "Desenvolvimento", "valor": "Cabra da Peste Studios" }
+        {
+          "rotulo": "Situação",
+          "valor": "Em desenvolvimento"
+        },
+        {
+          "rotulo": "Gênero",
+          "valor": "Mundo aberto"
+        },
+        {
+          "rotulo": "Ambientação",
+          "valor": "Sertão nordestino, 1929–1930"
+        },
+        {
+          "rotulo": "Cenário",
+          "valor": "Caatinga"
+        },
+        {
+          "rotulo": "Plataformas",
+          "valor": "A anunciar"
+        },
+        {
+          "rotulo": "Lançamento",
+          "valor": "A anunciar"
+        },
+        {
+          "rotulo": "Desenvolvimento",
+          "valor": "Cabra da Peste Studios"
+        }
       ],
-
       "_ajuda_links": "Links externos do jogo (loja, lista de desejos, press kit). Itens com url vazia não aparecem.",
       "links": [
-        { "rotulo": "Lista de desejos", "url": "" },
-        { "rotulo": "Press kit", "url": "" }
+        {
+          "rotulo": "Repositório do jogo no GitHub",
+          "url": "https://github.com/DavidGarcia15/Terra-de-Brasa"
+        },
+        {
+          "rotulo": "Página no portfólio pessoal",
+          "url": "https://davidgarcia15.github.io/marcosdavidalvesgarcia.github.io./projetos/terra-de-brasa/"
+        }
       ]
     },
     {
@@ -69,18 +113,56 @@
       "logo": "",
       "trailer": "trailer-onrico",
       "pilares": [
-        { "icone": "brilho", "titulo": "Aprendizado", "texto": "Descobrir o ambiente e aprender gradualmente com as próprias experiências." },
-        { "icone": "compass", "titulo": "Curiosidade", "texto": "Explorar o pequeno mundo ao redor e desenvolver interesses próprios." },
-        { "icone": "camadas", "titulo": "Vida no computador", "texto": "Interagir com ferramentas digitais e experimentar pequenas atividades." },
-        { "icone": "calendar", "titulo": "Memória", "texto": "Registrar descobertas e construir uma história contínua ao longo do tempo." }
+        {
+          "icone": "brilho",
+          "titulo": "Aprendizado",
+          "texto": "Descobrir o ambiente e aprender gradualmente com as próprias experiências."
+        },
+        {
+          "icone": "compass",
+          "titulo": "Curiosidade",
+          "texto": "Explorar o pequeno mundo ao redor e desenvolver interesses próprios."
+        },
+        {
+          "icone": "camadas",
+          "titulo": "Vida no computador",
+          "texto": "Interagir com ferramentas digitais e experimentar pequenas atividades."
+        },
+        {
+          "icone": "calendar",
+          "titulo": "Memória",
+          "texto": "Registrar descobertas e construir uma história contínua ao longo do tempo."
+        }
       ],
       "ficha": [
-        { "rotulo": "Situação", "valor": "Em desenvolvimento" },
-        { "rotulo": "Tipo", "valor": "Criatura virtual autônoma" },
-        { "rotulo": "Proposta", "valor": "Exploração e aprendizado" },
-        { "rotulo": "Desenvolvimento", "valor": "Cabra da Peste Studios" }
+        {
+          "rotulo": "Situação",
+          "valor": "Em desenvolvimento"
+        },
+        {
+          "rotulo": "Tipo",
+          "valor": "Criatura virtual autônoma"
+        },
+        {
+          "rotulo": "Proposta",
+          "valor": "Exploração e aprendizado"
+        },
+        {
+          "rotulo": "Desenvolvimento",
+          "valor": "Cabra da Peste Studios"
+        }
       ],
-      "links": []
+      "links": [
+        {
+          "rotulo": "Repositório do projeto no GitHub",
+          "url": "https://github.com/DavidGarcia15/ONrico-VIDA"
+        },
+        {
+          "rotulo": "Página no portfólio pessoal",
+          "url": "https://davidgarcia15.github.io/marcosdavidalvesgarcia.github.io./projetos/onrico/"
+        }
+      ],
+      "pagina": "jogos/?id=onrico"
     }
   ]
 }
