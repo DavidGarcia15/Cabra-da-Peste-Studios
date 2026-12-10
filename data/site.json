@@ -43,6 +43,13 @@
       "descricao": "Trailers, gameplay e vídeos completos."
     },
     {
+      "id": "linkedin",
+      "nome": "LinkedIn do fundador",
+      "url": "https://www.linkedin.com/in/marcos-david-alves-garcia-293692455/",
+      "usuario": "Marcos David Alves Garcia",
+      "descricao": "Perfil pessoal e acadêmico do desenvolvedor do estúdio."
+    },
+    {
       "id": "github",
       "nome": "Nosso dev",
       "url": "https://github.com/DavidGarcia15",
