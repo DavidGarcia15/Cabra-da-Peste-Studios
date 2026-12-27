@@ -14,7 +14,8 @@
       "resumo": "Um jogo de mundo aberto ambientado no sertão nordestino entre 1929 e 1930, com povoados, fazendas, rios, bichos e gente formando um mundo vivo na Caatinga.",
       "descricao": [
         "Terra de Brasa é um jogo de mundo aberto ambientado no sertão nordestino, entre 1929 e 1930. Na Caatinga, povoados, fazendas, rios, vegetação regional, animais e personagens ajudam a construir um mundo vivo — feito para ser explorado sem pressa.",
-        "O projeto busca a profundidade dos grandes mundos abertos sem copiar ninguém: a referência principal é o próprio sertão. A proposta é valorizar o ambiente, a história e a cultura da região, com respeito e atenção aos detalhes."
+        "O projeto busca a profundidade dos grandes mundos abertos sem copiar ninguém: a referência principal é o próprio sertão. A proposta é valorizar o ambiente, a história e a cultura da região, com respeito e atenção aos detalhes.",
+        "O desenvolvimento é feito na Godot. O notebook também faz parte da equipe: trabalha no limite, pede férias a cada teste e, mesmo assim, ainda encontra tempo para travar justamente nos momentos mais dramáticos."
       ],
       "descricaoArquivo": "",
       "capa": "",
@@ -57,6 +58,10 @@
         {
           "rotulo": "Situação",
           "valor": "Em desenvolvimento"
+        },
+        {
+          "rotulo": "Engine",
+          "valor": "Godot"
         },
         {
           "rotulo": "Gênero",
