@@ -32,6 +32,16 @@
   ],
   "publicacoes": [
     {
+      "id": "novidades-terra-de-brasa-antes-e-depois",
+      "titulo": "Terra de Brasa: uma nova fase — antes e depois",
+      "data": "2026-12-28",
+      "categoria": "graficos",
+      "projeto": "terra-de-brasa",
+      "imagem": "",
+      "resumo": "Uma comparação da evolução visual de Terra de Brasa e das melhorias que estão transformando o mundo do jogo.",
+      "texto": "Terra de Brasa continua evoluindo. Nesta atualização, mostramos uma comparação entre a versão anterior e a fase atual do projeto.\\n\\nO vídeo reúne um pouco da transformação visual do jogo e das melhorias que estão sendo trabalhadas para dar mais vida ao sertão, aos cenários e às construções. É um registro do caminho percorrido — e do tanto que ainda queremos aprimorar.\\n\\nAssista à comparação:\\n\\n[[video:terra-de-brasa-antes-e-depois-dezembro-2026]]"
+    },
+    {
       "id": "novidades-fauna-flora-caatinga",
       "titulo": "Fauna e flora: a Caatinga ganha vida em Terra de Brasa",
       "data": "2026-12-01",
