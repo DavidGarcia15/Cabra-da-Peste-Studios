@@ -47,7 +47,7 @@ export class Teatro {
     s.width = `${lugar.largura}px`; s.height = `${lugar.altura}px`; s.left = `${lugar.esquerda}px`;
     s.position = lugar.el ? 'absolute' : 'fixed'; s.bottom = lugar.el || lugar.topo !== undefined ? 'auto' : '0'; s.top = lugar.topo !== undefined ? `${lugar.topo}px` : 'auto';
     if (lugar.el) this._acompanhar();
-    palco.limpar(); palco.vestir(roupa); palco.enquadrar(lugar); palco.passo(1 / 60); palco.desenhar();
+    palco.limpar(); palco.tomarFolego(); palco.vestir(roupa); palco.enquadrar(lugar); palco.passo(1 / 60); palco.desenhar();
     if (!document.hidden) palco.iniciar();
   }
   /** Fecha o palco. `suave` esmaece (quando a cena é cortada no meio). */

@@ -219,12 +219,14 @@ export class Palco {
     const real = (agora - this._ant) / 1000; this._ant = agora; const dt = clamp(real, 0.001, 0.05) * this.velocidade;
     this.passo(dt); this.desenhar(); this._medir(real);
   }
-  /* aparelho sofrendo: baixa a resolução em vez de engasgar; se nem assim, avisa o site (evento "lento") */
+  /* aparelho sofrendo: baixa a resolução em vez de engasgar (de uma vez, se estiver muito mal); se nem assim, avisa o site (evento "lento") */
   _medir(dt) {
-    const m = this._medidas; if (dt > 0.25) return; m.n++; m.soma += dt; if (m.n < 45) return;
+    const m = this._medidas; if (dt > 0.25) return; m.n++; m.soma += dt; if (m.n < 45 && m.soma < 2.5) return;
     const media = this.mediaQuadro = m.soma / m.n; m.n = m.soma = 0; if (media <= 0.03) { m.ruins = 0; return; }
-    if (this.dpr > 0.85) { this.q.dpr = Math.max(0.85, this.dpr * 0.75); this.enquadrarDeNovo(); } else if (media > 0.05 && (m.ruins = (m.ruins || 0) + 1) >= 2) { m.ruins = 0; this.aoEvento('lento', { media }); }
+    if (this.dpr > 0.85) { this.q.dpr = media > 0.06 ? 0.85 : Math.max(0.85, this.dpr * 0.75); this.enquadrarDeNovo(); } else if (media > 0.05 && (m.ruins = (m.ruins || 0) + 1) >= 2) { m.ruins = 0; this.aoEvento('lento', { media }); }
   }
+  /** Cena nova: se a última correu folgada, recupera um degrau da nitidez que tinha baixado. Chamar antes de `enquadrar`. */
+  tomarFolego() { const cheio = QUALIDADES[this.qualidade].dpr; if (this.q.dpr < cheio && this.mediaQuadro && this.mediaQuadro < 0.02) this.q.dpr = Math.min(cheio, this.q.dpr / 0.75); this._medidas.n = this._medidas.soma = 0; }
   enquadrarDeNovo() { const f = this.foco.x; this.enquadrar(this); this.foco.x = f; this.foco.novo = false; }
 
   liberar() {
