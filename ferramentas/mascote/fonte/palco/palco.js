@@ -12,14 +12,17 @@ import * as THREE from 'three';
 import { criarLuzes } from '../cena-estudio.js';
 import { AtorUrubu } from '../urubu/ator.js';
 import { Animador } from '../urubu/animador.js';
-import { PenasSoltas, Poeira, Riscos } from './particulas.js';
+import { AtorMula } from '../mula/ator.js';
+import { AnimadorMula } from '../mula/animador.js';
+import { FogoDaMula } from '../mula/fogo.js';
+import { PenasSoltas, Poeira, Riscos, Fagulhas, Foguinhos } from './particulas.js';
 import { clamp, mix, suave } from '../comum/ritmo.js';
 
 /** Níveis de qualidade: o site escolhe um e o palco pode descer se o aparelho sofrer */
 export const QUALIDADES = {
-  alta: { dpr: 2, sombra: 1024, detalhe: 2, penas: 48, poeira: 42, fagulhas: 70 },
-  media: { dpr: 1.5, sombra: 512, detalhe: 1, penas: 34, poeira: 28, fagulhas: 42 },
-  leve: { dpr: 1.25, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24 },
+  alta: { dpr: 2, sombra: 1024, detalhe: 2, penas: 48, poeira: 42, fagulhas: 70, fogo: 5, foguinhos: 14 },
+  media: { dpr: 1.5, sombra: 512, detalhe: 1, penas: 34, poeira: 28, fagulhas: 42, fogo: 4, foguinhos: 10 },
+  leve: { dpr: 1.25, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24, fogo: 3, foguinhos: 6 },
 };
 const DIST = 11;                              // distância da câmera, em unidades
 
@@ -76,6 +79,25 @@ export class Palco {
     const reg = { nome: 'urubu', ator, anim, sombra: this._sombra(0.62) }; this.atores.push(reg); this.urubu = anim; this.urubuReg = reg;
     this.estado = { nivel: 1 }; return anim;
   }
+  /** Coloca a mula em cena, escondida. Chamar antes da hora: as luzes e os shaders dela são preparados aqui. */
+  porMula(modelo) {
+    const ator = new AtorMula(modelo); this.cena.add(modelo); modelo.visible = false;
+    const anim = new AnimadorMula(ator, { aleatorio: this.rnd, aoEvento: (n, d, a) => this._eventoMula(n, d, a) });
+    const fogo = new FogoDaMula({ fitas: this.q.fogo, aleatorio: this.rnd }); this.cena.add(fogo.grupo); fogo.visivel = false;
+    this.fagulhas = new Fagulhas({ max: this.q.fagulhas, aleatorio: this.rnd }); this.foguinhos = new Foguinhos({ max: this.q.foguinhos, aleatorio: this.rnd }); this.cena.add(this.fagulhas.malha, this.foguinhos.malha); this.extras.push(this.fagulhas, this.foguinhos);
+    const sombra = this._sombra(1.75); this.atores.push({ nome: 'mula', ator, anim, sombra, conta: false, sombraVisivel: false }); this.mulaReg = this.atores.at(-1); this.mula = anim; this.fogoMula = fogo;
+    if (this.q.sombra) { const c = this.luz.chave.shadow.camera; c.left = -4.6; c.right = 4.6; c.top = 3.8; c.bottom = -2.6; c.updateProjectionMatrix(); }
+    return anim;
+  }
+  /** mostra ou esconde a mula (com fogo, luz e sombra) */
+  mostrarMula(sim = true) { this.mulaReg.ator.modelo.visible = sim; this.mulaReg.sombraVisivel = sim; this.fogoMula.visivel = sim; this.mulaReg.conta = sim ? undefined : false; if (sim) this.fogoMula.zerar(); }
+  _eventoMula(nome, d, a) {
+    const f = d.forca ?? 1, chao = a.chao || 0, r = this.rnd, dir = -Math.sign(a.vx || a.lado);
+    if (nome === 'casco') { this.poeira.baforada(d.px, chao, { n: f > 1.2 ? 9 : 3, forca: f * 1.15, dir: d.vel ? dir : 0, tam: 1.25 }); this.fagulhas.soltar(d.px, chao + 0.08, 0.3, { n: f > 1.2 ? 16 : 5, v: [dir * (d.vel || 0) * 0.18, 2.4 * f, 0.3], abre: 2.2 * f }); if (d.vel > 3 && r() < 0.85) this.foguinhos.acender(d.px, chao, { z: (r() - 0.5) * 0.4, tam: f }); }
+    else if (nome === 'raspa') { this.poeira.baforada(d.px, chao, { n: 5, forca: 1.1, dir: d.dir }); this.fagulhas.soltar(d.px, chao + 0.08, 0.4, { n: 7, v: [d.dir * 2.4, 1.8, 0.4], abre: 1.3 }); }
+    else if (nome === 'bote' || nome === 'relincho' || nome === 'bufo') { this.fogoMula.jato = nome === 'bufo' ? 0.7 : 1.15; const c = this.fogoMula.centro; this.fagulhas.soltar(c.x, c.y, c.z, { n: 14, v: [a.vx * 0.5 + a.lado * (nome === 'bote' ? 4 : 0.6), 2.4, 0.4], abre: 2.4, leve: true, dura: 0.95, tam: 1.15 }); }
+    this.aoEvento(`mula_${nome}`, d, a);
+  }
   vestir(estado) { this.estado = { nivel: 1, tortas: 0, curativo: false, ...estado }; this.urubu.ator.vestir(this.estado); }
 
   _sombra(raio) {
@@ -122,10 +144,16 @@ export class Palco {
       if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((_, k) => k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
       if (d.t >= d.dur) this._depena = null;
     }
+    if (this.mula) {
+      const m = this.mula, reg = this.mulaReg, F = this.fogoMula, ligada = reg.ator.modelo.visible; reg.ator.modelo.updateMatrixWorld(true);
+      if (ligada) { F.passo(dt, reg.ator.nos.boca, this.camera.position, { forca: m.pose.fogo, clarao: m.pose.clarao, chao: m.chao }); reg.ator.uBrasa.value = mix(0.75, 1.15, F.treme - 0.5) * (0.8 + 0.25 * m.pose.fogo); this._fag = (this._fag || 0) + dt * (5 + Math.abs(m.vx) * 1.6) * m.pose.fogo; while (this._fag > 1) { this._fag--; this.fagulhas.soltar(F.centro.x + (this.rnd() - 0.5) * 0.3, F.centro.y + this.rnd() * 0.3, F.centro.z, { n: 1, v: [m.vx * 0.25, 1.5, 0.1], abre: 1.1, leve: true, dura: 1.0 }); } if (Math.abs(m.vx) > 3 && m.x > -2 && m.x < this.W + 2) v.alvo = clamp(m.vx * 0.42, -4, 4); }
+      else F.passo(0, reg.ator.nos.boca, this.camera.position, {});
+      this.fagulhas.chao = this.urubu?.chao || 0;
+    }
     this.penas.passo(dt); this.poeira.passo(dt); this.riscos.passo(dt); for (const e of this.extras) e.passo(dt);
     for (const a of this.atores) {
-      const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
-      s.position.set(a.anim.pose.x + (a.sombraX || 0), (a.anim.chao || 0) + 0.004, 0.02); s.scale.set(s.userData.raio * mix(0.6, 1, k), 1, s.userData.raio * 0.8 * mix(0.6, 1, k)); s.material.uniforms.uForca.value = 0.55 * k * k * (a.anim.opaco ?? 1); s.visible = k > 0.02 && a.sombraVisivel !== false;
+      const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)) + (a.nome === 'mula' ? Math.max(0, a.anim.pose.corpoY) * 1.2 : 0), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
+      s.position.set(a.anim.pose.x + (a.sombraX || 0), (a.anim.chao || 0) + 0.004, 0.02); s.scale.set(s.userData.raio * mix(0.6, 1, k), 1, Math.min(0.85, s.userData.raio * 0.8) * mix(0.6, 1, k)); s.material.uniforms.uForca.value = 0.55 * k * k * (a.anim.opaco ?? 1); s.visible = k > 0.02 && a.sombraVisivel !== false;
     }
     this._camera(dt);
   }
@@ -144,8 +172,8 @@ export class Palco {
   enquadrarDeNovo() { const f = this.foco.x; this.enquadrar(this); this.foco.x = f; this.foco.novo = false; }
 
   liberar() {
-    this.parar(); this.urubu?.pararGestos(); this.urubu?.ator.liberar(); for (const e of this.extras) e.liberar?.(); this.penas.liberar(); this.poeira.liberar(); this.riscos.liberar();
+    this.parar(); this.urubu?.pararGestos(); this.urubu?.ator.liberar(); for (const e of this.extras) e.liberar?.(); this.fogoMula?.liberar(); this.penas.liberar(); this.poeira.liberar(); this.riscos.liberar();
     this.cena.environment?.dispose(); this.cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); if (o.shadow?.map) o.shadow.map.dispose(); });
-    this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.atores = []; this.urubu = null;
+    this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.atores = []; this.extras = []; this.urubu = this.mula = null;
   }
 }

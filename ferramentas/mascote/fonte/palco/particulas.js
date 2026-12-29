@@ -1,10 +1,12 @@
 /* =====================================================================
-   Partículas do palco: penas soltas, poeira e riscos de velocidade.
+   Partículas do palco: penas soltas, poeira, riscos de velocidade,
+   fagulhas e o foguinho que a mula deixa em cada pisada.
    Tudo em lotes de tamanho fixo (nada é criado durante a cena).
    ===================================================================== */
 import * as THREE from 'three';
 import { geometriaPena, materialPena } from '../urubu/penas.js';
 import { TAU, clamp, mix, suave } from '../comum/ritmo.js';
+import { RUIDO } from '../mula/fogo.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color();
 
@@ -84,14 +86,14 @@ const FRAG_PO = `
   }`;
 
 class Lote {
-  constructor(max, frag, { soma = false } = {}) {
+  constructor(max, frag, { soma = false, vert = VERT, uniforms = {} } = {}) {
     this.max = max; this.prox = 0; this.vivas = 0;
     const g = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(2, 2); g.index = base.index; g.attributes.position = base.attributes.position; g.attributes.uv = base.attributes.uv; g.instanceCount = max;
     this.lugar = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.dados = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.cor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     for (const a of [this.lugar, this.dados, this.cor]) a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aLugar', this.lugar); g.setAttribute('aDados', this.dados); g.setAttribute('aCor', this.cor);
     // cor já multiplicada pela transparência; `soma` só acrescenta luz, sem escurecer a página por baixo
-    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: soma ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: soma ? THREE.ZeroFactor : THREE.OneFactor, blendDstAlpha: soma ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor });
+    this.mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: soma ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: soma ? THREE.ZeroFactor : THREE.OneFactor, blendDstAlpha: soma ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor });
     this.malha = new THREE.Mesh(g, this.mat); this.malha.frustumCulled = false; this.malha.visible = false;
     this.lista = Array.from({ length: max }, () => ({ viva: false }));
   }
@@ -131,6 +133,47 @@ export class Riscos extends Lote {
       if (!a.viva || (a.t += dt) > a.dura) { a.viva = false; this.gravar(i, 0, -99, 0, 0, 0, 0, 0, 1); return; }
       this.vivas++; const u = a.t / a.dura; this.gravar(i, a.x - a.dir * u * 0.6, a.y, -0.6, a.tam, a.alfa * Math.sin(Math.PI * u), a.dir > 0 ? 0 : Math.PI, 0, a.fino, a.cor);
     });
+    this.fim();
+  }
+}
+
+/* ---------- fagulhas ---------- */
+const VERT_FAG = VERT.replace('* position.xy * aLugar.w', '* (position.xy * vec2(1.0, aDados.w)) * aLugar.w').replace('mv.xy += e * vec2(1.0, aDados.w)', 'mv.xy += e');
+const FRAG_FAG = `varying vec2 vUv; varying float vAlfa; varying vec3 vCor; varying float vSem;
+  void main() { float r = length(vUv), a = (pow(max(0.0, 1.0 - r), 1.6) + smoothstep(0.45, 0.2, r) * 0.8) * vAlfa; gl_FragColor = vec4(mix(vCor, vec3(1.0, 0.92, 0.7), smoothstep(0.4, 0.0, r) * vSem) * a, a); }`;
+export class Fagulhas extends Lote {
+  constructor({ max = 60, aleatorio = Math.random } = {}) { super(max, FRAG_FAG, { soma: true, vert: VERT_FAG }); this.rnd = aleatorio; this.malha.renderOrder = 6; this.chao = 0; }
+  /** `v` = velocidade média; `abre` = quanto espalha; `leve` faz subir em vez de cair */
+  soltar(x, y, z, { n = 3, v = [0, 2, 0], abre = 1.5, leve = false, tam = 1, dura = 0.7 } = {}) {
+    const r = this.rnd; for (let k = 0; k < n; k++) { const a = this.nova(); a.x = x; a.y = y; a.z = z; a.vx = v[0] + (r() - 0.5) * 2 * abre; a.vy = v[1] + (r() - 0.35) * abre * 1.4; a.vz = v[2] + (r() - 0.5) * abre; a.leve = leve; a.dura = dura * (0.55 + r() * 0.8); a.tam = (0.028 + r() * 0.034) * tam; a.fase = r() * TAU; a.cor = new THREE.Color().setHSL(0.045 + r() * 0.06, 1, 0.52 + r() * 0.1); }
+  }
+  passo(dt) {
+    this.vivas = 0;
+    this.lista.forEach((a, i) => {
+      if (!a.viva || (a.t += dt) > a.dura) { a.viva = false; this.gravar(i, 0, -99, 0, 0, 0, 0, 0, 1); return; }
+      this.vivas++; const u = a.t / a.dura, k = Math.exp(-(a.leve ? 2.6 : 1.3) * dt); a.vx *= k; a.vz *= k; a.vy = a.vy * k + (a.leve ? 1.5 : -7.5) * dt; if (a.leve) a.vx += Math.sin(a.t * 9 + a.fase) * 4 * dt;
+      a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; if (a.y < this.chao + 0.02 && a.vy < 0) { a.y = this.chao + 0.02; a.vy *= -0.42; a.vx *= 0.7; }
+      const vel = Math.hypot(a.vx, a.vy), alonga = clamp(1 + vel * 0.32, 1, 4.2), pisca = 0.75 + 0.25 * Math.sin(a.t * 40 + a.fase); this.gravar(i, a.x, a.y, a.z, a.tam * alonga, Math.pow(1 - u, 0.8) * pisca * 1.2, -Math.atan2(a.vy, a.vx), 1 - u, 1 / alonga, a.cor);
+    });
+    this.fim();
+  }
+}
+
+/* ---------- foguinho no chão: apaga se comendo, não esmaecendo ---------- */
+const VERT_FOG = VERT.replace(/float c = cos[\s\S]*?aLugar\.w;/, 'vec2 e = (position.xy + vec2(0.0, 1.0)) * vec2(aDados.w, 1.0) * aLugar.w;').replace('mv.xy += e * vec2(1.0, aDados.w)', 'mv.xy += e');
+const FRAG_FOG = `varying vec2 vUv; varying float vAlfa; varying float vSem; varying vec3 vCor; uniform float uT; ${RUIDO}
+  void main() {
+    float s = vUv.y * 0.5 + 0.5, u = vUv.x + (ru(vec2(vSem, s * 1.6 - uT * 2.6)) - 0.5) * 1.1 * s;
+    float v = ru(vec2(u * 1.5 + vSem, s * 2.0 - uT * 3.2)) * 0.65 + ru(vec2(u * 3.2 - vSem, s * 4.0 - uT * 5.0)) * 0.35, p = pow(max(0.0, 1.0 - s), 0.7) * (0.5 + 0.9 * smoothstep(0.0, 0.22, s));
+    float d = 1.0 - abs(u) / max(p, 0.001) + (v - 0.5) * mix(0.4, 1.7, s) - (1.0 - vAlfa) * 1.25; float a = smoothstep(0.0, 0.14, d) * smoothstep(0.0, 0.06, s); if (a < 0.004) discard;
+    vec3 c = corFogo(d * mix(1.05, 0.7, s)); gl_FragColor = vec4(c * a, a * 0.9);
+  }`;
+export class Foguinhos extends Lote {
+  constructor({ max = 14, aleatorio = Math.random } = {}) { super(max, FRAG_FOG, { vert: VERT_FOG, uniforms: { uT: { value: 0 } } }); this.rnd = aleatorio; this.malha.renderOrder = 2; }
+  acender(x, y, { z = 0, tam = 1, dura = 0.9 } = {}) { const r = this.rnd, a = this.nova(); a.x = x; a.y = y; a.z = z; a.tam = (0.2 + r() * 0.12) * tam; a.dura = dura * (0.75 + r() * 0.6); a.sem = r() * 40; }
+  passo(dt) {
+    this.vivas = 0; this.mat.uniforms.uT.value += dt;
+    this.lista.forEach((a, i) => { if (!a.viva || (a.t += dt) > a.dura) { a.viva = false; this.gravar(i, 0, -99, 0, 0, 0, 0, 0, 1); return; } this.vivas++; const u = a.t / a.dura; this.gravar(i, a.x, a.y - 0.03, a.z, a.tam * suave(0, 0.12, u) * (1 + 0.25 * (1 - u)), 1 - suave(0.25, 1, u), 0, a.sem, 0.62); });
     this.fim();
   }
 }
