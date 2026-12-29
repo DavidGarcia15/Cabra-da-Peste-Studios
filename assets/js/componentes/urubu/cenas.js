@@ -23,6 +23,11 @@ const ate = async (c, cond, max = 6) => { for (let t = 0; t < max && !cond(); t 
 /** quanto ele já andou desde a entrada */
 const andou = (c) => (c.u.x - c.X(0)) * c.lado;
 const FRENTE = 0.92;                                                     // virado de lado, mas com o rosto aparecendo
+/** mandaram todo mundo embora no meio da perseguição: a mula se desfaz em fagulhas */
+function mulaSome({ palco }) {
+  const m = palco.mula; if (!m || !palco.mulaReg.sombraVisivel) return;
+  palco.fagulhas.soltar(m.x, 1.5, 0.2, { n: 46, v: [0, 2.2, 0.4], abre: 3.4, leve: true, dura: 1.1, tam: 1.35 }); palco.poeira.baforada(m.x, 0, { n: 10, forca: 1.5 }); m.frear(); palco.mostrarMula(false);
+}
 
 /* ---------- chegadas ---------- */
 const entra = {
@@ -196,26 +201,30 @@ export const CENAS = {
   /* ============ com a cabra ============ */
   /** segue os passos escritos em "conversas", em data/urubu.json */
   conversa: { figura: ['desconfianca'], async f(c) {
-    const { u, lado, conversa: v } = c, jeito = c.lugar.el ? 'voando' : v.chega || 'andando', passos = [...v.passos]; if (!c.cabra) return;
-    if (passos[0].interrompida) { const p = passos.shift(); c.cabra.falar(p.texto, p.exp, 9); await c.esperar(Math.max(0.4, Math.min(2.4, p.texto.length * 0.024) - 0.9)); }      // ela começa sozinha; ele chega cortando
-    if (jeito === 'subindo') await entra.subindo(c, { para: -0.7, dur: 0.5 }); else await entra[jeito](c, jeito === 'correndo' ? { vel: 4.6 } : {});
-    const cabraDe = Math.sign(c.pontoDaCabra().x - u.x) || 1; if (v.espera) await c.vez(v.ouviu); c.cabra.calar();
-    for (const p of passos) {
+    // c.fila: o que falta dizer. O diretor pode trocar no meio, se cutucarem a cabra e ela mudar de assunto.
+    const { u, lado, conversa: v } = c, jeito = c.lugar.el ? 'voando' : v.chega || 'andando'; c.fila = [...v.passos]; if (!c.cabra) return;
+    if (c.fila[0].interrompida) { const p = c.fila.shift(); c.cabra.falar(p.texto, p.exp, 9); await c.esperar(Math.max(0.4, Math.min(2.4, p.texto.length * 0.024) - 0.9)); }      // ela começa sozinha; ele chega cortando
+    if (v.retoma && u.y > -1.4 && u.x > 0.5 && u.x < c.W - 0.5) { u.parar(); u.pararGestos(); u.resmungar(0); u.expressao('surpresa'); if (u.y) u.mudarAltura(0, { dur: 0.3 }); u.gesto('pulo'); await c.esperar(0.45); }     // já ia embora: para e volta
+    else if (jeito === 'subindo') await entra.subindo(c, { para: -0.7, dur: 0.5 }); else await entra[jeito](c, jeito === 'correndo' ? { vel: 4.6 } : {});
+    const cabraDe = Math.sign(c.pontoDaCabra().x - u.x) || 1; if (c.conversa.espera) await c.vez(c.conversa.ouviu); c.cabra.calar();
+    while (c.fila.length) {
       if (!c.cabra.presente()) break;                                                                      // dispensaram a cabra: acabou a conversa
       c.cabra.segurar(30000); await c.vez(4);                                                               // continuaram falando com ela: ele espera
+      const p = c.fila.shift(); if (!p) break;
       if (p.quem === 'cabra') { c.calar(); u.olhar(c.pontoDaCabra()); u.virar(cabraDe * 0.55, { espera: 0 }); if (p.reacao) c.junto(async () => { await c.esperar(0.6); u.expressao(p.reacao); }); await c.cabraDiz(p.texto, p.exp); if (p.pausa) await c.esperar(p.pausa); }
       else { const paraEla = p.para === 'cabra'; u.olhar(paraEla ? c.pontoDaCabra() : 'visitante'); u.virar(paraEla ? cabraDe * 0.6 : 0, { espera: 0 }); await c.esperar(0.3); await c.falar({ ...p, lado: cabraDe }); }
     }
-    c.calar();
+    c.calar(); c.saindo = true;
     if (jeito === 'subindo') { u.expressao('irritacao'); await c.esperar(0.3); await sai.descendo(c); } else if (c.lugar.el || v.sai === 'voando') await sai.voando(c); else { u.expressao('irritacao'); u.virar(-lado * FRENTE); u.resmungar(2.4); await c.esperar(0.25); await sai.andando(c, { vel: 2.5 }); }
   } },
 
   /* ============ respostas ao visitante ============ */
+  /* `noMeio`: só acontecem com ele já em cena, no lugar do que estava fazendo */
   /** clicaram nele */
-  cutucado: { async f(c) { const { u } = c; c.calar(); u.parar(); u.pararGestos(); u.gesto('susto', { altura: 0.45, volta: true }); await c.esperar(0.8); u.olhar('visitante'); await u.virar('visitante', { espera: 0.2 }); await c.falar(c.fala, { gesto: false }); c.calar(); await CENAS.vai_embora.f(c); } },
+  cutucado: { noMeio: true, async f(c) { const { u } = c; c.calar(); u.parar(); u.pararGestos(); u.gesto('susto', { altura: 0.45, volta: true }); await c.esperar(0.8); u.olhar('visitante'); await u.virar('visitante', { espera: 0.2 }); await c.falar(c.fala, { gesto: false }); c.calar(); await CENAS.vai_embora.f(c); } },
   /** mandaram ele sair: sai, mas fazendo questão de mostrar que não gostou */
-  vai_embora: { async f(c) {
-    const { u } = c; c.calar(); u.parar(); u.pararGestos(); u.inquietude = 1; u.expressao('indignacao');
+  vai_embora: { noMeio: true, async f(c) {
+    const { u } = c; c.calar(); mulaSome(c); u.parar(); u.pararGestos(); u.inquietude = 1; u.expressao('indignacao');
     if (c.lugar.tipo === 'espia' || c.lugar.tipo === 'teto' || u.y < -0.4) { await c.esperar(0.25); await sai.descendo(c, { dur: 0.3 }); return; }
     if (u.modo === 'ar') { u.olhar('frente'); await u.voarAte(u.x + c.lado * (c.W + 3), u.y + 0.6, { pousar: false, vel: 7 }); return; }
     await c.esperar(0.3); if (c.lugar.el) await sai.voando(c); else await sai.correndo(c, { panico: 0.3, patina: 0 });

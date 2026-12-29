@@ -73,7 +73,7 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
       if (dita.exp) u.expressao(dita.exp); if (gesto && dita.gesto) u.gesto(dita.gesto, dita.lado || MOSTRA.has(dita.gesto) ? { lado: dita.lado || lugar.lado } : {});     // mostra para o lado da página, não para fora
       balao.abrir(dita.texto, { anuncia }); teatro.guiarBalao();
       const inteira = await u.dizer(dita.texto, { ritmo, aoLetra: (t) => balao.mostrar(t.length) });
-      await c.esperar(ler ?? tempoDeLeitura(dita.texto));
+      for (let falta = inteira ? ler ?? tempoDeLeitura(dita.texto) : 0; falta > 0 && balao.aberto; falta -= 0.15) await c.esperar(Math.min(0.15, falta));   // se mandaram ele calar, não há o que ler
       for (let k = 0; k < 40 && balao.sobre; k++) await c.esperar(0.25);                               // o ponteiro está no balão: ainda estão lendo
       return inteira;
     },
@@ -95,5 +95,7 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
     marcar: (x) => { corte.conferir(); aoMarcar(x); },
     [Symbol.for('corte')]: corte,
   };
+  // a cena pode deixar uma fala correndo e esperar por ela depois; se cortarem no meio, o corte não vira erro solto
+  for (const k of ['falar', 'cabraDiz', 'barulho', 'vez', 'mula']) { const f = c[k]; c[k] = (...a) => { const r = f(...a); r.catch(() => {}); return r; }; }
   return { c, cortar: () => corte.cortar() };
 }

@@ -33,6 +33,7 @@ import * as sons from './sons.js';
 
 const REGRAS = { primeira: [24, 45], intervalo: [75, 170], ao_trocar_de_pagina: 14, por_pagina: 4, por_visita: 10, visita_longa: [420, 600], ausente: 240 };
 const PLUMAGENS = { inteiro: { nivel: 1 }, depenado: { nivel: 0.43, tortas: 3, curativo: true }, extremo: { nivel: 0.1, tortas: 2, curativo: true } };
+const PEDIU = ['comeu', 'insistencia', 'clique', 'erro404'];                 // falas da cabra que o visitante provocou
 const DIGITA = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]';
 const CLICAVEL = 'a[href], button, input, select, textarea, video, iframe, summary, label, [role="button"], .balao';
 
@@ -98,13 +99,15 @@ class Diretor {
     if (document.hidden) return;
     const v = daVisita(); v.ativo += 1; this.parado += 1; if (v.ativo % 5 === 0) guardarVisita({ falta: this.falta });
     if (this.ato) { this.conferirAto(); return; }
-    if (lembrar().folga) return;
+    if (this.deFolga) return;
     if (this.gatilho) { this.episodio(); return; }
-    if (v.dispensado || this.parado > this.regras.ausente) return;                                       // foi dispensado, ou não há ninguém do outro lado da tela
+    if (this.parado > this.regras.ausente) return;                                                       // não há ninguém do outro lado da tela
     this.falta -= 1;
     if (this.falta <= 9 && this.modo === '3d' && !this.teatro.pronto) this.teatro.carregar().catch((e) => this.semTresD(e));
     if (this.falta <= 0) this.tentar();
   }
+  /** de folga de vez (botão do rodapé) ou dispensado nesta visita: não aparece por conta própria */
+  get deFolga() { return lembrar().folga || daVisita().dispensado; }
   /** já apareceu bastante: daqui para a frente, só de longe em longe */
   cansou() { return this.naPagina >= this.regras.por_pagina || daVisita().aparicoes >= this.regras.por_visita; }
   tentar() {
@@ -134,8 +137,9 @@ class Diretor {
       const lugar = v ? lugarPertoDe(cabra, { longe: !!v.espera && v.chega !== 'subindo', limite: op.previa || op.pediu ? 9 : 1.6 }) : this.lugarPara(a, lerTela(), op.previa ? 9 : op.limite); if (!lugar) return false;
       const fala = a.falas && !(Math.random() < (a.calado || 0)) ? sortearFala(this.grupos(a.falas)) : null, ep = op.episodio;
       abriu = true; op.aoComecar?.(); this.anotarAparicao(a, op, !!fala || !!v);
-      ato.contexto = { plumagem, fala, cabra, conversa: v, sortear: (g) => sortearFala(this.grupos([].concat(g))), depois: { ...(this.plumagens[ep?.plumagem || 'depenado'] || PLUMAGENS.depenado), cabra: ep?.cabra }, aoMarcar: () => this.aconteceu(ep, op) };
+      ato.contexto = { plumagem, fala, cabra, conversa: v, sortear: (g) => sortearFala(this.grupos([].concat(g))), depois: { ...(this.plumagens[ep?.plumagem || 'depenado'] || PLUMAGENS.depenado), cabra: ep?.cabra }, aoMarcar: () => { ato.marcou = true; this.aconteceu(ep, op); } };
       if (this.modo === '3d') { this.teatro.montar(lugar, this.plumagens[plumagem]); await this.rodar(ato, a.cena, lugar); } else await this.figuras.apresentar(a, lugar, ato, ato.contexto);
+      if (ep && !ato.marcou && !ato.cortado && !ato.saindo) this.aconteceu(ep, op);                          // a cena não marca o ponto sem volta: vale chegar ao fim
     } catch (e) { if (!(e instanceof Interrompida)) console.error('[urubu]', e); } finally {
       if (this.ato === ato) { this.teatro.desmontar({ suave: !!ato.cortado }); this.ato = null; if (abriu && !op.previa) this.falta = lembrar().devendo ? entre(ep_espera(op.episodio)) : entre(this.cansou() ? this.regras.visita_longa : this.regras.intervalo); }
       if (this.sofrendo && !this.ato) { this.sofrendo = false; this.semTresD('aparelho lento'); }          // nesta visita, daqui para a frente, só figuras
@@ -179,6 +183,7 @@ class Diretor {
     if (!ato.roteiro || ato.saindo) return; ato.saindo = cena === 'vai_embora'; ato.contexto.conversa = null; ato.proxima = { cena, fala: grupos && sortearFala(grupos), ...extra }; ato.roteiro.cortar();
   }
   dispensar() {
+    const ep = this.ato?.op.episodio; if (ep?.video && !this.ato.marcou) guardarVisita({ adiado: ep.video });
     this.dispensas += 1; this.trocarCena('vai_embora');
     if (this.dispensas === 2) { guardarVisita({ dispensado: true }); mostrarToast('O urubu entendeu o recado: só volta em outra visita. (No rodapé dá para dar folga de vez.)'); }
   }
@@ -192,21 +197,36 @@ class Diretor {
     this._teclas = ((this._teclas || '') + ev.key.toLowerCase()).slice(-5); if (this._teclas === 'urubu') { this._teclas = ''; this.chamar(); }
   }
   /** digitaram "urubu" em qualquer lugar da página */
-  chamar() { if (this.ato || lembrar().folga) return; this.apresentar({ id: 'chamado', cena: 'caminha_reclama', lugar: ['chao'], falas: ['chamado'] }, { anuncia: true, comCabra: true, limite: 9 }); }
+  chamar() { if (this.ato || lembrar().folga) return; guardarVisita({ dispensado: false }); this.dispensas = 0; this.apresentar({ id: 'chamado', cena: 'caminha_reclama', lugar: ['chao'], falas: ['chamado'] }, { anuncia: true, comCabra: true, limite: 9 }); }
   semTresD(e) { console.info('[urubu] sem 3D, usando figuras:', e?.message || e); this.modo = 'figuras'; }
   trocarSom() { const som = !lembrar().som; guardar({ som }); sons.ligar(som); return som; }
 
   /* ---------- conversas com a cabra ---------- */
   cabraFalou({ motivo, texto = '' }) {
-    if (motivo !== 'conversa' && this.ato?.op.resposta && !this.ato.contexto) { this.ato.cortado = true; this.ato = null; }                  // ela mudou de assunto antes de ele chegar: vale a última fala
-    if (motivo !== 'conversa' && this.ato?.contexto?.conversa) { if (this.modo === '3d') { this.teatro.balao.fechar(); this.teatro.palco.urubu.calar(); } else this.figuras.calar(); return; }     // no meio da conversa cutucaram a cabra: ela tem a palavra
-    if (this.ato || lembrar().folga || motivo === 'conversa' || this.gatilho) return;
-    const s = this.situacao(), pediu = ['comeu', 'insistencia', 'clique', 'erro404'].includes(motivo), v = this.conversas.find((x) => [].concat(x.quando || []).includes(motivo) && (!x.disse || texto.includes(x.disse)) && cabe({ vezes: 1, ...x, falas: null }, s) && (pediu || s.computador) && Math.random() < (x.chance ?? 0.5));
+    if (motivo === 'conversa' || this.deFolga) return;
+    if (this.ato?.contexto?.conversa) { this.mudouDeAssunto(motivo, texto); return; }
+    if (this.ato?.op.resposta && !this.ato.contexto) { this.ato.cortado = true; this.ato = null; }                                           // ela mudou de assunto antes de ele chegar: vale a última fala
+    if (this.ato || this.gatilho) return;
+    const pediu = PEDIU.includes(motivo), v = this.respostaPara(motivo, texto);
     if (!v || (!pediu && daVisita().ativo - (this._ultima || -99) < 30)) {
       if (pediu && !this.teatro.pronto && this.modo === '3d') setTimeout(() => this.teatro.carregar().catch((e) => this.semTresD(e)), 1200);     // está de conversa com a cabra: deixa o urubu a postos para a próxima
       return;
     }
     this._ultima = daVisita().ativo; this.apresentar({ id: v.id, cena: 'conversa', conversa: { ...v, ouviu: texto } }, { comCabra: true, pediu, resposta: performance.now() });
+  }
+
+  /** a conversa que responde a esta fala da cabra (ou nada) */
+  respostaPara(motivo, texto) {
+    const s = this.situacao(); if (!PEDIU.includes(motivo) && !s.computador) return null;
+    return this.conversas.find((x) => [].concat(x.quando || []).includes(motivo) && (!x.disse || texto.includes(x.disse)) && cabe({ vezes: 1, ...x, falas: null }, s) && Math.random() < (x.chance ?? 0.5));
+  }
+  /** Cutucaram a cabra no meio da conversa: ela tem a palavra. Se houver resposta para o que ela disse, ele continua dali. */
+  mudouDeAssunto(motivo, texto) {
+    const { ato } = this; if (this.modo !== '3d') { this.figuras.calar(); return; }
+    this.teatro.balao.fechar(); this.teatro.palco.urubu.calar(); const c = ato.roteiro?.c, nova = c?.fila && (ato.trocas || 0) < 2 && this.respostaPara(motivo, texto); if (!nova) return;
+    ato.trocas = (ato.trocas || 0) + 1; const agora = { ...nova, ouviu: texto };
+    if (c.saindo) { ato.contexto.conversa = { ...agora, retoma: true }; ato.proxima = { cena: 'conversa' }; ato.roteiro.cortar(); } else { c.fila = [...agora.passos]; c.conversa = agora; }
+    if (!ato.op.previa) { const v = daVisita(); anotar('cenas', nova.id); guardarVisita({ cenas: { ...v.cenas, [nova.id]: (v.cenas[nova.id] || 0) + 1 } }); }
   }
 
   /* ---------- episódios: o que aconteceu no vídeo chega ao site ---------- */
@@ -216,7 +236,7 @@ class Diretor {
     const tela = this.destaque(), id = tela?.dataset.video; if (!id) return;
     const video = ((await carregarJSON('videos').catch(() => null))?.videos || []).find((v) => v.id === id); if (!video || video.reservado) return;
     this.episodios = Object.fromEntries((this.dados.episodios || []).map((e) => [e.video, e])); const ep = this.episodios[id], g = { id, ep, a: ep ? { id: `episodio_${ep.cena}`, cena: ep.cena, lugar: ['inteiro'], falas: ep.falas } : { id: 'video_novo', lugar: ['chao'], ...this.dados.video_novo } };
-    if (lembrar().episodios[id] || !CENAS[g.a.cena]) return;
+    if (lembrar().episodios[id] || daVisita().adiado === id || !CENAS[g.a.cena]) return;                    // já aconteceu, ou o visitante dispensou no meio: só em outra visita
     this.pendente = g;
     // player próprio ou incorporado: espera o vídeo começar. Link externo (TikTok) não avisa: vale chegar ao vídeo.
     if (!['externo', 'vazio'].includes(analisarVideo(video).tipo) || !('IntersectionObserver' in window)) return;
@@ -240,6 +260,7 @@ class Diretor {
   /* ---------- prévia: ?urubu=nome_da_cena ---------- */
   async previa(pedido, plumagem) {
     if (pedido === 'novo') { esquecer(); this.falta = entre(this.regras.primeira); return; }
+    if (CENAS[pedido]?.noMeio) { const cena = pedido; pedido = 'caminha_reclama'; setTimeout(() => this.trocarCena(cena, [cena], { anuncia: true }), 5000); }
     const a = this.aparicoes.find((x) => x.id === pedido), v = this.conversas.find((x) => x.id === pedido), ep = (this.dados.episodios || []).find((e) => e.cena === pedido);
     if (pedido === 'lista' || (!a && !v && !ep && !CENAS[pedido])) { console.info('[urubu] cenas para ?urubu=…\n' + [...new Set([...this.aparicoes.map((x) => x.id), ...this.conversas.map((x) => x.id), ...Object.keys(CENAS), 'novo'])].join(', ')); return; }
     const roupa = plumagem || (a?.plumagem || v?.plumagem || v?.aparece?.plumagem || (/depenado|pena|extremo|mula_passa/.test(pedido) ? ['depenado'] : ep ? ['inteiro'] : [this.plumagem()]))[0];

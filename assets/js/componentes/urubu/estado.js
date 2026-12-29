@@ -19,7 +19,7 @@ import { memoria } from '../../nucleo/dom.js';
 
 const CHAVE = 'cdp-urubu', CHAVE_VISITA = 'cdp-urubu-visita', VERSAO = 1;
 const NOVO = () => ({ v: VERSAO, plumagem: 'inteiro', episodios: {}, devendo: null, falas: [], cenas: [], encontros: 0, folga: false, som: false });
-const VISITA = () => ({ aparicoes: 0, falta: null, ativo: 0, cenas: {}, figuras: false, dispensado: false });
+const VISITA = () => ({ aparicoes: 0, falta: null, ativo: 0, cenas: {}, figuras: false, dispensado: false, adiado: null });
 const LIMITE = { falas: 40, cenas: 8, episodios: 12 };                  // nada cresce sem parar
 
 const objeto = (x) => x && typeof x === 'object' && !Array.isArray(x);

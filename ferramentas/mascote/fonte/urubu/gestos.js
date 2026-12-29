@@ -78,7 +78,7 @@ export const GESTOS = {
   /** abaixa e bica alguma coisa no chão (aos 0,62 s) */
   catar: { dur: 1.7, f(g, p, a) { const e = linha(g.t, [[0, 0], [0.12, -0.12], [0.5, 0.86], [0.62, 1], [0.72, 0.84], [1.0, 0.88], [1.5, 0]]); p.inclina += 0.78 * e; p.corpoY -= 0.24 * e; p.corpoZ -= 0.1 * e; p.pescoco += 0.5 * e; p.pescocoX += 0.85 * e; p.cabX += 0.35 * e; p.caudaX -= 0.5 * e; p.caudaAbre += 0.2 * e; p.bico = Math.max(p.bico, 0.55 * envelope(g.t, 0.68, 0.3, 0.1)); p.olhoY -= 0.35 * e; for (const k of DOIS) p[`solta${k}`] += 0.4 * Math.max(0, e); if (g.em(0.62)) a.evento('bicada'); } },
   /** espia o que tem embaixo dos pés */
-  olhar_embaixo: { dur: 1.9, f(g, p) { const e = envelope(g.t, g.dur, 0.3, 0.35); p.inclina += 0.36 * e * g.k; p.pescoco += 0.3 * e; p.pescocoX += 0.55 * e * g.k; p.cabX += 0.5 * e; p.cabY += 0.22 * g.lado * e + 0.2 * Math.sin(g.t * 3.4) * e; p.olhoY -= 0.7 * e; p.sobE += 0.3 * e; p.sobD += 0.3 * e; p.caudaX -= 0.3 * e; } },
+  olhar_embaixo: { dur: 1.9, f(g, p) { const e = envelope(g.t, g.dur, 0.3, 0.35), d = g.lado * (1 - 1.7 * suave(0.9, 1.15, g.t)); p.inclina += 0.3 * e * g.k; p.pescoco += 0.42 * e; p.pescocoX += 0.42 * e * g.k; p.cabX += 0.02 * e; p.cabY += 0.62 * d * e; p.cabZ -= 0.2 * d * e; p.torce += 0.12 * d * e; p.olhoY -= 0.95 * e; p.olhoX += 0.25 * d * e; p.sobE += 0.3 * e; p.sobD += 0.3 * e; p.caudaX -= 0.3 * e; } },
 
   /* ---------- asas que falam ---------- */
   /** abre uma asa como quem diz "olha aí" */
