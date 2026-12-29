@@ -34,6 +34,21 @@
   ],
   "videos": [
     {
+      "id": "retorno-cabra-da-peste-novidades-terra-de-brasa-dezembro-2026",
+      "titulo": "A Cabra da Peste voltou — e o sertão não ficou parado",
+      "descricao": "O urubu estava reclamando do sumiço dos desenvolvedores… até dar de cara com uma anomalia. Um vídeo com humor, suspense e novidades da evolução de Terra de Brasa. O jogo continua em desenvolvimento.",
+      "categoria": "humor-e-bugs",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZStrLWW8q/",
+      "miniatura": "",
+      "duracao": "",
+      "data": "2026-12-29",
+      "proporcao": "9:16",
+      "ordem": 1,
+      "destaque": true
+    },
+    {
       "id": "trailer-oficial-terra-de-brasa",
       "titulo": "Trailer oficial — Terra de Brasa",
       "descricao": "Conheça Terra de Brasa: um mundo aberto no sertão nordestino de 1929.",
@@ -45,8 +60,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 1,
-      "destaque": true
+      "ordem": 2
     },
     {
       "id": "fauna-e-flora-terra-de-brasa",
@@ -60,7 +74,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 2
+      "ordem": 3
     },
     {
       "id": "reportagem-humoristica-terra-de-brasa",
@@ -74,7 +88,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 3
+      "ordem": 4
     },
     {
       "id": "humor-terra-de-brasa",
@@ -88,7 +102,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 4
+      "ordem": 5
     },
     {
       "id": "trailer-onrico",
@@ -102,7 +116,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 5
+      "ordem": 6
     },
     {
       "id": "terra-de-brasa-antes-e-depois-dezembro-2026",
@@ -116,7 +130,7 @@
       "duracao": "",
       "data": "2026-12-28",
       "proporcao": "9:16",
-      "ordem": 6
+      "ordem": 7
     }
   ]
 }
