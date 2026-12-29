@@ -26,15 +26,17 @@ export function locomover(a, p, dt) {
   /* ---------- deslocamento ---------- */
   if (o && o.tipo === 'andar') {
     const falta = o.x - a.x, s = Math.sign(falta) || 1, dist = Math.abs(falta);
-    const freio = o.frear ? Math.sqrt(2 * o.acel * 1.1 * dist) : Infinity, alvo = s * Math.min(o.vel, freio);
+    if (o.patina > 0) o.patina -= dt;
+    const parado = o.patina > 0, freio = o.frear ? Math.sqrt(2 * o.acel * 1.1 * dist) : Infinity, alvo = parado ? 0 : s * Math.min(o.vel, freio); a.patina = parado ? Math.min(1, (a.patina || 0) + dt * 8) : 0;
     a.vx += clamp(alvo - a.vx, -o.acel * dt * 1.6, o.acel * dt * 1.6);
     a.direcaoAlvo = s * (o.correndo ? FRENTE.correr : FRENTE.andar);
     a.panico = mix(a.panico, o.panico, 1 - Math.exp(-8 * dt));
     const andou = a.vx * dt;
-    if (dist < 0.02 || Math.abs(andou) >= dist) { a.x = o.x; if (o.frear) a.vx *= 0.2; a.ordem = null; o.fim(true); } else a.x += andou;
+    if (parado) { a.vx *= Math.exp(-12 * dt); a.x += a.vx * dt; a.fase = frac(a.fase + dt * 6.2 * a.patina); if (Math.floor(a.t * 22) !== a._cavuca) { a._cavuca = Math.floor(a.t * 22); a.evento('poeira', { forca: 0.62, dir: -s, px: a.x - s * 0.3 }); } }
+    else if (dist < 0.02 || Math.abs(andou) >= dist) { a.x = o.x; if (o.frear) a.vx *= 0.2; a.ordem = null; o.fim(true); } else a.x += andou;
     if (o.correndo) querCorrer = 1; else querAndar = 1;
   } else if (o && o.tipo === 'voar') {
-    o.t += dt;
+    a.patina = 0; o.t += dt;
     if (o.t < 0) {                                                     // toma impulso: agacha com as asas no alto
       a.direcaoAlvo = Math.sign(o.x1 - o.x0 || 1) * mix(0.35, FRENTE.voar, clamp(Math.abs(o.x1 - o.x0) / 2.5, 0, 1));
       const u = 1 + o.t / 0.34, f = suave(0, 0.75, u);
@@ -57,21 +59,21 @@ export function locomover(a, p, dt) {
       }
     }
   } else {
-    a.vx *= Math.exp(-9 * dt); if (Math.abs(a.vx) < 0.02) a.vx = 0; a.x += a.vx * dt;
+    a.patina = 0; a.vx *= Math.exp(-9 * dt); if (Math.abs(a.vx) < 0.02) a.vx = 0; a.x += a.vx * dt;
     a.panico *= Math.exp(-4 * dt);
     if (a.modo === 'ar') querVoar = 1;
   }
   if (!(o && o.tipo === 'voar' && o.t < 0)) a.impulso = (a.impulso || 0) * Math.exp(-14 * dt);
   if (a.modo !== 'ar') a.freada = (a.freada || 0) * Math.exp(-10 * dt);
 
-  const vel = Math.abs(a.vx), W = a.peso;
+  const vel = Math.max(Math.abs(a.vx), (a.patina || 0) * 4.4), W = a.peso;
   const wA = W.andar.ir(querAndar * clamp(vel / 0.5, 0, 1), dt), wC = W.correr.ir(querCorrer * clamp(vel / 1.6, 0, 1), dt), wV = W.voar.ir(querVoar, dt, a.modo === 'ar' ? 4 : 5);
   a.direcao.ir(a.direcaoAlvo, dt, wC > 0.5 ? 3 : 2.1);
 
   /* ---------- passada ---------- */
   const noChao = a.modo !== 'ar';
   const passo = mix(0.46, 0.98, clamp((vel - 1.4) / 4, 0, 1)), contato = mix(0.62, 0.34, clamp((vel - 1.4) / 3, 0, 1));
-  if (noChao && vel > 0.12) a.fase = frac(a.fase + (dt * vel) / (2 * passo));
+  if (noChao && vel > 0.12 && !a.patina) a.fase = frac(a.fase + (dt * vel) / (2 * passo));
   const f = a.fase, meio = contato / 2, ap = Math.cos(TAU * (f - meio)), sobe = Math.cos(2 * TAU * (f - meio)), anda = Math.sin(TAU * (f - meio));
 
   /* andar: gingado pesado de urubu, cabeça vai e fica */
@@ -139,13 +141,17 @@ export function locomover(a, p, dt) {
 /* ---------- pés ---------- */
 function pes(a, p, dt, { vel, passo, contato, wC, noChao, f }) {
   if (!noChao) return;                                                   // no ar quem manda é "soltos"
-  const g = a.direcao.v, cg = Math.cos(g), sg = Math.sin(g), dir = Math.sign(a.vx);
+  const g = a.direcao.v, cg = Math.cos(g), sg = Math.sin(g), dir = a.patina ? Math.sign(a.direcaoAlvo) : Math.sign(a.vx);
   const ciclo = vel > 0.12 ? (2 * passo) / vel : 0, alcance = passo * contato;   // meia passada de contato
   const casa = (pe, x) => ({ x: x + pe.casa * cg + 0.02 * sg, z: -pe.casa * sg + 0.02 * cg });
   for (const [L, , d] of LADOS) {
     const pe = a.pes[L], outro = a.pes[L === 'E' ? 'D' : 'E'];
     if (pe.novo) { const c = casa(pe, a.x); pe.x = c.x; pe.z = c.z; pe.r = g + pe.casaR; pe.noAr = false; pe.y = 0; pe.g = 0; pe.novo = false; }
-    if (ciclo) {
+    if (a.patina) {                                                       // pernas em roda, sem sair do lugar
+      const th = -TAU * (f + d), R = 0.4 * a.patina, c = casa(pe, a.x);
+      pe.x = c.x + dir * R * 1.15 * Math.cos(th); pe.z = c.z; pe.r = g + pe.casaR; pe.y = Math.max(0, R * (0.5 + 0.95 * Math.sin(th))); pe.g = 0.55 - 0.85 * Math.cos(th); pe.dedo = 0.5;
+      Object.assign(pe, { noAr: true, modo: 'fase', x0: pe.x, z0: pe.z, r0: pe.r, u: 0 });
+    } else if (ciclo) {
       const fk = frac(f + d), querAr = fk >= contato;
       if (querAr && !pe.noAr) { pe.noAr = true; pe.modo = 'fase'; pe.x0 = pe.x; pe.z0 = pe.z; pe.r0 = pe.r; pe.u = 0; }
       if (pe.noAr && pe.modo === 'fase') {
@@ -171,7 +177,7 @@ function pes(a, p, dt, { vel, passo, contato, wC, noChao, f }) {
     }
     // calcanhar levanta quando o pé fica para trás
     let ponta = pe.g, alto = pe.y;
-    if (!pe.noAr && ciclo) { const atras = clamp((a.x - pe.x) * dir / Math.max(alcance, 0.1), 0, 1); ponta = 0.75 * atras * atras; alto = Math.sin(ponta) * 0.2; }
+    if (!pe.noAr && ciclo && !a.patina) { const atras = clamp((a.x - pe.x) * dir / Math.max(alcance, 0.1), 0, 1); ponta = 0.75 * atras * atras; alto = Math.sin(ponta) * 0.2; }
     // para o referencial do corpo
     const dx = pe.x - a.x, dz = pe.z;
     p[`pe${L}x`] = dx * cg - dz * sg; p[`pe${L}z`] = dx * sg + dz * cg; p[`pe${L}y`] = Math.max(alto, Math.sin(Math.max(0, ponta)) * 0.33); p[`pe${L}g`] = ponta; p[`pe${L}r`] = pe.r - g; p[`dedo${L}`] = pe.noAr ? pe.dedo : 0;

@@ -57,7 +57,7 @@ export class Animador {
     this.inquietude = 1;                      // 0 = estátua (usado quando ele congela de susto)
     this.gestosAtivos = [];
     this.fala = { abre: new Mola(0, 9, 0.85), alvo: 0, ativo: false, acento: 0, ma: new Mola(0, 5, 0.6), mudo: 0 };
-    this.esperas = [];
+    this.falaVez = 0; this.esperas = [];
   }
   _pe(x, r) { return { casa: x, casaR: r, x, z: 0.02, y: 0, r, g: 0, dedo: 0, noAr: false, u: 0, x0: x, z0: 0, r0: r, modo: 'tempo', novo: true }; }
 
@@ -79,8 +79,8 @@ export class Animador {
     if (dur > 0) this.expAte = this.t + dur; else { this.expAte = Infinity; this.expBase = nome; }
     this.expNome = nome; this.expForca = forca; return this;
   }
-  /** 'visitante' | 'frente' | 'nada' | {x, y, z} em unidades do mundo */
-  olhar(para) { if (typeof para === 'object') { Object.assign(this.olharPonto, { z: 0.6 }, para); this.olharPara = 'ponto'; } else this.olharPara = para; return this; }
+  /** 'visitante' | 'frente' | 'nada' | {x, y, z} em unidades do mundo | outro personagem (acompanha com os olhos) */
+  olhar(para) { this.olharQuem = para && para.pose ? para : null; if (this.olharQuem) this.olharPara = 'ponto'; else if (typeof para === 'object') { Object.assign(this.olharPonto, { z: 0.6 }, para); this.olharPara = 'ponto'; } else this.olharPara = para; return this; }
   gesto(nome, op = {}) {
     const def = GESTOS[nome]; if (!def) return Promise.resolve();
     const g = { nome, def, t: 0, dur: op.dur || def.dur, k: op.forca ?? 1, lado: op.lado ?? (this.rnd() < 0.5 ? 1 : -1), op, d: {} };
@@ -90,10 +90,11 @@ export class Animador {
   }
   temGesto(nome) { return this.gestosAtivos.some((g) => !nome || g.nome === nome); }
   pararGestos() { for (const g of this.gestosAtivos) g.fim(); this.gestosAtivos = []; }
-  /** Anda (ou corre) até x. vel em unidades por segundo. */
-  andarAte(x, { vel = 1.25, correndo = false, panico = 0, frear = true, acel } = {}) {
+  /** Anda (ou corre) até x. vel em unidades por segundo.
+   *  `patina`: segundos girando as pernas no mesmo lugar antes de arrancar. */
+  andarAte(x, { vel = 1.25, correndo = false, panico = 0, frear = true, acel, patina = 0 } = {}) {
     if (correndo && vel < 3) vel = 5.6;
-    return new Promise((fim) => { this._cancelarOrdem(); this.ordem = { tipo: 'andar', x, vel, correndo, panico, frear, acel: acel || (correndo ? 16 : 4.5), fim }; });
+    return new Promise((fim) => { this._cancelarOrdem(); this.ordem = { tipo: 'andar', x, vel, correndo, panico, frear, acel: acel || (correndo ? 16 : 4.5), patina, fim }; });
   }
   correrAte(x, op = {}) { return this.andarAte(x, { correndo: true, panico: 1, vel: 6.4, ...op }); }
   /** Voa até (x, y). `pousar` termina com os pés em y; `arco` levanta o meio do caminho. */
@@ -120,13 +121,14 @@ export class Animador {
     f.alvo = a; f.ativo = true; f.mudo = /[.,!?…:;]/.test(c) ? 0.3 : 0.16;
     if (/[!?]/.test(c)) f.acento = 1; else if (a > 0.6 && this.rnd() < 0.42) f.acento = Math.max(f.acento, 0.65);
   }
-  /** Diz um texto no tempo da cena: `aoLetra(texto até aqui)` serve para o balão */
+  /** Diz um texto no tempo da cena: `aoLetra(texto até aqui)` serve para o balão.
+   *  Devolve true se falou tudo e false se `calar()` cortou no meio. */
   async dizer(texto, { ritmo = 0.034, aoLetra = () => {} } = {}) {
-    let i = 0;
-    for (const c of texto) { i++; aoLetra(texto.slice(0, i)); this.letra(c); await this.esperar(/[.!?…]/.test(c) ? 0.24 : /[,;:]/.test(c) ? 0.16 : ritmo); }
-    this.calar();
+    const vez = ++this.falaVez; let i = 0;
+    for (const c of texto) { i++; aoLetra(texto.slice(0, i)); this.letra(c); await this.esperar(/[.!?…]/.test(c) ? 0.24 : /[,;:]/.test(c) ? 0.16 : ritmo); if (vez !== this.falaVez) return false; }
+    this.calar(); return true;
   }
-  calar() { this.fala.ativo = false; this.fala.alvo = 0; }
+  calar() { this.falaVez++; this.fala.ativo = false; this.fala.alvo = 0; }
   piscar(dupla = false) { this.piscada.t = 0; this.piscada.dupla = dupla; return this; }
   evento(nome, dados = {}) { this.aoEvento(nome, { x: this.x, y: this.y, ...dados }, this); }
 
@@ -213,6 +215,7 @@ export class Animador {
 
   /** Para onde a cabeça aponta. Os olhos chegam antes e o resto vem atrás. */
   _olhar(p, dt) {
+    if (this.olharQuem) Object.assign(this.olharPonto, { x: this.olharQuem.x, y: (this.olharQuem.y || 0) + 2.3, z: 0.2 });
     const alvo = this.olharPara === 'visitante' ? this.camera : this.olharPara === 'ponto' ? this.olharPonto : null;
     const w = this.olharPeso.ir(alvo ? 1 : 0, dt), g = this.direcao.v;
     const hy = this.y + p.y + 1.72 + p.corpoY, dx = alvo ? alvo.x - this.x : Math.sin(g), dz = alvo ? alvo.z - this.z : Math.cos(g), dy = alvo ? alvo.y - hy : 0;

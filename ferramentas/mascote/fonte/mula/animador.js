@@ -17,7 +17,7 @@ export class AnimadorMula {
   constructor(ator, { aleatorio = Math.random, aoEvento = () => {} } = {}) {
     this.ator = ator; this.rnd = aleatorio; this.aoEvento = aoEvento; this.pose = ator.pose; this.t = 0;
     this.x = 0; this.vx = 0; this.vAlvo = 0; this.lado = 1; this.fase = 0; this.chao = 0; this.acel = 14;
-    this.gira = new Mola(1.25, 2.6, 0.85); this.galope = new Mola(0, 2.2, 0.9); this.fogo = new Mola(1, 3, 0.7); this.perfil = 1.25;
+    this.gira = new Mola(1.25, 2.6, 0.85); this.galope = new Mola(0, 2.2, 0.9); this.fogo = new Mola(1, 3, 0.7); this.brilho = new Mola(1, 2, 1); this.brilhoAlvo = 1; this.perfil = 1.25;
     this.gestos = []; this.ordem = null; this.apoio = {}; this.sopro = 0; this.olhaY = new Mola(0, 1.8, 0.8); this.alvoY = 0;
   }
   por({ x = this.x, lado = this.lado, vel = 0, chao = this.chao } = {}) { this.x = x; this.lado = lado; this.vx = vel * lado; this.vAlvo = this.vx; this.chao = chao; this.gira.por(lado * this.perfil); this.galope.por(vel ? 1 : 0); this.gestos.length = 0; this._terminar(); return this; }
@@ -25,16 +25,21 @@ export class AnimadorMula {
   /* ---------- ordens ---------- */
   galopar(vel) { this._terminar(); this.vAlvo = vel * this.lado; return this; }
   correrAte(x, { vel = 8, frear = false } = {}) { this._terminar(); this.lado = Math.sign(x - this.x) || this.lado; this.vAlvo = vel * this.lado; return new Promise((ok) => { this.ordem = { x, frear, ok }; }); }
-  frear() { this.vAlvo = 0; return this; }
-  _terminar() { const o = this.ordem; this.ordem = null; o?.ok(); }
+  /** corre atrás de alguém mantendo `dist` unidades entre o fogo e ele */
+  perseguir(alvo, { dist = 1.1, max = 10.5 } = {}) { this._terminar(); this.presa = { alvo, dist, max }; this.lado = Math.sign(alvo.x - this.x) || this.lado; return this; }
+  frear() { this.presa = null; this.vAlvo = 0; return this; }
+  _terminar() { this.presa = null; const o = this.ordem; this.ordem = null; o?.ok(); }
   esperar(s) { return new Promise((ok) => this.gestos.push({ t: 0, dur: s, f: () => {}, ok })); }
   gesto(nome, op = {}) { const G = GESTOS_MULA[nome]; return new Promise((ok) => this.gestos.push({ ...G, dur: op.dur || G.dur, ...op, t: 0, ok, marcas: new Set(), em(q) { if (this.t >= q && !this.marcas.has(q)) { this.marcas.add(q); return true; } return false; } })); }
   evento(nome, dados = {}) { this.aoEvento(nome, { x: this.x, ...dados }, this); }
+  /** força da luz do fogo (1 = normal; mais que isso, o clarão chega antes dela) */
+  clarear(k) { this.brilhoAlvo = k; return this; }
   pararGestos() { for (const g of this.gestos) g.ok(); this.gestos.length = 0; this._terminar(); }
 
   passo(dt) {
     this.t += dt; const p = Object.assign(this.pose, novaPose());
     /* velocidade e lugar */
+    if (this.presa) { const { alvo, dist, max } = this.presa, folga = (alvo.x - this.x) * this.lado - 1.75 - dist; this.vAlvo = this.lado * clamp(Math.abs(alvo.vx) + folga * 3.2, 3, max); }
     const dv = this.vAlvo - this.vx; this.vx += clamp(dv, -this.acel * dt, this.acel * dt); this.x += this.vx * dt; const v = Math.abs(this.vx);
     if (this.ordem) { const falta = (this.ordem.x - this.x) * this.lado; if (this.ordem.frear && falta < (v * v) / (2 * this.acel) + 0.1) this.vAlvo = 0; if (falta <= 0.02 || (this.ordem.frear && v < 0.05)) this._terminar(); }
     const g = clamp(this.galope.ir(v > 0.6 ? 1 : 0, dt), 0, 1), rit = clamp(v / 7, 0.55, 1.25); this.gira.ir(this.lado * this.perfil, dt);
@@ -42,7 +47,7 @@ export class AnimadorMula {
     /* gestos por cima */
     for (const q of [...this.gestos]) { q.t += dt; q.f(q, p, this, dt); if (q.t >= q.dur) { this.gestos.splice(this.gestos.indexOf(q), 1); q.ok(); } }
     p.pescocoY += this.olhaY.ir(this.alvoY, dt); this.freia = clamp((v - Math.abs(this.vAlvo)) / 4, 0, 1) * g; p.inclina += 0.1 * this.freia; p.pescoco += 0.35 * this.freia;
-    p.fogo *= Math.max(0, this.fogo.ir(1, dt)); this.ator.aplicar(p, dt);
+    p.clarao *= this.brilho.ir(this.brilhoAlvo, dt); p.fogo *= Math.max(0, this.fogo.ir(1, dt)); this.ator.aplicar(p, dt);
   }
 
   /* parada: respira, troca o peso, abana o rabo, a labareda respira junto */

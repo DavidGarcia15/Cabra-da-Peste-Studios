@@ -38,7 +38,7 @@ const FRAG = `
     float perfil = pow(max(0.0, 1.0 - s), 0.62) * (0.6 + 0.75 * smoothstep(0.0, 0.32, s));
     float d = 1.0 - abs(u) / max(perfil, 0.001);
     d = d * mix(1.15, 0.95, s) + (v - 0.52) * mix(0.35, 1.75, s) + 0.18 * (1.0 - s);
-    float a = smoothstep(0.0, 0.1, d) * smoothstep(1.0, 0.86, s) * smoothstep(1.0, 0.78, abs(vUv.x)) * smoothstep(0.0, 0.05, uForca);
+    float a = smoothstep(0.0, 0.1, d) * smoothstep(1.0, 0.86, s) * smoothstep(0.0, 0.05, s) * smoothstep(1.0, 0.78, abs(vUv.x)) * smoothstep(0.0, 0.05, uForca);
     if (a < 0.004) discard;
     vec3 c = corFogo(d * mix(1.12, 0.7, s)); gl_FragColor = vec4(c * a, a * 0.94);
   }`;
@@ -93,7 +93,7 @@ export class FogoDaMula {
       let longo = 0; ant.set(0, 0, 0);
       for (let i = 0; i <= SEGS; i++) {
         const q = P[i]; tg.copy(P[Math.min(SEGS, i + 1)]).sub(P[Math.max(0, i - 1)]); if (tg.lengthSq() < 1e-8) tg.set(0, 1, 0); tg.normalize(); _b.copy(cam).sub(q).normalize(); lado.copy(tg).cross(_b).normalize(); if (i && lado.dot(ant) < 0) lado.negate(); if (i) lado.lerp(ant, 0.55).normalize(); ant.copy(lado);
-        if (i) longo += q.distanceTo(P[i - 1]); const w = 0.62 * larg * Math.pow(F, 0.7) * mix(0.72, 1, suave(0, 0.25, i / SEGS)) * (1 + this.jato * 0.35), v = (k * (SEGS + 1) + i) * 2;
+        if (i) longo += q.distanceTo(P[i - 1]); const w = 0.62 * larg * Math.pow(F, 0.7) * mix(0.66, 1, suave(0, 0.28, i / SEGS)) * (1 + this.jato * 0.35 * suave(0.04, 0.3, i / SEGS)), v = (k * (SEGS + 1) + i) * 2;
         pos[v * 3] = q.x - lado.x * w; pos[v * 3 + 1] = q.y - lado.y * w; pos[v * 3 + 2] = q.z - lado.z * w + k * 0.004; pos[v * 3 + 3] = q.x + lado.x * w; pos[v * 3 + 4] = q.y + lado.y * w; pos[v * 3 + 5] = q.z + lado.z * w + k * 0.004; fi[v * 3 + 1] = fi[v * 3 + 4] = longo;
         if (!k && i === 5) this.centro.copy(q);
       }
