@@ -16,15 +16,15 @@
   },
 
   "plumagens": {
-    "_ajuda": "\"nivel\": quanto das penas sobrou (1 = todas). \"tortas\": quantas ficam fora do lugar.",
+    "_ajuda": "\"nivel\": quanto das penas sobrou (1 = todas). \"tortas\": quantas ficam fora do lugar. \"falas\": os grupos que @estado usa (sem isto, o grupo com o mesmo nome da plumagem).",
     "inteiro": { "nivel": 1 },
-    "depenado": { "nivel": 0.43, "tortas": 3, "curativo": true },
-    "extremo": { "nivel": 0.1, "tortas": 2, "curativo": true }
+    "depenado": { "nivel": 0.43, "tortas": 3, "curativo": true, "falas": ["depenado", "depois_da_perseguicao"] },
+    "extremo": { "nivel": 0.1, "tortas": 2, "curativo": true, "falas": ["extremo", "depois_da_perseguicao"] }
   },
 
   "episodios": [
     {
-      "_ajuda": "Liga um acontecimento a um vídeo de data/videos.json (pelo id). Dispara uma vez para cada visitante, quando este vídeo é o destaque da seção de vídeos.",
+      "_ajuda": "Liga um acontecimento a um vídeo de data/videos.json (pelo id). Dispara uma vez para cada visitante, quando este vídeo é o destaque da seção de vídeos. \"plumagem\": como ele fica depois. Opcionais: \"veste\" (com que plumagem ele já chega) e \"vale_para\" (só para quem o conhece com uma destas plumagens; os outros veem \"video_novo\").",
       "video": "retorno-cabra-da-peste-novidades-terra-de-brasa-dezembro-2026",
       "cena": "perseguicao",
       "falas": ["descrenca"],

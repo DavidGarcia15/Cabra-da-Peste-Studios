@@ -1,5 +1,7 @@
 # A cabra mascote — como trocar, ajustar ou regenerar
 
+> O **urubu** e a **Mula Sem Cabeça** têm guia próprio: [URUBU.md](URUBU.md).
+
 A cabra do Cabra da Peste Studios foi modelada em 3D por código (formas matemáticas suaves), inspirada na **cabra Moxotó**, raça nativa do sertão: pelagem creme e a "máscara" de listras escuras no rosto. Ela usa chapéu de couro com a aba da frente virada em meia-lua e estrela, e lenço de bolinhas.
 
 O site usa a cabra de duas formas:
@@ -53,13 +55,15 @@ npx gltfpack -i cabra-bruta.glb -o ../../assets/mascote/cabra.glb -kn -c
 
 ## 4. Recompilar o visualizador (só se mudar o código dele)
 
-O site usa a versão empacotada `assets/js/mascote/visualizador-3d.min.js` (inclui o three.js). Depois de editar `fonte/visualizador-3d.js`, `fonte/cena-estudio.js` ou `fonte/expressoes.js`:
+O site usa a versão empacotada `assets/js/mascote/visualizador-3d.min.js`. O three.js fica à parte, em `comum-….min.js`, dividido com o urubu: é baixado uma vez só. Depois de editar `fonte/visualizador-3d.js`, `fonte/cena-estudio.js` ou `fonte/expressoes.js`:
 
 ```bash
 cd ferramentas/mascote
 npm install
 npm run visualizador
 ```
+
+O comando refaz também o pacote do urubu. O número no nome do `comum-….min.js` muda quando o conteúdo muda: publique a pasta `assets/js/mascote/` inteira.
 
 ## Créditos técnicos
 

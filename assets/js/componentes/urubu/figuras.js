@@ -13,7 +13,7 @@
      q.calar()        fecha o balão        q.esperar(s)  espera
      q.sumir()        ele esmaece
      q.convidado(nome, f)  mostra renders/<nome>.webp enquanto f roda
-     q.fala, q.cabra, q.depois, q.marcar(x): como nas cenas em 3D
+     q.fala, q.cabra, q.marcar(x)  como nas cenas em 3D
    ===================================================================== */
 import { criar } from '../../nucleo/dom.js';
 import { url } from '../../nucleo/config.js';
@@ -57,6 +57,7 @@ export class Figuras {
       }
       else { for (const p of poses.slice(1)) { await this.esperar(0.9); await mudar(p); } if (c.fala) { await falar(c.fala); if (c.fala.resto) await falar({ texto: c.fala.resto, exp: 'deboche' }); } else await this.esperar(1.4); }
       balao.fechar(); await this.esperar(0.4);
+      if (c.cabra && c.depois.cabra) { c.cabra.falar(c.depois.cabra, 'debochada', 4); await this.esperar(4); }                  // no fim de um episódio, a palavra é dela
     } finally { balao.liberar(); this.el = this.balao = null; el.classList.remove('visivel'); setTimeout(() => el.remove(), 600); }
   }
   /** outro personagem aparece do lado por onde o urubu entrou e fica enquanto `f` roda */

@@ -240,13 +240,13 @@ export const CENAS = {
     convidados: ['mula'], figura: ['deboche'],
     /** a mesma história, sem correria: ele duvida, a Mula aparece, ele some */
     async quieta(q) {
-      const { fala, cabra, depois } = q;
+      const { fala, cabra } = q;
       await q.falar({ ...fala, exp: 'deboche' }, tempoDeLeitura(fala.texto)); q.calar(); await q.mudar('surpresa');
       await q.convidado('mula', async () => {
         await q.esperar(0.9); await q.mudar('medo'); await q.falar({ texto: fala.resto, exp: 'medo' }, 1.6);
         q.calar(); q.marcar('aconteceu'); cabra?.expressao('surpresa', 5000); q.sumir(); await q.esperar(1);
       });
-      await q.esperar(0.8); if (cabra && depois.cabra) { cabra.falar(depois.cabra, 'debochada', 4); await q.esperar(4); }
+      await q.esperar(0.4);
     },
     async f(c) {
       const { palco, u, W, lado: d } = c, m = await c.convidado('mula'), X = (x) => (d > 0 ? x : W - x);
@@ -287,7 +287,6 @@ export const CENAS = {
 
       /* sobra uma pena, que ninguém veio buscar */
       await c.esperar(0.35); palco.penaPerdida(X(W * 0.6), 2.3, { dura: 3.6 }); await c.esperar(c.cabra ? 1.6 : 3.4);
-      if (c.cabra && c.depois.cabra) { await c.cabraDiz(c.depois.cabra, 'debochada'); await c.esperar(0.4); }
     },
   },
 };

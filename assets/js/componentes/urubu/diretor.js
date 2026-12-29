@@ -86,7 +86,7 @@ class Diretor {
   plumagem() { const p = lembrar().plumagem; return this.plumagens[p] ? p : 'inteiro'; }
   grupos(lista = []) {
     const s = this.situacao(), daqui = { noticias: 'noticias', erro404: 'pagina_erro404' }[pagina] || s.secao;
-    return lista.flatMap((g) => (g === '@lugar' ? [daqui] : g === '@estado' ? (s.plumagem === 'inteiro' ? [] : [s.plumagem, 'depois_da_perseguicao']) : [g]));
+    return lista.flatMap((g) => (g === '@lugar' ? [daqui] : g === '@estado' ? this.plumagens[s.plumagem].falas || [s.plumagem] : [g]));
   }
   tocandoVideo() { return [...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended) || !!document.querySelector('.tela--tocando iframe'); }
   /** o visitante está livre para ser incomodado? */
@@ -130,7 +130,7 @@ class Diretor {
   /** Toca a aparição `a`. `op.previa`: não anota nada (para testar cenas). */
   async apresentar(a, op = {}) {
     if (this.ato) return false;
-    const ato = this.ato = { a, op, cobrindo: 0 }, cena = CENAS[a.cena], v = a.conversa, plumagem = op.plumagem || this.plumagem(); let cabra = null, abriu = false;
+    const ato = this.ato = { a, op, cobrindo: 0 }, cena = CENAS[a.cena], v = a.conversa, plumagem = op.plumagem || op.episodio?.veste || this.plumagem(); let cabra = null, abriu = false;
     try {
       if (this.modo === '3d') { try { await this.teatro.carregar({ convidados: cena.convidados }); } catch (e) { this.semTresD(e); } }
       if (ato.cortado || (!op.previa && !this.livre(op))) return false;
@@ -156,10 +156,12 @@ class Diretor {
     while (proxima) {
       const roteiro = ato.roteiro = criarRoteiro({ teatro: this.teatro, lugar, ...ato.contexto, fala: proxima.fala, anuncia: !!proxima.anuncia || !!ato.op.anuncia }); if (ato.contexto.conversa) roteiro.c.conversa = ato.contexto.conversa;
       ato.proxima = null;
-      try { await CENAS[proxima.cena].f(roteiro.c); } catch (e) { if (!(e instanceof Interrompida)) throw e; } finally { roteiro.cortar(); }
+      try { await CENAS[proxima.cena].f(roteiro.c); if (proxima.cena === nome) await this.fecho(roteiro.c); } catch (e) { if (!(e instanceof Interrompida)) throw e; } finally { roteiro.cortar(); }
       proxima = ato.cortado ? null : ato.proxima;
     }
   }
+  /** a cena de um episódio acabou: a palavra final é da cabra, se ela estiver na tela */
+  async fecho(c) { if (!c.cabra || !c.depois.cabra) return; c.calar(); await c.cabraDiz(c.depois.cabra, 'debochada'); await c.esperar(0.4); }
   anotarAparicao(a, op, falou) {
     this.falou = falou; if (op.previa) return; const v = daVisita(); this.folgaDeEspaco = 0;
     anotar('cenas', a.id); guardar({ encontros: lembrar().encontros + 1 }); if (!op.episodio) this.naPagina += 1;
@@ -238,7 +240,8 @@ class Diretor {
   async vigiarDestaque() {
     const tela = this.destaque(), id = tela?.dataset.video; if (!id) return;
     const video = ((await carregarJSON('videos').catch(() => null))?.videos || []).find((v) => v.id === id); if (!video || video.reservado) return;
-    this.episodios = Object.fromEntries((this.dados.episodios || []).map((e) => [e.video, e])); const ep = this.episodios[id], g = { id, ep, a: ep ? { id: `episodio_${ep.cena}`, cena: ep.cena, lugar: ['inteiro'], falas: ep.falas } : { id: 'video_novo', lugar: ['chao'], ...this.dados.video_novo } };
+    this.episodios = Object.fromEntries((this.dados.episodios || []).map((e) => [e.video, e]));
+    const e = this.episodios[id], ep = !e?.vale_para || e.vale_para.includes(this.plumagem()) ? e : null, g = { id, ep, a: ep ? { id: `episodio_${ep.cena}`, cena: ep.cena, lugar: ['inteiro'], falas: ep.falas } : { id: 'video_novo', lugar: ['chao'], ...this.dados.video_novo } };
     if (lembrar().episodios[id] || daVisita().adiado === id || !CENAS[g.a.cena]) return;                    // já aconteceu, ou o visitante dispensou no meio: só em outra visita
     this.pendente = g;
     // player próprio ou incorporado: espera o vídeo começar. Link externo (TikTok) não avisa: vale chegar ao vídeo.
@@ -262,22 +265,33 @@ class Diretor {
 
   /* ---------- prévia: ?urubu=nome_da_cena ---------- */
   async previa(pedido, plumagem) {
-    if (pedido === 'novo') { esquecer(); this.falta = entre(this.regras.primeira); return; }
+    if (pedido === 'novo') return;                                                                       // já foi resolvido antes de tudo começar
     if (CENAS[pedido]?.noMeio) { const cena = pedido; pedido = 'caminha_reclama'; setTimeout(() => this.trocarCena(cena, [cena], { anuncia: true }), 5000); }
     const a = this.aparicoes.find((x) => x.id === pedido), v = this.conversas.find((x) => x.id === pedido), ep = (this.dados.episodios || []).find((e) => e.cena === pedido);
     if (pedido === 'lista' || (!a && !v && !ep && !CENAS[pedido])) { console.info('[urubu] cenas para ?urubu=…\n' + [...new Set([...this.aparicoes.map((x) => x.id), ...this.conversas.map((x) => x.id), ...Object.keys(CENAS), 'novo'])].join(', ')); return; }
-    const roupa = plumagem || (a?.plumagem || v?.plumagem || v?.aparece?.plumagem || (/depenado|pena|extremo|mula_passa/.test(pedido) ? ['depenado'] : ep ? ['inteiro'] : [this.plumagem()]))[0];
+    const roupa = plumagem || ep?.veste || (a?.plumagem || v?.plumagem || v?.aparece?.plumagem || (/depenado|pena|extremo|mula_passa/.test(pedido) ? ['depenado'] : ep ? ['inteiro'] : [this.plumagem()]))[0];
     const op = { previa: true, plumagem: roupa, episodio: ep, comVideo: true, comCabra: true };
-    if (ep) return this.apresentar({ id: ep.cena, cena: ep.cena, lugar: ['inteiro'], falas: ep.falas }, op);
-    if (v) return this.apresentar({ id: v.id, cena: 'conversa', conversa: { ...v, aparece: v.aparece || {} } }, op);
-    return this.apresentar(a || { id: pedido, cena: pedido, lugar: ['chao'], falas: pedido === 'volta_depenado' ? ['depois_da_perseguicao'] : ['normais'] }, op);
+    if (ep) return this.ensaiar({ id: ep.cena, cena: ep.cena, lugar: ['inteiro'], falas: ep.falas }, op);
+    if (v) return this.ensaiar({ id: v.id, cena: 'conversa', conversa: { ...v, aparece: v.aparece || {} } }, op);
+    return this.ensaiar(a || { id: pedido, cena: pedido, lugar: [CENAS[pedido].convidados ? 'inteiro' : 'chao'], falas: pedido === 'volta_depenado' ? ['depois_da_perseguicao'] : ['normais'] }, op);
+  }
+  /** Mostra já; se a cena não couber nesta parte da página, avisa e começa assim que couber */
+  async ensaiar(a, op) {
+    for (let k = 0; k < 180; k++) {
+      if (await this.apresentar(a, op)) return true;
+      if (!k) console.info(`[urubu] "${a.id}" não cabe nesta parte da página. Role: a cena começa assim que houver lugar.${a.conversa ? ' (Conversas precisam da cabra, que só acompanha a página no computador.)' : ''}`);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    return false;
   }
 }
 const ep_espera = (ep) => ep?.volta?.espera || [6, 12];
 
 export async function iniciarUrubu() {
   const dados = await carregarJSON('urubu'); if (!dados.ativo) return;
-  const d = new Diretor(dados); d.comecar();
-  const p = new URLSearchParams(location.search), pedido = p.get('urubu');
-  if (pedido) { window.urubu = d; for (let k = 0; k < 40 && document.documentElement.classList.contains('com-intro'); k++) await new Promise((r) => setTimeout(r, 150)); setTimeout(() => d.previa(pedido, p.get('plumagem')), 500); }
+  const p = new URLSearchParams(location.search), pedido = p.get('urubu'), plumagem = p.get('plumagem');
+  if (pedido === 'novo') { esquecer(); if (dados.plumagens?.[plumagem]) guardar({ plumagem }); }              // antes de começar, para o vídeo em destaque voltar a ser novidade
+  const d = new Diretor(dados); d.comecar(); if (!pedido) return;
+  window.urubu = d; for (let k = 0; k < 40 && document.documentElement.classList.contains('com-intro'); k++) await new Promise((r) => setTimeout(r, 150));
+  setTimeout(() => d.previa(pedido, plumagem), 500);
 }
