@@ -20,10 +20,11 @@ const LADOS = [['esq', 1, 'E'], ['dir', -1, 'D']];
 /* Pose de descanso: todos os canais que existem */
 export const POSE = {
   x: 0, y: 0, z: 0, gira: 0,                  // onde ele está e para onde está virado
+  tomba: 0, roda: 0,                          // corpo inteiro: cai de bruços / gira de lado (tombos)
   corpoX: 0, corpoY: 0, corpoZ: 0,            // desloca o corpo sem tirar os pés do lugar
   inclina: 0.1, rola: 0, torce: 0,            // tronco: para a frente, para o lado, giro
   achata: 0,                                  // -0,3 espremido … 0,3 esticado
-  pescoco: 0.5, pescocoY: 0, pescocoZ: 0,    // 0 encolhido … 1 esticado
+  pescoco: 0.5, pescocoX: 0, pescocoY: 0, pescocoZ: 0,    // 0 encolhido … 1 esticado; X dobra para a frente (+) ou para trás (-)
   cabX: 0, cabY: 0, cabZ: 0,
   olhoX: 0, olhoY: 0, pupila: 1,
   supE: 0.62, supD: 0.62, infE: 0.14, infD: 0.14, inclE: 0, inclD: 0,
@@ -32,8 +33,9 @@ export const POSE = {
   bico: 0,
   asaE: 0, asaD: 0,                           // 0 fechada … 1 aberta
   bateE: 0, bateD: 0,                         // altura da asa
-  varreE: 0, varreD: 0, viraE: 0, viraD: 0,   // para trás/frente; giro no próprio eixo
-  cotE: 0, cotD: 0,                           // dobra do cotovelo e do punho
+  varreE: 0, varreD: 0, viraE: 0, viraD: 0,   // + para a frente, - para trás; giro no próprio eixo
+  cotE: 0, cotD: 0,                           // cotovelo e punho: + para cima, - para baixo
+  abracaE: 0, abracaD: 0,                     // cotovelo e punho dobrando para a frente do corpo
   dobraE: 0, dobraD: 0,                       // quanto o ar entorta as penas
   lequeE: 0.6, lequeD: 0.6,
   soltaE: 0, soltaD: 0,                       // asa fechada caída/afastada do corpo
@@ -41,6 +43,7 @@ export const POSE = {
   caudaX: 0, caudaY: 0, caudaAbre: 0.15,
   peEx: 0.25, peEy: 0, peEz: 0.02, peEg: 0, peEr: 0.16,   // pé esquerdo: lugar, ponta (g) e giro (r)
   peDx: -0.25, peDy: 0, peDz: 0.02, peDg: 0, peDr: -0.16,
+  dedoE: 0, dedoD: 0,                         // dedos fechados com o pé no ar
   agarra: 0,                                  // dedos fechando num poleiro
   soltos: 0,                                  // 1 = pernas penduradas (voo)
 };
@@ -93,6 +96,10 @@ export class AtorUrubu {
     const n = this.no; this.tempo += dt;
     this.raiz.position.set(p.x, p.y, p.z);
     this.raiz.rotation.set(0, p.gira, 0);
+    if (p.tomba || p.roda) {                  // tomba em volta do meio do corpo
+      _q.setFromEuler(_e.set(p.tomba, 0, p.roda, 'YXZ')); _a.set(0, this.quadrilBase.y, 0); _b.copy(_a).applyQuaternion(_q); _a.sub(_b);
+      _q2.setFromEuler(_e.set(0, p.gira, 0)); this.raiz.position.add(_a.applyQuaternion(_q2)); this.raiz.quaternion.copy(_q2).multiply(_q);
+    }
 
     /* tronco: estica e achata conservando o volume */
     const est = 1 + p.achata, larg = 1 / Math.sqrt(est);
@@ -104,9 +111,9 @@ export class AtorUrubu {
     const e = p.pescoco, eS = clamp(e, 0, 1.25);
     const p1 = mix(1.02, 0.26, eS), p2 = mix(0.12, -0.12, eS), p3 = mix(-0.62, -0.1, eS);
     const comp = this.gomoBase * mix(0.62, 1.12, eS);
-    n.pescoco_1.rotation.set(p1, p.pescocoY * 0.45, p.pescocoZ * 0.5, 'YXZ');
-    n.pescoco_2.rotation.set(p2, p.pescocoY * 0.35, p.pescocoZ * 0.3, 'YXZ');
-    n.pescoco_3.rotation.set(p3, p.pescocoY * 0.2, p.pescocoZ * 0.2, 'YXZ');
+    const pX = p.pescocoX; n.pescoco_1.rotation.set(p1 + pX * 0.4, p.pescocoY * 0.45, p.pescocoZ * 0.5, 'YXZ');
+    n.pescoco_2.rotation.set(p2 + pX * 0.35, p.pescocoY * 0.35, p.pescocoZ * 0.3, 'YXZ');
+    n.pescoco_3.rotation.set(p3 + pX * 0.25, p.pescocoY * 0.2, p.pescocoZ * 0.2, 'YXZ');
     n.pescoco_2.position.y = comp; n.pescoco_3.position.y = comp; n.cabeca.position.y = comp;
     // a cabeça compensa o pescoço e o tronco: o olhar fica no horizonte
     n.cabeca.rotation.set(-(p1 + p2 + p3) - p.inclina * 0.85 + p.cabX, p.cabY, p.cabZ - p.rola * 0.6, 'YXZ');
@@ -135,7 +142,7 @@ export class AtorUrubu {
       const a = clamp(p[`asa${k}`], 0, 1), bate = p[`bate${k}`], solta = p[`solta${k}`] * (1 - a);
       const ab = { braco: suave(0, 0.75, a), antebraco: suave(0.08, 0.9, a), mao: suave(0.2, 1, a) };
       let qPai = null;
-      let extra = 0;
+      let extra = 0, abraca = 0;
       for (const osso of ['braco', 'antebraco', 'mao']) {
         const q = _q.copy(this.asaQ.fechada[osso]).slerp(this.asaQ.aberta[osso], ab[osso]);
         // asa fechada afastada do corpo (braço caído, encolher de ombros)
@@ -143,7 +150,8 @@ export class AtorUrubu {
         // batida: o braço comanda, antebraço e mão vêm atrás
         const w = a;
         if (osso === 'antebraco') extra += p[`cot${k}`] * 0.8; else if (osso === 'mao') extra += p[`cot${k}`];
-        q.premultiply(_q2.setFromEuler(_e.set(0, -p[`varre${k}`] * w, (bate + extra) * w, 'YZX')));
+        if (osso !== 'braco') abraca += p[`abraca${k}`] * (osso === 'mao' ? 0.75 : 1);
+        q.premultiply(_q2.setFromEuler(_e.set(0, -(p[`varre${k}`] + abraca) * w, (bate + extra) * w, 'YZX')));
         q.multiply(_q2.setFromAxisAngle(_a.set(1, 0, 0), p[`vira${k}`] * w));
         if (s < 0) { q.y = -q.y; q.z = -q.z; }
         const abs = q.clone();
@@ -181,7 +189,7 @@ export class AtorUrubu {
     // tudo no referencial da raiz
     _a.copy(coxa.position); n.quadril.updateMatrix(); _a.applyMatrix4(n.quadril.matrix);
     const alvo = _b.set(p[`pe${k}x`], p[`pe${k}y`] + 0.05, p[`pe${k}z`]);
-    if (p.soltos > 0) { _c.copy(_a).add(V(s * 0.02, -(L1 + L2) * 0.86, -0.16)); alvo.lerp(_c, p.soltos); }
+    if (p.soltos > 0) { _c.copy(_a).add(V(s * 0.03, -(L1 + L2) * mix(0.86, 0.66, clamp(p.inclina, 0, 1)), -0.16 - 0.42 * clamp(p.inclina, 0, 1))); alvo.lerp(_c, p.soltos); }
     const d = _c.copy(alvo).sub(_a); let dist = d.length();
     const maxD = (L1 + L2) * 0.998;
     if (dist > maxD) { alvo.copy(_a).addScaledVector(d, maxD / dist); d.setLength(maxD); dist = maxD; }
@@ -206,7 +214,7 @@ export class AtorUrubu {
     const g = p[`pe${k}g`] + p.soltos * 1.15;
     const qPe = new THREE.Quaternion().setFromEuler(_e.set(g, giro, 0, 'YXZ'));
     pe.quaternion.copy(q2).invert().multiply(qPe);
-    n[`dedos_${l}`].rotation.x = p.agarra * 0.75 + p.soltos * 0.5;
+    n[`dedos_${l}`].rotation.x = Math.max(p.agarra * 0.75, p[`dedo${k}`] * 0.8, p.soltos * 0.5);
   }
 
   /**

@@ -1,0 +1,151 @@
+/* =====================================================================
+   PALCO — onde os personagens atuam por cima da página
+   ---------------------------------------------------------------------
+   Um canvas transparente que não recebe cliques. A linha do chão e a
+   escala são dadas em pixels, para o personagem pisar exatamente na
+   beirada de um cartão, no rodapé ou no fim da janela.
+
+   Mundo: x cresce para a direita a partir da borda esquerda do canvas,
+   y = 0 é o chão, z vem para a frente. Uma unidade = `escala` pixels.
+   ===================================================================== */
+import * as THREE from 'three';
+import { criarLuzes } from '../cena-estudio.js';
+import { AtorUrubu } from '../urubu/ator.js';
+import { Animador } from '../urubu/animador.js';
+import { PenasSoltas, Poeira, Riscos } from './particulas.js';
+import { clamp, mix, suave } from '../comum/ritmo.js';
+
+/** Níveis de qualidade: o site escolhe um e o palco pode descer se o aparelho sofrer */
+export const QUALIDADES = {
+  alta: { dpr: 2, sombra: 1024, detalhe: 2, penas: 48, poeira: 42, fagulhas: 70 },
+  media: { dpr: 1.5, sombra: 512, detalhe: 1, penas: 34, poeira: 28, fagulhas: 42 },
+  leve: { dpr: 1.25, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24 },
+};
+const DIST = 11;                              // distância da câmera, em unidades
+
+export class Palco {
+  /** @param {HTMLElement} recipiente elemento posicionado pelo site, que recebe o canvas */
+  constructor(recipiente, { qualidade = 'alta', aoEvento = () => {}, aleatorio = Math.random, guardarQuadro = false } = {}) {
+    this.recipiente = recipiente; this.q = { ...QUALIDADES[qualidade] }; this.qualidade = qualidade; this.aoEvento = aoEvento; this.rnd = aleatorio;
+    const canvas = document.createElement('canvas'); canvas.className = 'palco__canvas'; canvas.setAttribute('aria-hidden', 'true'); this.canvas = canvas;
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default', preserveDrawingBuffer: guardarQuadro });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.setClearColor(0, 0);
+    r.shadowMap.enabled = this.q.sombra > 0; r.shadowMap.type = THREE.PCFSoftShadowMap; this.r = r;
+    this.cena = new THREE.Scene(); this.luz = criarLuzes(this.cena, r, { sombras: this.q.sombra > 0 });
+    // a luz de brasa é a mesma da cabra, um pouco mais baixa: a pele escura do urubu ficava laranja
+    this.luz.contra.intensity = 2.6; this.luz.contra.color.set('#ff9c58');
+    if (this.q.sombra) this.luz.chave.shadow.mapSize.set(this.q.sombra, this.q.sombra);
+    this.cena.add(this.luz.chave.target);
+    this.camera = new THREE.PerspectiveCamera(20, 1, 1, 60); this.camera.matrixAutoUpdate = true;
+    this.foco = { x: 0, novo: true, livre: true };
+    this.penas = new PenasSoltas({ max: this.q.penas, detalhe: this.q.detalhe, aleatorio }); this.poeira = new Poeira({ max: this.q.poeira, aleatorio }); this.riscos = new Riscos({ aleatorio });
+    this.cena.add(this.penas.grupo, this.poeira.malha, this.riscos.malha);
+    this.vento = { x: 0, alvo: 0 };
+    this.sombras = []; this.atores = []; this.extras = [];
+    this.t = 0; this.rodando = false; this.velocidade = 1; this._raf = 0; this._quadro = this._quadro.bind(this); this._medidas = { n: 0, soma: 0 };
+    recipiente.appendChild(canvas);
+  }
+
+  /** Tamanho e chão em pixels da página. `escala` = pixels por unidade. */
+  enquadrar({ largura, altura, chao = 0, escala = 80 }) {
+    Object.assign(this, { largura, altura, chao, escala });
+    const dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr); this.r.setPixelRatio(dpr); this.r.setSize(largura, altura, false);
+    this.canvas.style.width = `${largura}px`; this.canvas.style.height = `${altura}px`;
+    this.W = largura / escala; this.H = altura / escala; this.foco.novo = true;
+    this._camera(0);
+  }
+  /** pixels do canvas (da esquerda; de baixo para cima a partir do chão) -> unidades */
+  u(px) { return px / this.escala; }
+  px(u) { return u * this.escala; }
+
+  /* câmera deslocada: segue o personagem sem mudar o lugar das coisas no plano da página */
+  _camera(dt) {
+    const alvo = this.atores.length ? this.atores.filter((a) => a.conta !== false).reduce((s, a, _, l) => s + clamp(a.anim.x, 0, this.W) / l.length, 0) : this.W / 2;
+    const f = this.foco; if (f.novo) { f.x = alvo; f.novo = false; } else if (f.livre) f.x += (alvo - f.x) * (1 - Math.exp(-6 * dt));
+    const cx = f.x, cy = 2.1, n = 1, k = n / DIST, y0 = -this.chao / this.escala, y1 = y0 + this.H, c = this.camera;
+    c.position.set(cx, cy, DIST); c.near = n; c.far = 60;
+    c.projectionMatrix.makePerspective((0 - cx) * k, (this.W - cx) * k, (y1 - cy) * k, (y0 - cy) * k, n, 60); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    const l = this.luz.chave; l.position.set(cx - 3.2, 4.2 + 1.1, 5); l.target.position.set(cx, 1.1, 0);
+    for (const a of this.atores) Object.assign(a.anim.camera || {}, { x: cx, y: cy, z: DIST });
+  }
+
+  /** Coloca o urubu em cena. `modelo` = cena do GLB. */
+  porUrubu(modelo) {
+    const ator = new AtorUrubu(modelo, { detalhe: this.q.detalhe }); this.cena.add(modelo);
+    const anim = new Animador(ator, { aleatorio: this.rnd, aoEvento: (n, d, a) => this._evento(n, d, a) });
+    const reg = { nome: 'urubu', ator, anim, sombra: this._sombra(0.62) }; this.atores.push(reg); this.urubu = anim; this.urubuReg = reg;
+    this.estado = { nivel: 1 }; return anim;
+  }
+  vestir(estado) { this.estado = { nivel: 1, tortas: 0, curativo: false, ...estado }; this.urubu.ator.vestir(this.estado); }
+
+  _sombra(raio) {
+    const mat = new THREE.ShaderMaterial({ uniforms: { uForca: { value: 0.5 } }, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 vUv; uniform float uForca; void main() { float a = smoothstep(1.0, 0.0, length(vUv)); gl_FragColor = vec4(0.05, 0.02, 0.01, a * a * uForca); }' });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mat); m.renderOrder = -3; m.userData.raio = raio; this.cena.add(m); return m;
+  }
+
+  /* o que os personagens avisam: vira partícula aqui e som no site */
+  _evento(nome, d, a) {
+    const f = d.forca ?? 1, chao = a.chao ?? 0, dir = -Math.sign(a.vx || 0);
+    if (nome === 'passo' && f > 0.5) this.poeira.baforada(d.px ?? d.x, chao, { n: 2, forca: f * 0.75, dir });
+    else if (nome === 'poeira') this.poeira.baforada(d.x, chao, { n: 2, forca: f, dir });
+    else if (nome === 'decolou') this.poeira.baforada(d.x, chao, { n: 6, forca: 0.9 });
+    else if (nome === 'pousou') this.poeira.baforada(d.x, chao, { n: 4, forca: 0.7 });
+    else if (nome === 'caiu') this.poeira.baforada(d.x + Math.sign(a.direcao.v) * 0.6, chao, { n: 8, forca: 1.2, dir });
+    else if (nome === 'penas') this.soltarPenas(d.n, { ...d, enfeite: true });
+    this.aoEvento(nome, d, a);
+  }
+
+  /** Penas que saem do lugar em que estavam no corpo. `enfeite` não deixa falha. */
+  soltarPenas(n, { forca = 1, enfeite = false, lado = 0, lenta = false, lista = null, sopro = [0, 0] } = {}) {
+    const pl = this.urubu.ator.penas, r = this.rnd, alvo = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
+    let cand = lista || pl.pontos.filter((p) => p.presente && p.grupo !== 'topete' && p.grupo !== 'coxa' && (!lado || !p.lado || (p.lado === 'esq') === lado > 0));
+    for (let i = 0; i < n && cand.length; i++) {
+      const p = lista ? cand[i] : cand[Math.floor(r() * cand.length)]; if (!p) break;
+      pl.noMundo(p, alvo); if (alvo.s.y < 0.05) continue;
+      if (!enfeite) p.presente = false;
+      const dx = alvo.pos.x - this.urubu.x, ang = (r() - 0.5) * 1.2;
+      this.penas.chao = this.urubu.chao; const cor = new THREE.Color(); pl.malhas[p.perfil].m.getColorAt(p.k, cor);
+      this.penas.soltar({ perfil: p.perfil, pos: alvo.pos, q: alvo.q, s: alvo.s, cor, lenta, dura: lenta ? 3.4 : 4.2, v: lenta ? [dx * 0.6, 0.5, 0.5] : [(dx * 2.2 + ang * 2) * forca + sopro[0], (1.6 + r() * 2.6) * forca + sopro[1], (0.4 + r() * 1.3) * forca] });
+    }
+  }
+  /** Depena até `nivel` ao longo de `dur` segundos (as penas voam de verdade) */
+  depenar(nivel, { dur = 1, forca = 1.4, sopro = [0, 0] } = {}) { const lista = this.urubu.ator.penas.queCairiam(nivel); this._depena = { lista, i: 0, t: 0, dur, forca, sopro, nivel }; }
+
+  passo(dt) {
+    this.t += dt; const v = this.vento; v.x += (v.alvo - v.x) * (1 - Math.exp(-5 * dt)); v.alvo *= Math.exp(-2.2 * dt); this.penas.vento.set(v.x, Math.abs(v.x) * 0.12, 0);
+    for (const a of this.atores) a.anim.passo(dt);
+    const d = this._depena;
+    if (d) {
+      d.t += dt; const ate = Math.floor(suave(0, 1, d.t / d.dur) * d.lista.length);
+      if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((_, k) => k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
+      if (d.t >= d.dur) this._depena = null;
+    }
+    this.penas.passo(dt); this.poeira.passo(dt); this.riscos.passo(dt); for (const e of this.extras) e.passo(dt);
+    for (const a of this.atores) {
+      const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
+      s.position.set(a.anim.pose.x + (a.sombraX || 0), (a.anim.chao || 0) + 0.004, 0.02); s.scale.set(s.userData.raio * mix(0.6, 1, k), 1, s.userData.raio * 0.8 * mix(0.6, 1, k)); s.material.uniforms.uForca.value = 0.55 * k * k * (a.anim.opaco ?? 1); s.visible = k > 0.02 && a.sombraVisivel !== false;
+    }
+    this._camera(dt);
+  }
+  desenhar() { this.r.render(this.cena, this.camera); }
+
+  /* ---------- relógio ---------- */
+  iniciar() { if (this.rodando) return; this.rodando = true; this._ant = performance.now(); this._raf = requestAnimationFrame(this._quadro); }
+  parar() { this.rodando = false; cancelAnimationFrame(this._raf); }
+  _quadro(agora) {
+    if (!this.rodando) return; this._raf = requestAnimationFrame(this._quadro);
+    const real = (agora - this._ant) / 1000; this._ant = agora; const dt = clamp(real, 0.001, 0.05) * this.velocidade;
+    this.passo(dt); this.desenhar(); this._medir(real);
+  }
+  /* aparelho sofrendo: baixa a resolução em vez de engasgar */
+  _medir(dt) { const m = this._medidas; if (dt > 0.25) return; m.n++; m.soma += dt; if (m.n >= 45) { const media = m.soma / m.n; m.n = m.soma = 0; this.mediaQuadro = media; if (media > 0.03 && this.q.dpr > 0.85) { this.q.dpr = Math.max(0.85, Math.min(this.q.dpr, window.devicePixelRatio || 1) * 0.75); this.enquadrarDeNovo(); } } }
+  enquadrarDeNovo() { const f = this.foco.x; this.enquadrar(this); this.foco.x = f; this.foco.novo = false; }
+
+  liberar() {
+    this.parar(); this.urubu?.pararGestos(); this.urubu?.ator.liberar(); for (const e of this.extras) e.liberar?.(); this.penas.liberar(); this.poeira.liberar(); this.riscos.liberar();
+    this.cena.environment?.dispose(); this.cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); if (o.shadow?.map) o.shadow.map.dispose(); });
+    this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.atores = []; this.urubu = null;
+  }
+}
