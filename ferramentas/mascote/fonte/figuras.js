@@ -18,7 +18,7 @@ const POSES = {
 const FIGURAS = { inteiro: Object.keys(POSES), depenado: Object.keys(POSES), extremo: ['medo', 'cansaco'] };
 POSES.rosto = { exp: 'deboche', t: 0.1 };
 
-/** pixels por unidade nas figuras de 320 × 400; o site usa 400 / ESCALA para saber o tamanho dele na página */
+/** pixels por unidade nas figuras de 400 × 400; o site usa 400 / ESCALA para saber o tamanho dele na página */
 const ESCALA = 116;
 
 /** sorteio fixo: a mesma figura sai sempre igual */
@@ -46,8 +46,8 @@ export async function gerarFiguras({ Palco, carregarModelo, plumagens, pasta, av
   const posar = (plumagem, nome, x) => { const p = POSES[nome]; palco.limpar(); palco.vestir(plumagens[plumagem]); u.por({ x, gira: p.gira || 0 }); u.inquietude = 0; u.olhar('visitante'); u.expressao(p.exp); u.piscada.t = -1; u.piscada.em = 60; correr(1.4); if (p.gesto) u.gesto(p.gesto, { dur: Math.max(p.t + 0.6, 1.9), lado: p.lado || 1 }); correr(p.t); u.piscada.t = -1; palco._camera(0); };
   try {
     for (const [plumagem, nomes] of Object.entries(FIGURAS)) for (const nome of nomes) {
-      aviso(`Posando: ${plumagem}, ${nome}…`); enquadrar({ largura: 320, altura: 400, chao: 14, escala: ESCALA }); posar(plumagem, nome, palco.W / 2);
-      lista.push({ nome: `urubu-${plumagem}-${nome}.webp`, blob: await webp(fotografar(palco, 320, 400)) }); await new Promise((ok) => setTimeout(ok));
+      aviso(`Posando: ${plumagem}, ${nome}…`); enquadrar({ largura: 400, altura: 400, chao: 14, escala: ESCALA }); posar(plumagem, nome, palco.W / 2);
+      lista.push({ nome: `urubu-${plumagem}-${nome}.webp`, blob: await webp(fotografar(palco, 400, 400)) }); await new Promise((ok) => setTimeout(ok));
     }
     aviso('O rosto do botão…'); enquadrar({ largura: 168, altura: 210, chao: -205, escala: 146 }); posar('inteiro', 'rosto', palco.W / 2); lista.push({ nome: 'urubu-rosto.webp', blob: await webp(fotografar(palco, 84, 105), 0.9) });
     aviso('A Mula…'); enquadrar({ largura: 640, altura: 860, chao: 18, escala: 112 }); palco.limpar(); u.por({ x: -30 }); palco.urubuReg.conta = false; m.por({ x: palco.W * 0.43, lado: 1 }); m.clarear(1); palco.mostrar('mula'); correr(1.5); m.gesto('raspar'); correr(0.62); lista.push({ nome: 'mula.webp', blob: await webp(deBaixo(fotografar(palco, 640, 860), 560)) });

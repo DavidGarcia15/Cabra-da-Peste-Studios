@@ -27,7 +27,7 @@ const PARECIDA = { alivio: 'deboche', concordar: 'deboche', indignacao: 'irritac
 const TEM = { inteiro: ['neutra', 'deboche', 'irritacao', 'desconfianca', 'surpresa', 'medo', 'cansaco'], depenado: ['neutra', 'deboche', 'irritacao', 'desconfianca', 'surpresa', 'medo', 'cansaco'], extremo: ['medo', 'cansaco'] };
 /* onde fica o alto da cabeça em cada figura (0 = topo da imagem), para o balão encostar no lugar certo */
 const CABECA = { neutra: 0.21, deboche: 0.18, irritacao: 0.2, desconfianca: 0.24, surpresa: 0.18, medo: 0.3, cansaco: 0.42 };
-/* as figuras têm 400 px de altura, com 116 px por unidade e o chão a 14 px de baixo (ferramentas/mascote/fonte/figuras.js) */
+/* as figuras têm 400 × 400 px, com 116 px por unidade e o chão a 14 px de baixo (ferramentas/mascote/fonte/figuras.js) */
 const ALTURA = 400 / 116, SOLA = 14 / 400;
 const escolher = (plumagem, exp) => { const p = TEM[plumagem] ? plumagem : 'inteiro', e = TEM[p].includes(exp) ? exp : PARECIDA[exp]; return { p, e: TEM[p].includes(e) ? e : TEM[p][0] }; };
 
@@ -40,9 +40,9 @@ export class Figuras {
 
   async apresentar(a, lugar, ato, c) {
     const poses = CENAS[a.cena].figura; if (!poses) return;
-    const E = lugar.escala, alto = Math.round(ALTURA * E), sola = Math.round(alto * SOLA), largo = Math.round(alto * 0.8), L = medidas().largura, x = lugar.lado > 0 ? lugar.esquerda + lugar.posto * E : lugar.esquerda + lugar.largura - lugar.posto * E;
-    const el = this.el = criar('<div class="figura-urubu"><div class="figura-urubu__quadro"><img alt="" width="320" height="400"></div></div>'), img = el.querySelector('img'), noAlto = lugar.el && bordaDe(lugar.el), escondido = lugar.tipo === 'espia' ? 0.4 : 0;
-    el.style.cssText = `width:${largo}px;left:${Math.round(Math.min(L - largo - 4, Math.max(4, x - largo / 2)))}px;${noAlto ? `position:absolute;top:${Math.round(noAlto.top + window.scrollY - alto * (1 - escondido) + (escondido ? 0 : sola))}px;height:${Math.round(alto * (1 - escondido))}px` : `position:fixed;bottom:0;height:${alto}px`}`;
+    const E = lugar.escala, alto = Math.round(ALTURA * E), sola = Math.round(alto * SOLA), largo = alto, L = medidas().largura, x = lugar.lado > 0 ? lugar.esquerda + lugar.posto * E : lugar.esquerda + lugar.largura - lugar.posto * E;
+    const el = this.el = criar('<div class="figura-urubu"><div class="figura-urubu__quadro"><img alt="" width="400" height="400"></div></div>'), img = el.querySelector('img'), noAlto = lugar.el && bordaDe(lugar.el), escondido = lugar.tipo === 'espia' ? 0.4 : 0, vazio = noAlto ? 0 : alto * 0.1;      // os lados da imagem são o espaço das asas: podem passar da beirada
+    el.style.cssText = `width:${largo}px;left:${Math.round(Math.min(L - largo - 4 + vazio, Math.max(4 - vazio, x - largo / 2)))}px;${noAlto ? `position:absolute;top:${Math.round(noAlto.top + window.scrollY - alto * (1 - escondido) + (escondido ? 0 : sola))}px;height:${Math.round(alto * (1 - escondido))}px` : `position:fixed;bottom:0;height:${alto}px`}`;
     let cabeca = 0.2; const mudar = async (exp) => { const { p, e } = escolher(c.plumagem, exp); img.src = await this.carregar(url(`assets/mascote/renders/urubu-${p}-${e}.webp`)); cabeca = CABECA[e]; };
     const balao = this.balao = new Balao(el, { aoFechar: this.aoFechar, aoSom: this.aoSom }), falar = async (f, ler) => {
       if (f.exp) await mudar(f.exp); balao.abrir(f.texto, { anuncia: ato.op.anuncia }); balao.mostrar(f.texto.length); const r = el.getBoundingClientRect(), topo = medidas().topo; balao.seguir({ x: largo / 2, y: alto * cabeca }, { esq: -r.left, dir: L - r.left, topo: topo - r.top });

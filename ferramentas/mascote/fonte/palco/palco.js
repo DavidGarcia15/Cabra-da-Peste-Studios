@@ -24,6 +24,7 @@ export const QUALIDADES = {
   leve: { dpr: 2, pontos: 0.55, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24, fogo: 3, foguinhos: 6 },
 };
 const DIST = 11;                              // distância da câmera, em unidades
+const FIRMES = ['topete', 'coxa', 'marginal'];   // penas que não saem voando à toa
 const _qm = new THREE.Quaternion(), _eixoZ = new THREE.Vector3(0, 0, 1);
 
 export class Palco {
@@ -124,7 +125,7 @@ export class Palco {
   /** Penas que saem do lugar em que estavam no corpo. `enfeite` não deixa falha. */
   soltarPenas(n, { forca = 1, enfeite = false, lado = 0, lenta = false, lista = null, sopro = [0, 0] } = {}) {
     const pl = this.urubu.ator.penas, r = this.rnd, alvo = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
-    let cand = lista || pl.pontos.filter((p) => p.presente && p.grupo !== 'topete' && p.grupo !== 'coxa' && (!lado || !p.lado || (p.lado === 'esq') === lado > 0));
+    let cand = lista || pl.pontos.filter((p) => p.presente && !FIRMES.includes(p.grupo) && (!lado || !p.lado || (p.lado === 'esq') === lado > 0));
     for (let i = 0; i < n && cand.length; i++) {
       const p = lista ? cand[i] : cand[Math.floor(r() * cand.length)]; if (!p) break;
       pl.noMundo(p, alvo); if (alvo.s.y < 0.05) continue;
@@ -169,7 +170,7 @@ export class Palco {
     const d = this._depena;
     if (d) {
       d.t += dt; this.urubu.ator.penas.rarear(mix(d.de, d.nivel, clamp(d.t / d.dur, 0, 1))); const ate = Math.floor(suave(0, 1, d.t / d.dur) * d.lista.length);
-      if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((_, k) => k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
+      if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((p, k) => p.grupo !== 'marginal' && k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
       if (d.t >= d.dur) this._depena = null;
     }
     for (const nome in this.convidados) this.convidados[nome].passo?.(dt);

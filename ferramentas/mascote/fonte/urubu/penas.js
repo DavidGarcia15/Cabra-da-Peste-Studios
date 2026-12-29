@@ -8,7 +8,8 @@
    Uma pena é descrita por um "ponto":
      osso     nó do modelo em que ela nasce
      grupo    peito | costas | barriga | colar | cauda | primaria |
-              secundaria | cobertura | ombro | coxa | topete
+              secundaria | cobertura | marginal | ombro | coxa | topete
+              (as marginais só aparecem com a asa aberta)
      pos      [x, y, z] no referencial do osso
      q        [x, y, z, w] orientação com a asa fechada (ou única)
      pos2, q2 lugar e orientação com a asa aberta (só nas asas)
@@ -274,7 +275,8 @@ export class Plumagem {
         ergue += Math.sin(t * 1.7 + p.fase) * brisa + treme;
         if (ergue) q.multiply(this._q2.setFromAxisAngle(EIXO_X, ergue));
         if (p.torta) q.multiply(p.torta);
-        this._e.set(p.larg, p.comp, (p.larg + p.comp) * 0.5);
+        const k = p.grupo === 'marginal' ? smoothstep(0.1, 0.42, abre[lado]) : 1;                       // com a asa fechada elas somem debaixo do escudo
+        this._e.set(p.larg * k, p.comp * k, (p.larg + p.comp) * 0.5 * k);
         this._p.copy(p.P);
         if (p.P2) this._p.lerp(p.P2, Math.max(this.ralo, clamp(abre[lado], 0, 1)));
         this._m.compose(this._p, q, this._e);
