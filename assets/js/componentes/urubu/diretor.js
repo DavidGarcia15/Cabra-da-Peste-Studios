@@ -77,12 +77,15 @@ class Diretor {
   /* ---------- situação ---------- */
   get modo() { return (this._modo ||= modoPossivel()); }
   set modo(m) { this._modo = m; if (m === 'figuras') { guardarVisita({ figuras: true }); this.teatro.liberar(); } }
-  /** seção que ocupa o meio da janela: "galeria", "videos"… (as da página do jogo perdem o "-jogo") */
-  secao() { const s = document.elementsFromPoint(window.innerWidth / 2, window.innerHeight * 0.55).map((e) => e.closest('section[id]')).find(Boolean); return s ? s.id.replace(/-jogo$/, '') : ''; }
+  /** seção que ocupa o meio da janela: "galeria", "videos"… Na página de um jogo, o que não é vídeo nem galeria vale por "jogos". */
+  secao() {
+    const s = document.elementsFromPoint(window.innerWidth / 2, window.innerHeight * 0.55).map((e) => e.closest('section[id]')).find(Boolean), id = s ? s.id.replace(/-jogo$/, '') : '';
+    return pagina === 'jogo' && !/^(videos|galeria)$/.test(id) ? 'jogos' : id;
+  }
   situacao() { const v = daVisita(); return { pagina, secao: this.secao(), plumagem: this.plumagem(), ativo: v.ativo, parado: this.parado, computador: ehComputador(), cabra: !!cabraEmCena(), vezes: v.cenas }; }
   plumagem() { const p = lembrar().plumagem; return this.plumagens[p] ? p : 'inteiro'; }
   grupos(lista = []) {
-    const s = this.situacao(), daqui = { jogo: s.secao === 'videos' || s.secao === 'galeria' ? s.secao : 'jogos', noticias: 'noticias', erro404: 'pagina_erro404' }[pagina] || s.secao;
+    const s = this.situacao(), daqui = { noticias: 'noticias', erro404: 'pagina_erro404' }[pagina] || s.secao;
     return lista.flatMap((g) => (g === '@lugar' ? [daqui] : g === '@estado' ? (s.plumagem === 'inteiro' ? [] : [s.plumagem, 'depois_da_perseguicao']) : [g]));
   }
   tocandoVideo() { return [...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended) || !!document.querySelector('.tela--tocando iframe'); }
