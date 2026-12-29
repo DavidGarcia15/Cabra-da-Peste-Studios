@@ -22,7 +22,8 @@ Site estático (HTML, CSS e JavaScript puros), pronto para o **GitHub Pages**. N
 12. [Outros ajustes (textos, cores, falas da cabra)](#12-outros-ajustes)
 13. [Arquivos que você precisa fornecer](#13-arquivos-que-você-precisa-fornecer)
 14. [Solução de problemas](#14-solução-de-problemas)
-15. [Créditos e licenças](#15-créditos-e-licenças)
+15. [Ideias para depois](#15-ideias-para-depois)
+16. [Créditos e licenças](#16-créditos-e-licenças)
 
 ---
 
@@ -361,7 +362,17 @@ Depois que tiver a key art oficial, você pode também refazer `assets/images/ma
 | 404 no GitHub Pages | Confira se `index.html` está na raiz do repositório e se o Pages aponta para `main` / `(root)`. |
 | Página 404 sem estilo num domínio próprio ou repositório `usuario.github.io` | Em `404.html`, troque `content="auto"` por `content="/"` (o `definir_url.py` faz isso sozinho). |
 
-## 15. Créditos e licenças
+## 15. Ideias para depois
+
+Coisas vistas durante o trabalho do urubu e deixadas de lado para não desviar o foco. Nenhuma impede o site de funcionar.
+
+- **Verificador:** este guia cita `ferramentas/verificar.html`, mas o arquivo não está no repositório.
+- **Sobras na raiz:** `styles.css` e `script.js` não são usados por nenhuma página.
+- **Vídeo em destaque, no celular:** enquanto o vídeo usa a capa provisória, o botão de tocar cobre parte do título dela. Uma capa de verdade (campo `miniatura` em `data/videos.json`) resolve; a que foi feita para o vídeo de dezembro serve.
+- **Vídeo em destaque, em telas de 1280 a 1440 px:** a cabra companheira cobre um pedaço do texto ao lado do vídeo.
+- **Página `jogos/`, no celular:** a capa dos cartões ocupa só metade da largura.
+
+## 16. Créditos e licenças
 
 - Fontes: **Big Shoulders Display**, **Fraunces** e **Figtree** — SIL Open Font License (veja `assets/fonts/LICENCAS.txt`).
 - Ícones de interface: **Lucide** (licença ISC); ícones das redes: **Simple Icons** (CC0).
