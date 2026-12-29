@@ -135,7 +135,7 @@ export function destaqueHTML(video, dados, { rotulo = 'Em destaque', comInfo = t
   const cat = nomeCategoria(dados, video.categoria);
   const data = formatarData(video.data);
   const tela = `
-    <div class="tela tela--cinema" data-tela-destaque>
+    <div class="tela tela--cinema" data-tela-destaque data-video="${esc(video.id)}">
       ${capaVideoHTML(video, cat, 'tela__capa')}
       <button class="tela__botao" type="button" aria-label="Assistir: ${esc(video.titulo)}">
         <span class="tela__play">${icone('play')}</span>

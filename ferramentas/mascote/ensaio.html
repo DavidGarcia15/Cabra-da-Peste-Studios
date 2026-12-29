@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ensaio do urubu — Cabra da Peste Studios</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #100d0b; color: #f3ead8; display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: 100vh; }
+    #palco { position: relative; overflow: hidden; background: linear-gradient(#100d0b 0 82%, #1d1510 82%); }
+    #palco.claro { background: linear-gradient(#e9dcc0 0 82%, #dccba6 82%); }
+    #palco canvas { position: absolute; inset: 0; }
+    aside { padding: 1.4rem; border-left: 1px solid #3b2616; display: grid; align-content: start; gap: 1.1rem; max-height: 100vh; overflow: auto; }
+    h1 { margin: 0; font-size: 1.3rem; } h2 { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #ddb963; } p { margin: 0; color: #cdbd9e; font-size: .9rem; }
+    .grupo { display: flex; flex-wrap: wrap; gap: .35rem; }
+    button { font: inherit; font-size: .84rem; padding: .35rem .65rem; border-radius: 6px; border: 1px solid #6e4427; background: #1b1612; color: #f3ead8; cursor: pointer; }
+    button[aria-pressed='true'] { background: #ddb963; color: #170b05; border-color: #ddb963; }
+    button.forte { background: #d9622b; color: #170b05; font-weight: 700; border-color: #ec7d3f; padding: .6rem .8rem; }
+    button:focus-visible { outline: 2px solid #ddb963; outline-offset: 2px; }
+    #status { color: #ddb963; min-height: 1.4em; }
+    code { background: #251e18; padding: .05em .3em; border-radius: 3px; }
+    @media (max-width: 820px) { body { grid-template-columns: 1fr; grid-template-rows: 60vh auto; } aside { border-left: 0; max-height: none; } }
+  </style>
+</head>
+<body>
+  <div id="palco"></div>
+  <aside>
+    <h1>Ensaio do urubu</h1>
+    <p>Todos os nomes abaixo podem ser usados em <code>data/urubu.json</code> e nas cenas. Para ver uma cena inteira no site, abra a página inicial com <code>?urubu=nome_da_cena</code>.</p>
+    <section><h2>Plumagem</h2><div class="grupo" id="plumagens"></div></section>
+    <section><h2>Expressão</h2><div class="grupo" id="expressoes"></div></section>
+    <section><h2>Gesto</h2><div class="grupo" id="gestos"></div></section>
+    <section><h2>Movimento</h2><div class="grupo" id="movimentos"></div></section>
+    <section><h2>Mula Sem Cabeça</h2><div class="grupo" id="mula"></div></section>
+    <section><h2>Tela</h2><div class="grupo"><button id="fundo" aria-pressed="false">fundo claro</button><button id="lento" aria-pressed="false">câmera lenta</button></div></section>
+    <button class="forte" id="baixar">Baixar as figuras (WebP)</button>
+    <p id="status" role="status"></p>
+    <p>As figuras são o que aparece para quem pediu menos movimento ou não tem 3D. Coloque em <code>assets/mascote/renders/</code>. As poses estão em <code>fonte/figuras.js</code>.</p>
+  </aside>
+  <script type="module">
+    import { Palco, carregarModelo, EXPRESSOES, GESTOS } from '../../assets/js/mascote/palco-3d.min.js';
+    import { gerarFiguras } from './fonte/figuras.js';
+
+    const $ = (id) => document.getElementById(id), status = (t) => { $('status').textContent = t; };
+    const dados = await (await fetch('../../data/urubu.json')).json(), plumagens = Object.fromEntries(Object.entries(dados.plumagens).filter(([k]) => !k.startsWith('_')));
+    status('Chamando os dois…');
+    const [mUrubu, mMula] = await Promise.all(['urubu', 'mula'].map((n) => carregarModelo(`../../assets/mascote/${n}.glb`)));
+    const palco = new Palco($('palco'), { qualidade: 'alta' }), u = palco.porUrubu(mUrubu), m = palco.porConvidado('mula', mMula);
+    const medir = () => { const r = $('palco').getBoundingClientRect(); palco.enquadrar({ largura: r.width, altura: r.height, chao: r.height * 0.18, escala: Math.min(r.height / 4.6, r.width / 7) }); };
+    medir(); new ResizeObserver(medir).observe($('palco'));
+    const meio = () => palco.W / 2; let plumagem = 'inteiro'; const vestir = () => palco.vestir(plumagens[plumagem]);
+    palco.limpar(); vestir(); u.por({ x: meio(), gira: 0 }); u.olhar('visitante'); palco.iniciar(); status('');
+
+    const botoes = (id, nomes, fn, { liga = false, primeiro = null } = {}) => nomes.forEach((n) => { const b = document.createElement('button'); b.textContent = n; if (liga) b.setAttribute('aria-pressed', String(n === primeiro)); b.onclick = () => { if (liga) for (const o of $(id).children) o.setAttribute('aria-pressed', String(o === b)); fn(n); }; $(id).append(b); });
+    botoes('plumagens', Object.keys(plumagens), (n) => { const antes = plumagens[plumagem].nivel; plumagem = n; if (plumagens[n].nivel < antes) { u.gesto('espirrar', { penas: 0 }); setTimeout(() => { palco.depenar(plumagens[n].nivel, { dur: 0.3 }); setTimeout(vestir, 420); }, 740); } else vestir(); }, { liga: true, primeiro: 'inteiro' });
+    botoes('expressoes', EXPRESSOES, (n) => u.expressao(n), { liga: true, primeiro: 'neutra' });
+    botoes('gestos', GESTOS, (n) => { u.pararGestos(); u.gesto(n); });
+    const andar = { 'andar': () => u.andarAte(u.x < meio() ? palco.W - 1.6 : 1.6, { vel: 2.1 }), 'correr': () => u.correrAte(u.x < meio() ? palco.W - 1.6 : 1.6, { vel: 5.6, panico: 0.8 }), 'voar': () => u.voarAte(u.x < meio() ? palco.W - 1.6 : 1.6, 0, { vel: 4.6, arco: 1.1 }), 'ficar de frente': () => { u.parar(); u.virar('visitante'); u.olhar('visitante'); }, 'voltar ao meio': () => u.por({ x: meio(), y: 0, gira: 0 }) };
+    botoes('movimentos', Object.keys(andar), (n) => andar[n]());
+    const ela = { 'mostrar': () => { m.por({ x: palco.W * 0.32, lado: 1 }); palco.mostrar('mula'); m.clarear(1); }, 'esconder': () => palco.mostrar('mula', false), 'atravessar': async () => { m.por({ x: -3.2, lado: 1 }); palco.mostrar('mula'); await m.correrAte(palco.W + 4, { vel: 9 }); palco.mostrar('mula', false); m.frear(); } };
+    for (const g of ['empinar', 'bote', 'raspar', 'procurar', 'bufar', 'coice']) ela[g] = () => { if (!mMula.visible) ela.mostrar(); m.pararGestos(); m.gesto(g); };
+    botoes('mula', Object.keys(ela), (n) => ela[n]());
+    const alterna = (id, fn) => { $(id).onclick = () => { const s = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', String(s)); fn(s); }; };
+    alterna('fundo', (s) => $('palco').classList.toggle('claro', s)); alterna('lento', (s) => { palco.velocidade = s ? 0.25 : 1; });
+
+    $('baixar').onclick = async () => {
+      palco.parar(); $('baixar').disabled = true;
+      try {
+        const lista = await gerarFiguras({ Palco, carregarModelo, plumagens, pasta: '../../assets/mascote/', aviso: status });
+        for (const { nome, blob } of lista) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); await new Promise((ok) => setTimeout(ok, 220)); URL.revokeObjectURL(a.href); }
+        status(`Pronto: ${lista.length} imagens (o navegador pode pedir permissão para vários downloads).`);
+      } catch (e) { status(`Não deu certo: ${e.message}`); }
+      $('baixar').disabled = false; palco.iniciar();
+    };
+  </script>
+</body>
+</html>

@@ -37,7 +37,7 @@ Site estático (HTML, CSS e JavaScript puros), pronto para o **GitHub Pages**. N
 | Erro | `404.html` | "Essa vereda não dá em lugar nenhum." |
 | Verificador | `ferramentas/verificar.html` | Confere os dados e os arquivos (uso interno) |
 
-Recursos: menu adaptável (com menu próprio no celular), vídeos locais ou externos (YouTube, Vimeo, TikTok, Google Drive, link direto) tocando no próprio site, galeria com ampliação e navegação por teclado e gesto, mascote com falas e expressões (3D interativa em computadores), animações suaves que respeitam a opção "reduzir movimento" do sistema, navegação por teclado com foco visível, textos alternativos, compartilhamento (Open Graph), favicon e ícones de aplicativo.
+Recursos: menu adaptável (com menu próprio no celular), vídeos locais ou externos (YouTube, Vimeo, TikTok, Google Drive, link direto) tocando no próprio site, galeria com ampliação e navegação por teclado e gesto, mascote com falas e expressões (3D interativa em computadores), o urubu, que aparece de vez em quando para reclamar e guarda na memória o que aconteceu com ele nos vídeos, animações suaves que respeitam a opção "reduzir movimento" do sistema, navegação por teclado com foco visível, textos alternativos, compartilhamento (Open Graph), favicon e ícones de aplicativo.
 
 ## 2. Estrutura de pastas
 
@@ -54,7 +54,8 @@ Recursos: menu adaptável (com menu próprio no celular), vídeos locais ou exte
 │   ├── videos.json             vídeos e categorias
 │   ├── galeria.json            imagens da galeria
 │   ├── noticias.json           publicações do diário e categorias
-│   └── mascote.json            falas e configuração da cabra
+│   ├── mascote.json            falas e configuração da cabra
+│   └── urubu.json              falas, horários, conversas e acontecimentos do urubu
 ├── conteudo/
 │   ├── noticias/               textos das publicações (.md)
 │   └── jogos/                  textos longos dos jogos (.md, opcional)
@@ -68,12 +69,12 @@ Recursos: menu adaptável (com menu próprio no celular), vídeos locais ou exte
 │   │   ├── marca/                  emblema e imagens de compartilhamento
 │   │   ├── paisagem/               ilustração do topo (sertão em camadas)
 │   │   └── texturas/               grão, papel, couro e a arte provisória "chão em brasa"
-│   ├── mascote/                renders da cabra (renders/) e modelo 3D (cabra.glb)
+│   ├── mascote/                imagens (renders/) e modelos 3D da cabra, do urubu e da Mula Sem Cabeça
 │   ├── css/                    base.css, componentes.css, paginas.css
 │   ├── js/                     código do site (main.js, nucleo/, componentes/, paginas/)
 │   ├── fonts/                  fontes (licença OFL)
 │   └── icons/                  favicon e ícones
-├── ferramentas/                verificador, definir_url.py, fontes da mascote e da paisagem
+├── ferramentas/                verificador, definir_url.py, fontes das mascotes e da paisagem
 ├── site.webmanifest, robots.txt, .nojekyll
 └── README.md
 ```
@@ -162,6 +163,7 @@ Deixe `"arquivo": ""` e cole o link em `"url"` — o site reconhece sozinho:
 | `legendas` | opcional: `[{ "arquivo": "trailer.vtt", "idioma": "pt-BR", "rotulo": "Português" }]` (arquivo .vtt em `assets/videos/`) |
 
 Os vídeos **não são carregados** até o visitante clicar — a página continua leve.
+O vídeo em destaque é também o assunto do urubu: ele comenta a novidade uma vez, e dá para ligar um acontecimento a um vídeo (veja a seção 10).
 Para usar um vídeo como trailer de um jogo, coloque o `id` dele no campo `"trailer"` do jogo em `data/jogos.json`.
 
 ### Tamanho e formato (importante para o GitHub)
@@ -304,6 +306,15 @@ Resumo (o passo a passo completo está em **`ferramentas/mascote/LEIA-ME.md`**):
 
 Comportamento: a cabra cumprimenta uma vez por visita (só em telas maiores), reage ao passar o mouse e ao clicar, e — apenas na página inicial em computadores — espia do canto da tela no máximo duas vezes. No celular ela nunca cobre botões: só fala quando tocada. A versão 3D só carrega em computadores com WebGL, depois que a página termina de abrir; nos demais, ficam as imagens.
 
+### O urubu (participação especial)
+
+Ele aparece de vez em quando, em computadores e celulares, onde não cubra texto nem botão. O que ele diz, quando aparece, as conversas com a cabra e o que acontece com ele em cada vídeo ficam em **`data/urubu.json`**, sem programação. O guia completo está em **`ferramentas/mascote/URUBU.md`**. O essencial:
+
+- **Falas novas:** `data/urubu.json` → `"falas"`, no grupo do assunto.
+- **Ver uma cena na hora:** abra o site com `?urubu=perseguicao` no endereço (`?urubu=lista` mostra os nomes no console; `?urubu=novo` faz de conta que é a primeira visita).
+- **Vídeo novo que mexe com ele:** uma linha em `"episodios"`, com o `id` do vídeo.
+- **Desligar:** `"ativo": false`. Os visitantes também podem dar folga a ele e ligar os sons dele (desligados de início) pelos botões no rodapé.
+
 ## 11. Espaços reservados e o verificador
 
 Nesta entrega não há vídeos, capturas de tela nem notícias reais — no lugar, há **espaços reservados claramente identificados** (com o selo "Espaço reservado"). Quando publicar seu conteúdo:
@@ -320,7 +331,7 @@ Nesta entrega não há vídeos, capturas de tela nem notícias reais — no luga
 - **Menu:** `"navegacao"` em `data/site.json` (cada item aponta para o `id` de uma seção do `index.html`).
 - **Cores e fontes:** no topo de `assets/css/base.css` (variáveis `--brasa-500`, `--ouro-400`, `--areia-200`...).
 - **Abertura "Consultando os sábios do sertão…"**: aparece só na primeira visita da sessão. Para desligar, em `index.html` troque `data-intro="sim"` por `data-intro="nao"`.
-- **Surpresa:** digite `bug` em qualquer página. É um recurso surpresa.
+- **Surpresas:** digite `bug` em qualquer página. É um recurso surpresa. Digitar `urubu` chama quem você está pensando.
 
 ## 13. Arquivos que você precisa fornecer
 
@@ -345,6 +356,7 @@ Depois que tiver a key art oficial, você pode também refazer `assets/images/ma
 | Uma seção mostra "A cabra tropeçou num arquivo" | Erro no JSON indicado (vírgula sobrando, aspas, chave). A mensagem traz linha e coluna; o verificador também. |
 | Vídeo mostra "O vídeo não quis aparecer" | O arquivo não está em `assets/videos/` com o mesmo nome do JSON (maiúsculas contam!) ou o formato não é suportado — use MP4 H.264. |
 | "Imagem não encontrada" | Confira o caminho e o nome (maiúsculas/minúsculas importam no GitHub Pages). |
+| O urubu não aparece | Ele demora de propósito. Digite `urubu` ou abra com `?urubu=novo`. Se nada acontecer, confira `"ativo": true` em `data/urubu.json` e se ele não está de folga (botão no rodapé). |
 | Mudança não aparece no site publicado | Aguarde 1–2 minutos e recarregue com Ctrl+F5. |
 | 404 no GitHub Pages | Confira se `index.html` está na raiz do repositório e se o Pages aponta para `main` / `(root)`. |
 | Página 404 sem estilo num domínio próprio ou repositório `usuario.github.io` | Em `404.html`, troque `content="auto"` por `content="/"` (o `definir_url.py` faz isso sozinho). |
@@ -354,7 +366,7 @@ Depois que tiver a key art oficial, você pode também refazer `assets/images/ma
 - Fontes: **Big Shoulders Display**, **Fraunces** e **Figtree** — SIL Open Font License (veja `assets/fonts/LICENCAS.txt`).
 - Ícones de interface: **Lucide** (licença ISC); ícones das redes: **Simple Icons** (CC0).
 - 3D: **three.js** (MIT), compressão **meshoptimizer** (MIT).
-- Mascote, emblema, ilustração do sertão, texturas e arte provisória: criados para o Cabra da Peste Studios (originais, gerados por código — fontes em `ferramentas/`).
+- Mascotes (a cabra, o urubu e a Mula Sem Cabeça), emblema, ilustração do sertão, texturas e arte provisória: criados para o Cabra da Peste Studios (originais, gerados por código — fontes em `ferramentas/`).
 
 ---
 

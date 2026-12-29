@@ -10,6 +10,7 @@ import { iniciarRodape } from './componentes/rodape.js';
 import { iniciarMascote } from './componentes/mascote.js';
 import { observarRevelar } from './componentes/revelar.js';
 import { iniciarSurpresas } from './componentes/surpresas.js';
+import { quandoOcioso } from './nucleo/dom.js';
 
 window.__cdpPronto = true;
 
@@ -67,6 +68,8 @@ async function iniciar() {
 
   observarRevelar();
   iniciarSurpresas();
+  // o urubu: participação especial, carregada depois de tudo e sem atrapalhar nada
+  quandoOcioso(() => import('./componentes/urubu/diretor.js').then((m) => m.iniciarUrubu()).catch((e) => console.info('[Cabra da Peste] O urubu não veio hoje.', e && e.message)), 4000);
 }
 
 iniciar();
