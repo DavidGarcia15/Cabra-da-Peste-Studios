@@ -140,9 +140,9 @@ export class Palco {
   /** Fumacinha escura saindo dele (chamuscado) ou do bico */
   fumaca({ n = 1, forca = 0.5, bico = false } = {}) { const u = this.urubu, s = Math.sin(u.direcao.v); this.poeira.baforada(u.x + (bico ? s * 0.45 : (this.rnd() - 0.5) * 0.5), (u.y || 0) + (bico ? 1.75 : 1.05 + this.rnd() * 0.6), { n, forca: bico ? 0.4 + 0.2 * forca : forca, dir: bico ? Math.sign(s) || 0 : 0, z: bico ? 0.85 : 0.2, cor: '#63564c', sobe: 1.7, tam: bico ? 0.85 : 1.05 }); }
   /** Uma pena que desce sozinha, devagar, sem dono */
-  penaPerdida(x, y, { perfil = 'remige', dura = 5 } = {}) {
-    const m = this.urubu.ator.penas.malhas[perfil].m, cor = new THREE.Color(); m.getColorAt(0, cor); const r = this.rnd; this.penas.chao = this.urubu.chao;
-    this.penas.soltar({ perfil, pos: new THREE.Vector3(x, y, 0.4), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6, 0)), s: new THREE.Vector3(1, perfil === 'remige' ? 0.62 : 0.42, 1).multiplyScalar(0.9), v: [0, 0, 0], cor, lenta: true, dura });
+  penaPerdida(x, y, { dura = 5 } = {}) {
+    const r = this.rnd; this.penas.chao = this.urubu.chao;
+    this.penas.soltar({ perfil: 'longa', pos: new THREE.Vector3(x, y, 0.4), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6, 0)), s: new THREE.Vector3(1, 1, 1).multiplyScalar(0.8), v: [0, 0, 0], lenta: true, dura });
   }
   /* A pena da história: uma só, que ele acha no chão, leva no bico, põe de volta e perde outra vez */
   penaNoChao(x, { z = 0.62, lado = 1 } = {}) {
@@ -164,14 +164,14 @@ export class Palco {
   /** e lá se vai ela de novo */
   cairPena({ v = [0, 2.2, 1.2] } = {}) { const a = this.pena; if (!a) return; this.pena = null; a.segue = null; a.t = 0; a.noChao = 0; a.cai = 0.42; a.dura = 5; a.v.set(...v); this.penas.chao = this.urubu.chao; }
   /** Depena até `nivel` ao longo de `dur` segundos (as penas voam de verdade) */
-  depenar(nivel, { dur = 1, forca = 1.4, sopro = [0, 0] } = {}) { const lista = this.urubu.ator.penas.queCairiam(nivel); this._depena = { lista, i: 0, t: 0, dur, forca, sopro, nivel }; }
+  depenar(nivel, { dur = 1, forca = 1.4, sopro = [0, 0] } = {}) { const pl = this.urubu.ator.penas, lista = pl.queCairiam(nivel); this._depena = { lista, i: 0, t: 0, dur, forca, sopro, nivel, de: pl.nivel }; }
 
   passo(dt) {
     this.t += dt; this.tremor *= Math.exp(-7 * dt); const v = this.vento; v.x += (v.alvo - v.x) * (1 - Math.exp(-5 * dt)); v.alvo *= Math.exp(-2.2 * dt); this.penas.vento.set(v.x, Math.abs(v.x) * 0.12, 0);
     for (const a of this.atores) a.anim.passo(dt);
     const d = this._depena;
     if (d) {
-      d.t += dt; const ate = Math.floor(suave(0, 1, d.t / d.dur) * d.lista.length);
+      d.t += dt; this.urubu.ator.penas.rarear(mix(d.de, d.nivel, clamp(d.t / d.dur, 0, 1))); const ate = Math.floor(suave(0, 1, d.t / d.dur) * d.lista.length);
       if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((_, k) => k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
       if (d.t >= d.dur) this._depena = null;
     }

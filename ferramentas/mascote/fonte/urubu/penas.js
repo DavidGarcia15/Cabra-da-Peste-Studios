@@ -212,7 +212,7 @@ export class Plumagem {
    * `tortas` = quantas penas que sobraram ficam fora do lugar.
    */
   definir(nivel, { tortas = 0 } = {}) {
-    this.nivel = nivel;
+    this.nivel = nivel; this.rarear(nivel);
     for (const p of this.pontos) { p.presente = p.firme <= nivel; p.torta = null; }
     if (tortas > 0) {
       const cand = this.pontos.filter((p) => p.presente && ['primaria', 'secundaria', 'cauda', 'colar', 'costas', 'cobertura'].includes(p.grupo));
@@ -224,6 +224,9 @@ export class Plumagem {
       }
     }
   }
+
+  /** Com poucas penas na asa, as que ficaram nascem do braço, e não do escudo que as outras formavam */
+  rarear(nivel) { this.ralo = 1 - smoothstep(0.3, 0.75, nivel); }
 
   /** Penas que cairiam ao passar para este nível, na ordem em que se soltam */
   queCairiam(nivel) { return this.pontos.filter((p) => p.presente && p.firme > nivel).sort((a, b) => b.firme - a.firme); }
@@ -260,7 +263,7 @@ export class Plumagem {
         if (p.Q2) {
           const a = clamp(abre[lado], 0, 1);
           q.slerp(p.Q2, a);
-          if (p.leque) q.multiply(this._q2.setFromAxisAngle(EIXO_Z, p.leque * (leque[lado] - 0.5) * a));
+          if (p.leque) q.multiply(this._q2.setFromAxisAngle(EIXO_Z, (lado ? -1 : 1) * p.leque * (leque[lado] - 0.5) * a));       // a asa direita é o espelho da esquerda
           dob = dobraAsa[lado] * (p.grupo === 'primaria' ? 1 : p.grupo === 'secundaria' ? 0.6 : 0.15) * a;
           curva = mix(curva, (p.curva2 ?? curva * 0.4), a);
         }
@@ -273,7 +276,7 @@ export class Plumagem {
         if (p.torta) q.multiply(p.torta);
         this._e.set(p.larg, p.comp, (p.larg + p.comp) * 0.5);
         this._p.copy(p.P);
-        if (p.P2) this._p.lerp(p.P2, clamp(abre[lado], 0, 1));
+        if (p.P2) this._p.lerp(p.P2, Math.max(this.ralo, clamp(abre[lado], 0, 1)));
         this._m.compose(this._p, q, this._e);
         this._m.premultiply(p.no.matrixWorld).premultiply(this._inv);
         m.setMatrixAt(p.k, this._m);

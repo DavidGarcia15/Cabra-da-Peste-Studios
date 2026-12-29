@@ -11,7 +11,7 @@ export const iconeSom = (ligado) => `<svg viewBox="0 0 24 24" fill="none" stroke
 
 export function montarControles({ aoSom }) {
   const caixa = $('.rodape__controles'); if (!caixa) return;
-  const folga = criar(`<button class="alternador" type="button" data-folga-urubu><img src="${url('assets/mascote/renders/urubu-inteiro-neutra-p.webp')}" alt="" width="320" height="400" loading="lazy"><span data-rotulo></span></button>`);
+  const folga = criar(`<button class="alternador" type="button" data-folga-urubu><img src="${url('assets/mascote/renders/urubu-rosto.webp')}" alt="" width="84" height="105" loading="lazy"><span data-rotulo></span></button>`);
   const som = criar('<button class="botao-icone" type="button" data-som-urubu></button>');
   ($('[data-silenciar-cabra]', caixa) || caixa.lastElementChild).after(folga, som);
   const pintar = () => {

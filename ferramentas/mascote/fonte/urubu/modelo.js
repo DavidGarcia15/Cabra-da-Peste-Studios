@@ -429,25 +429,26 @@ export function distribuirPenas() {
     for (let k = 0; k < 8; k++) {                                 // primárias (mão)
       const u = k / 7;                                            // 0 = perto do punho, 1 = ponta da asa
       asa('mao', 'primaria', mix(0.02, RIG.mao, u), mix(1.32, 0.06, u), escudo('mao', 0.3, mix(0.1, 0.42, u), 0.06 + 0.005 * k, mix(0.1, -0.06, u)), mix(0.8, 1.0, Math.sin(Math.PI * mix(0.3, 0.8, u))), 0.19,
-        { y: 0.004 * k, z: -0.01, curva: 0.12, curva2: 0.1, leque: -(u - 0.35) * 0.9, firme: k === 5 ? 0.04 : k === 2 ? 0.3 : 0.42 + rnd() * 0.58, arrepia: 0.1, frio: 0.5 });
+        { y: 0.004 * k, z: -0.01, curva: 0.12, curva2: 0.1, leque: -(u - 0.35) * 0.9, firme: k === 5 ? 0.04 : k === 2 ? 0.3 : 0.42 + rnd() * 0.58, arrepia: 0.1, frio: 0.8 });
     }
     for (let k = 0; k < 8; k++) {                                 // secundárias (antebraço)
       const u = k / 7;
-      asa('antebraco', 'secundaria', mix(0.03, RIG.antebraco * 0.95, u), mix(1.62, 1.4, u), escudo('antebraco', mix(0.1, 0.2, u), mix(-0.02, 0.52, u), 0.104 - 0.002 * k, mix(0.05, -0.1, u)), mix(0.72, 0.66, u), 0.2,
-        { y: 0.012, z: -0.02, curva: 0.16, curva2: 0.08, leque: 0.08, firme: k === 3 ? 0.08 : 0.35 + rnd() * 0.65, arrepia: 0.2, frio: 0.45 });
+      asa('antebraco', 'secundaria', mix(0.03, RIG.antebraco * 0.95, u), mix(1.62, 1.4, u), escudo('antebraco', mix(0.1, 0.2, u) + (k % 2 ? 0.05 : -0.03), mix(-0.02, 0.52, u), 0.104 - 0.002 * k, mix(0.05, -0.1, u) + (k % 3 - 1) * 0.05), mix(0.72, 0.66, u), 0.2,
+        { y: 0.012, z: -0.02, curva: 0.16, curva2: 0.08, leque: 0.08, firme: k === 3 ? 0.08 : 0.35 + rnd() * 0.65, arrepia: 0.2, frio: 0.8 });
     }
     for (let k = 0; k < 4; k++) {                                 // terciárias (braço)
       const u = k / 3;
       asa('braco', 'secundaria', mix(0.06, RIG.braco * 0.92, u), mix(1.75, 1.6, u), escudo('braco', mix(0.02, 0.14, u), mix(-0.14, -0.03, u), 0.1, 0.12), 0.6, 0.21,
-        { y: 0.014, z: -0.02, curva: 0.2, curva2: 0.05, leque: 0, firme: 0.4 + rnd() * 0.6, arrepia: 0.25, frio: 0.45 });
+        { y: 0.014, z: -0.02, curva: 0.2, curva2: 0.05, leque: 0, firme: 0.4 + rnd() * 0.6, arrepia: 0.25, frio: 0.8 });
     }
     // coberturas: três camadas de escamas; [osso, quantas, comprimento do osso] de cima para baixo no escudo
+    const rj = sorteio(s > 0 ? 77 : 41), solto = (x) => (rj() - 0.5) * 2 * x;              // desalinha as fileiras: retas demais, elas pareciam uma trança quando a asa cai
     const camada = (n, defs, uF, v0, v1, comp, larg, alt, y, z, c) => {
       let k = 0; const tot = defs.reduce((a, d) => a + d[1], 0);
       for (const [osso, q, compOsso] of defs) for (let i = 0; i < q; i++, k++) {
-        const v = mix(v0, v1, (k + 0.5) / tot);
-        asa(osso, 'cobertura', ((i + 0.5) / q) * compOsso, 1.5 + (rnd() - 0.5) * 0.12, escudo(osso, uF - 0.05 * Math.sin((v - v0) / (v1 - v0) * Math.PI), v, alt, mix(0.1, -0.16, (k + 0.5) / tot)), comp * (0.94 + rnd() * 0.12), larg,
-          { y, z, sobe: 0.05 * c, curva: 0.42, curva2: 0.25, leque: 0, firme: 0.25 + rnd() * 0.75, arrepia: 0.75, frio: 0.4, tom: 0.05 + c * 0.2 + rnd() * 0.45 });
+        const v = mix(v0, v1, (k + 0.5 + solto(0.22)) / tot), par = k % 2 ? 0.075 : -0.035;
+        asa(osso, 'cobertura', ((i + 0.5) / q) * compOsso, 1.5 + (rnd() - 0.5) * 0.12, escudo(osso, uF + par + solto(0.03) - 0.05 * Math.sin((v - v0) / (v1 - v0) * Math.PI), v, alt + (k % 2 ? 0 : 0.012), mix(0.1, -0.16, (k + 0.5) / tot) + solto(0.13)), comp * (0.96 + rnd() * 0.12 + solto(0.1)), larg * (1.04 + solto(0.08)),
+          { y, z, sobe: 0.05 * c, curva: 0.42, curva2: 0.25, leque: 0, firme: 0.25 + rnd() * 0.75, arrepia: 0.75, frio: 0.8, tom: c * 0.15 + rnd() * 0.4 - 0.1 });
       }
     };
     const B = RIG.braco, A = RIG.antebraco, M = RIG.mao;
