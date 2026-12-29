@@ -174,12 +174,12 @@ export const CENAS = {
   } },
   /** acha uma pena no chão, põe de volta com todo o cuidado… e espirra */
   acha_pena: { figura: ['surpresa', 'cansaco'], async f(c) {
-    const { u, X, lado, palco } = c; palco.penaNoChao(X(c.posto + 1.05), { lado }); u.expressao('cansaco'); await entra.andando(c, { vel: 1.7 });
-    u.olhar({ x: X(c.posto + 1.05), y: 0.05, z: 0.6 }); u.expressao('surpresa'); await c.esperar(0.7); u.olhar('visitante'); await c.esperar(0.55); u.olhar('frente');
-    await u.andarAte(X(c.posto + 0.35), { vel: 1 }); u.gesto('catar'); await c.esperar(0.64); palco.penaNoBico(true, { lado }); await c.esperar(0.95);
-    await u.virar('visitante', { espera: 0.35 }); u.expressao('alivio'); u.gesto('arrumar', { lado }); await c.esperar(1.5); palco.penaNoBico(false); palco.devolverPena(); await c.esperar(1.15);
-    u.expressao('deboche'); u.olhar('visitante'); u.gesto('mostrar', { lado }); await c.esperar(1.5); u.expressao('surpresa'); await c.esperar(0.3); u.gesto('espirrar', { penas: 0 }); await c.esperar(0.76); palco.cairPena(); await c.esperar(1.2);
-    u.expressao('cansaco'); u.gesto('perder_pena', { lado, solta: false }); await c.esperar(1.5); await c.falar(c.fala, { gesto: false }); c.calar(); u.virar(-lado * FRENTE); await sai.andando(c, { vel: 1.8 });
+    const { u, X, lado, palco } = c; palco.penaNoChao(X(c.posto + 1.05), { lado }); u.expressao('cansaco'); await entra.andando(c, { vel: 2.2 });
+    u.olhar({ x: X(c.posto + 1.05), y: 0.05, z: 0.6 }); u.expressao('surpresa'); await c.esperar(0.6); u.olhar('visitante'); await c.esperar(0.45); u.olhar('frente');
+    await u.andarAte(X(c.posto + 0.35), { vel: 1.4 }); u.gesto('catar'); await c.esperar(0.64); palco.penaNoBico(true, { lado }); await c.esperar(0.8);
+    await u.virar('visitante', { espera: 0.35 }); u.expressao('alivio'); u.gesto('arrumar', { lado }); await c.esperar(1.5); palco.penaNoBico(false); palco.devolverPena(); await c.esperar(0.75);
+    u.expressao('deboche'); u.olhar('visitante'); u.gesto('mostrar', { lado }); await c.esperar(1.2); u.expressao('surpresa'); await c.esperar(0.3); u.gesto('espirrar', { penas: 0 }); await c.esperar(0.76); palco.cairPena(); await c.esperar(0.9);
+    u.expressao('cansaco'); u.gesto('perder_pena', { lado, solta: false }); await c.esperar(1.0); await c.falar(c.fala, { gesto: false }); c.calar(); u.virar(-lado * FRENTE); await sai.andando(c, { vel: 2.4 });
   } },
   /** um espirro leva quase tudo o que restava */
   extremo: { async f(c) {

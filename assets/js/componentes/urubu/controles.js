@@ -11,12 +11,12 @@ export const iconeSom = (ligado) => `<svg viewBox="0 0 24 24" fill="none" stroke
 
 export function montarControles({ aoSom }) {
   const caixa = $('.rodape__controles'); if (!caixa) return;
-  const folga = criar(`<button class="alternador" type="button" data-folga-urubu><img src="${url('assets/mascote/renders/urubu-rosto.webp')}" alt="" width="84" height="105" loading="lazy"><span data-rotulo></span></button>`);
+  const folga = criar(`<button class="botao-icone botao-icone--urubu" type="button" data-folga-urubu aria-label="Dar folga ao urubu"><img src="${url('assets/mascote/renders/urubu-rosto.webp')}" alt="" width="84" height="105" loading="lazy"></button>`);
   const som = criar('<button class="botao-icone" type="button" data-som-urubu></button>');
   ($('[data-silenciar-cabra]', caixa) || caixa.lastElementChild).after(folga, som);
   const pintar = () => {
     const e = lembrar();
-    folga.setAttribute('aria-pressed', String(e.folga)); $('[data-rotulo]', folga).textContent = e.folga ? 'Urubu de folga' : 'Urubu à solta'; folga.title = e.folga ? 'O urubu está de folga. Clique para ele voltar a aparecer.' : 'Clique para dar folga ao urubu: ele para de aparecer.';
+    folga.setAttribute('aria-pressed', String(e.folga)); folga.title = e.folga ? 'O urubu está de folga. Clique para ele voltar a aparecer.' : 'Clique para dar folga ao urubu: ele para de aparecer.';
     som.setAttribute('aria-pressed', String(e.som)); som.innerHTML = iconeSom(e.som); som.setAttribute('aria-label', 'Efeitos sonoros do urubu'); som.title = e.som ? 'Efeitos sonoros ligados. Clique para desligar.' : 'Efeitos sonoros desligados. Clique para ligar.'; som.hidden = e.folga;
   };
   pintar(); aoMudar(pintar);

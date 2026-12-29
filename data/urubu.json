@@ -4,14 +4,15 @@
   "ativo": true,
 
   "regras": {
-    "_ajuda": "Tempos em segundos, contados só com a página à vista. [menor, maior] = sorteado entre os dois. Depois de \"por_pagina\" ou \"por_visita\" aparições, o intervalo passa a ser \"visita_longa\". Sem ninguém mexer na página por \"ausente\" segundos, ele não aparece.",
+    "_ajuda": "Tempos em segundos, contados só com a página à vista. [menor, maior] = sorteado entre os dois. Depois de \"por_pagina\" ou \"por_visita\" aparições, o intervalo passa a ser \"visita_longa\". Sem ninguém mexer na página por \"ausente\" segundos, ele não aparece. \"descanso\": tempo mínimo entre uma aparição e uma conversa que a cabra puxou sozinha.",
     "primeira": [24, 45],
     "intervalo": [75, 170],
     "ao_trocar_de_pagina": 14,
     "por_pagina": 4,
     "por_visita": 10,
     "visita_longa": [420, 600],
-    "ausente": 240
+    "ausente": 240,
+    "descanso": 45
   },
 
   "plumagens": {
