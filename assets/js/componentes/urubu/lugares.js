@@ -48,9 +48,11 @@ export function lerTela() {
     const r = el.getBoundingClientRect(); if (!naTela(r) || el.closest(FORA)) continue;
     alvos.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, area: r.width * r.height, video: /^(VIDEO|IFRAME)$/.test(el.tagName) });
   }
+  // as cabras da página: ele passa por perto, mas não para na frente da dona da casa
+  const cabras = $$('.mascote-palco').filter((el) => !el.closest('.companheira')).map((el) => el.getBoundingClientRect()).filter(naTela).map((r) => ({ left: r.left + r.width * 0.1, right: r.right - r.width * 0.1, top: r.top, bottom: r.bottom }));
   const comp = $('.companheira.visivel');
   if (comp) { const r = comp.getBoundingClientRect(); fechados.push({ left: r.left - 230, right: r.right, top: r.top - 120, bottom: m.altura }); }
-  return { ...m, textos, alvos, fechados };
+  return { ...m, textos, alvos, fechados, cabras };
 }
 const toca = (q, r) => Math.max(0, Math.min(q.x1, r.right) - Math.max(q.x0, r.left)) * Math.max(0, Math.min(q.y1, r.bottom) - Math.max(q.y0, r.top));
 /** 0 = livre; perto de 1 já encosta em texto; 3 ou mais tapa um botão */
@@ -58,6 +60,7 @@ export function custo(q, tela) {
   const area = (q.x1 - q.x0) * (q.y1 - q.y0); let c = 0;
   for (const r of tela.textos) c += (2.6 * toca(q, r)) / area;
   for (const r of tela.alvos) { const t = toca(q, r); if (t) c += r.video ? 20 : (3.4 * t) / r.area; }   // tapar um botão custa caro; um canto de cartão grande, quase nada
+  for (const r of tela.cabras) c += (2.8 * toca(q, r)) / area;
   for (const r of tela.fechados) if (toca(q, r)) c += 20;
   return c;
 }
@@ -84,7 +87,8 @@ function chao(tela, limite) {
   const largura = Math.round(Math.min(L, m.d + 3.2 * E));
   return noChao(tela, { tipo: 'chao', lado: m.lado, posto: m.d / E, largura, esquerda: m.lado > 0 ? 0 : L - largura });
 }
-function inteiro(tela) { const lado = tela.fechados.length || Math.random() < 0.6 ? 1 : -1; return noChao(tela, { tipo: 'inteiro', lado, posto: clamp((tela.largura / tela.escala) * 0.36, 2.7, 6.6), largura: tela.largura, esquerda: 0, altura: Math.round(Math.min(tela.altura * 0.85, 6.7 * tela.escala)) }); }      // mais alto: a labareda da Mula precisa de espaço
+/** de ponta a ponta; entra pelo lado oposto ao da cabra, para a correria não começar em cima dela */
+function inteiro(tela) { const cabra = tela.fechados[0] || tela.cabras[0], lado = cabra ? ((cabra.left + cabra.right) / 2 > tela.largura / 2 ? 1 : -1) : Math.random() < 0.6 ? 1 : -1; return noChao(tela, { tipo: 'inteiro', lado, posto: clamp((tela.largura / tela.escala) * 0.36, 2.7, 6.6), largura: tela.largura, esquerda: 0, altura: Math.round(Math.min(tela.altura * 0.85, 6.7 * tela.escala)) }); }      // mais alto: a labareda da Mula precisa de espaço
 function beirada(tela, limite) {
   const E = tela.escala, m = melhor([1, -1].map((lado) => ({ lado, custo: avaliar(lado > 0 ? 0.9 * E : tela.largura - 0.9 * E, tela.altura, tela) })), limite); if (!m) return null;
   const largura = Math.round(Math.min(tela.largura, 4.6 * E));
@@ -142,7 +146,7 @@ export function acharLugar(tipo, { tela = lerTela(), limite = 1.1 } = {}) { retu
 /** Um lugar ao lado da cabra, para os dois conversarem: em cima do mesmo cartão em que ela está, ou no chão, onde tapar menos texto */
 export function lugarPertoDe(cabra, { tela = lerTela(), longe = false, limite = 1.6 } = {}) {
   const rect = cabra.lugar(), E = tela.escala, meio = (rect.left + rect.right) / 2, L = tela.largura, aEsquerda = meio > L / 2;
-  const d = tela.celular ? 1.7 : longe ? 4.7 : 2.9;                      // o balão dela abre para o lado (longe) ou, já na conversa, em cima da cabeça
+  const d = tela.celular ? 1.7 : longe ? 4.7 : 3.6;                      // o balão dela abre para o lado (longe) ou, já na conversa, em cima da cabeça
   const cartao = cabra.el.closest(POLEIROS.join(',')), b = cartao && bordaDe(cartao);
   if (b && b.top > tela.topo + ALTO * E + 60 && b.top < tela.altura - 24) {
     const x = clamp(aEsquerda ? rect.left - d * E : rect.right + d * E, Math.max(b.left, 0) + 0.9 * E, Math.min(b.right, L) - 0.9 * E), folga = Math.round(0.6 * E);

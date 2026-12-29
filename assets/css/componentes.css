@@ -850,7 +850,7 @@ span.rede-icone { opacity: 0.4; border-style: dashed; }
 .figura-urubu, .figura-mula { z-index: 88; pointer-events: none; opacity: 0; transition: opacity 0.55s linear !important; }
 .figura-urubu.visivel, .figura-mula.visivel { opacity: 1; }
 .figura-urubu img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
-.figura-urubu { overflow: visible; }
+.figura-urubu__quadro { height: 100%; overflow: hidden; }
 .figura-mula { position: fixed; bottom: 0; width: clamp(190px, 30vw, 380px); }
 .figura-mula[data-lado='esq'] { left: -4%; }
 .figura-mula[data-lado='dir'] { right: -4%; transform: scaleX(-1); }

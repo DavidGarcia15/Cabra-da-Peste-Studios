@@ -20,7 +20,8 @@
      c.barulho(t) um barulho fora da tela, escrito miudinho na beirada
      c.balancar() dá um tranco no cartão em que ele está pisando
      c.marcar(x)  avisa a história: 'depenado', por exemplo
-     c.plumagem   nome da plumagem de agora; c.curto: palco estreito
+     c.plumagem   nome da plumagem de agora; c.curto: palco estreito;
+                  c.celular: tela pequena
 
    Tudo o que passa por `c` para sozinho se o visitante dispensar o
    urubu, abrir um vídeo ou mudar de página: a cena não precisa conferir.
@@ -61,7 +62,7 @@ export const tempoDeLeitura = (texto) => clamp(0.9 + texto.length * 0.032, 1.4, 
 export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, cabra = null, aoMarcar = () => {}, anuncia = false }) {
   const corte = new Corte(), { palco, balao } = teatro, u = vigiar(palco.urubu, corte), P = vigiar(palco, corte), W = palco.W;
   const c = {
-    u, palco: P, W, H: palco.H, lado: lugar.lado, posto: lugar.posto, lugar, curto: W < 11, plumagem, depois, fala, cabra,
+    u, palco: P, W, H: palco.H, lado: lugar.lado, posto: lugar.posto, lugar, curto: W < 11, celular: lugar.escala < 50, plumagem, depois, fala, cabra,
     X: (d) => (lugar.lado > 0 ? d : W - d),
     outra: (grupos) => sortear(grupos),
     esperar: (seg) => u.esperar(seg),

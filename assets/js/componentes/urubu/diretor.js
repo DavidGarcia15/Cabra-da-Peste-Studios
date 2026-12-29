@@ -31,7 +31,7 @@ import { Figuras } from './figuras.js';
 import { montarControles } from './controles.js';
 import * as sons from './sons.js';
 
-const REGRAS = { primeira: [24, 45], intervalo: [75, 170], ao_trocar_de_pagina: 14, por_pagina: 4, por_visita: 10 };
+const REGRAS = { primeira: [24, 45], intervalo: [75, 170], ao_trocar_de_pagina: 14, por_pagina: 4, por_visita: 10, visita_longa: [420, 600], ausente: 240 };
 const PLUMAGENS = { inteiro: { nivel: 1 }, depenado: { nivel: 0.43, tortas: 3, curativo: true }, extremo: { nivel: 0.1, tortas: 2, curativo: true } };
 const DIGITA = 'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]';
 const CLICAVEL = 'a[href], button, input, select, textarea, video, iframe, summary, label, [role="button"], .balao';
@@ -53,11 +53,11 @@ class Diretor {
     // conversas com "aparece" entram no mesmo sorteio das outras aparições
     this.aparicoes = (dados.aparicoes || []).filter((a) => CENAS[a.cena]).concat(this.conversas.filter((v) => v.aparece).map((v) => ({ ...v.aparece, id: v.id, cena: 'conversa', conversa: v, computador: true })));
     this.ato = null; this.gatilho = null; this.naPagina = 0; this.parado = 0; this.rolou = 0; this.dispensas = 0; this.folgaDeEspaco = 0;
-    const v = daVisita(); this.falta = v.falta === null ? entre(this.regras.primeira) : Math.max(v.falta, this.regras.ao_trocar_de_pagina);
+    const v = daVisita(); this.falta = lembrar().devendo ? entre([9, 16]) : v.falta === null ? entre(this.regras.primeira) : Math.max(v.falta, this.regras.ao_trocar_de_pagina);       // quem viu a perseguição e saiu no meio encontra logo o resultado
   }
 
   comecar() {
-    this.teatro = new Teatro({ qualidade: medidas().celular ? 'leve' : 'media', aoEvento: (n, d, quem) => sons.tocar(n, d, quem, this.teatro.palco), aoFechar: () => this.dispensar(), aoSom: () => this.trocarSom(), aoSumir: () => this.cortar() });
+    this.teatro = new Teatro({ qualidade: medidas().celular ? 'leve' : 'media', aoEvento: (n, d, quem) => { if (n === 'lento') this.sofrendo = true; else sons.tocar(n, d, quem, this.teatro.palco); }, aoFechar: () => this.dispensar(), aoSom: () => this.trocarSom(), aoSumir: () => this.cortar() });
     this.figuras = new Figuras({ aoFechar: () => this.dispensar(), aoSom: () => this.trocarSom() });
     const mexeu = () => { this.parado = 0; }, passivo = { passive: true };
     for (const ev of ['pointermove', 'keydown', 'touchstart', 'wheel']) window.addEventListener(ev, mexeu, passivo);
@@ -100,11 +100,13 @@ class Diretor {
     if (this.ato) { this.conferirAto(); return; }
     if (lembrar().folga) return;
     if (this.gatilho) { this.episodio(); return; }
-    if (this.naPagina >= this.regras.por_pagina || v.aparicoes >= this.regras.por_visita) return;
+    if (v.dispensado || this.parado > this.regras.ausente) return;                                       // foi dispensado, ou não há ninguém do outro lado da tela
     this.falta -= 1;
     if (this.falta <= 9 && this.modo === '3d' && !this.teatro.pronto) this.teatro.carregar().catch((e) => this.semTresD(e));
     if (this.falta <= 0) this.tentar();
   }
+  /** já apareceu bastante: daqui para a frente, só de longe em longe */
+  cansou() { return this.naPagina >= this.regras.por_pagina || daVisita().aparicoes >= this.regras.por_visita; }
   tentar() {
     if (!this.livre()) { this.falta = 2; return; }
     const d = lembrar().devendo; if (d && CENAS[d.cena]) { this.apresentar({ id: d.cena, cena: d.cena, lugar: ['chao'], falas: d.falas }, { aoComecar: () => guardar({ devendo: null }) }); return; }
@@ -126,6 +128,7 @@ class Diretor {
     try {
       if (this.modo === '3d') { try { await this.teatro.carregar({ mula: !!cena.precisaDaMula }); } catch (e) { this.semTresD(e); } }
       if (ato.cortado || (!op.previa && !this.livre(op))) return false;
+      if (op.resposta && performance.now() - op.resposta > 8000) return false;                               // internet lenta: a resposta perdeu a hora
       if (v || op.episodio || a.cabra) { cabra = cabraEmCena() || (v && v.aparece ? await chamarCabra() : null); if (v && !cabra) return false; cabra?.segurar(60000); }
       if (ato.cortado) return false;
       const lugar = v ? lugarPertoDe(cabra, { longe: !!v.espera && v.chega !== 'subindo', limite: op.previa || op.pediu ? 9 : 1.6 }) : this.lugarPara(a, lerTela(), op.previa ? 9 : op.limite); if (!lugar) return false;
@@ -134,7 +137,8 @@ class Diretor {
       ato.contexto = { plumagem, fala, cabra, conversa: v, sortear: (g) => sortearFala(this.grupos([].concat(g))), depois: { ...(this.plumagens[ep?.plumagem || 'depenado'] || PLUMAGENS.depenado), cabra: ep?.cabra }, aoMarcar: () => this.aconteceu(ep, op) };
       if (this.modo === '3d') { this.teatro.montar(lugar, this.plumagens[plumagem]); await this.rodar(ato, a.cena, lugar); } else await this.figuras.apresentar(a, lugar, ato, ato.contexto);
     } catch (e) { if (!(e instanceof Interrompida)) console.error('[urubu]', e); } finally {
-      if (this.ato === ato) { this.teatro.desmontar({ suave: !!ato.cortado }); this.ato = null; if (abriu && !op.previa) this.falta = lembrar().devendo ? entre(ep_espera(op.episodio)) : entre(this.regras.intervalo); }
+      if (this.ato === ato) { this.teatro.desmontar({ suave: !!ato.cortado }); this.ato = null; if (abriu && !op.previa) this.falta = lembrar().devendo ? entre(ep_espera(op.episodio)) : entre(this.cansou() ? this.regras.visita_longa : this.regras.intervalo); }
+      if (this.sofrendo && !this.ato) { this.sofrendo = false; this.semTresD('aparelho lento'); }          // nesta visita, daqui para a frente, só figuras
       cabra?.segurar(cabra.falando() ? 3200 : 1200); if (!abriu && !op.previa) this.falta = Math.max(this.falta, 3);
     }
     return abriu;
@@ -176,7 +180,7 @@ class Diretor {
   }
   dispensar() {
     this.dispensas += 1; this.trocarCena('vai_embora');
-    if (this.dispensas === 2) { guardarVisita({ aparicoes: this.regras.por_visita }); mostrarToast('O urubu entendeu o recado: só volta em outra visita. (No rodapé dá para dar folga de vez.)'); }
+    if (this.dispensas === 2) { guardarVisita({ dispensado: true }); mostrarToast('O urubu entendeu o recado: só volta em outra visita. (No rodapé dá para dar folga de vez.)'); }
   }
   clicou(ev) {
     if (!this.ato?.contexto || !this.teatro.emCena || ev.target.closest?.(CLICAVEL) || !this.teatro.acertou(ev.clientX, ev.clientY) || this.ato.op.episodio) return;
@@ -194,10 +198,15 @@ class Diretor {
 
   /* ---------- conversas com a cabra ---------- */
   cabraFalou({ motivo, texto = '' }) {
+    if (motivo !== 'conversa' && this.ato?.op.resposta && !this.ato.contexto) { this.ato.cortado = true; this.ato = null; }                  // ela mudou de assunto antes de ele chegar: vale a última fala
+    if (motivo !== 'conversa' && this.ato?.contexto?.conversa) { if (this.modo === '3d') { this.teatro.balao.fechar(); this.teatro.palco.urubu.calar(); } else this.figuras.calar(); return; }     // no meio da conversa cutucaram a cabra: ela tem a palavra
     if (this.ato || lembrar().folga || motivo === 'conversa' || this.gatilho) return;
-    const s = this.situacao(), pediu = ['comeu', 'insistencia', 'clique', 'erro404'].includes(motivo), v = this.conversas.find((x) => x.quando === motivo && (!x.disse || texto.includes(x.disse)) && cabe({ vezes: 1, ...x, falas: null }, s) && (pediu || s.computador) && Math.random() < (x.chance ?? 0.5));
-    if (!v || (!pediu && daVisita().ativo - (this._ultima || -99) < 30)) return;
-    this._ultima = daVisita().ativo; this.apresentar({ id: v.id, cena: 'conversa', conversa: { ...v, ouviu: texto } }, { comCabra: true, pediu });
+    const s = this.situacao(), pediu = ['comeu', 'insistencia', 'clique', 'erro404'].includes(motivo), v = this.conversas.find((x) => [].concat(x.quando || []).includes(motivo) && (!x.disse || texto.includes(x.disse)) && cabe({ vezes: 1, ...x, falas: null }, s) && (pediu || s.computador) && Math.random() < (x.chance ?? 0.5));
+    if (!v || (!pediu && daVisita().ativo - (this._ultima || -99) < 30)) {
+      if (pediu && !this.teatro.pronto && this.modo === '3d') setTimeout(() => this.teatro.carregar().catch((e) => this.semTresD(e)), 1200);     // está de conversa com a cabra: deixa o urubu a postos para a próxima
+      return;
+    }
+    this._ultima = daVisita().ativo; this.apresentar({ id: v.id, cena: 'conversa', conversa: { ...v, ouviu: texto } }, { comCabra: true, pediu, resposta: performance.now() });
   }
 
   /* ---------- episódios: o que aconteceu no vídeo chega ao site ---------- */

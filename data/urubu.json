@@ -4,12 +4,14 @@
   "ativo": true,
 
   "regras": {
-    "_ajuda": "Tempos em segundos, contados só com a página à vista. [menor, maior] = sorteado entre os dois.",
+    "_ajuda": "Tempos em segundos, contados só com a página à vista. [menor, maior] = sorteado entre os dois. Depois de \"por_pagina\" ou \"por_visita\" aparições, o intervalo passa a ser \"visita_longa\". Sem ninguém mexer na página por \"ausente\" segundos, ele não aparece.",
     "primeira": [24, 45],
     "intervalo": [75, 170],
     "ao_trocar_de_pagina": 14,
     "por_pagina": 4,
-    "por_visita": 10
+    "por_visita": 10,
+    "visita_longa": [420, 600],
+    "ausente": 240
   },
 
   "plumagens": {
@@ -58,6 +60,11 @@
       { "texto": "Dormiu aí, foi?", "exp": "deboche" },
       { "texto": "Mexe esse dedo aí, criatura. Tô achando que travou.", "exp": "irritacao" },
       { "texto": "Eu conto até três. Um… dois… ah, deixa pra lá.", "exp": "cansaco" }
+    ],
+    "visita_longa": [
+      { "texto": "Tu ainda tá aqui? Eu já fui em casa, almocei e voltei.", "exp": "surpresa", "gesto": "dar_de_ombros" },
+      { "texto": "Dez minutos nesse site. Nem eu, que trabalho aqui, aguento isso tudo.", "exp": "cansaco", "gesto": "negar" },
+      { "texto": "Se ficar mais um pouco, a cabra assina a tua carteira. A minha, até hoje nada.", "exp": "indignacao", "gesto": "reclamar" }
     ],
 
     "inicio": [
@@ -197,6 +204,7 @@
     { "id": "foge_calado", "cena": "foge_calado", "lugar": ["inteiro"], "peso": 0.8, "vezes": 1 },
     { "id": "cobra_salario", "cena": "cobra_salario", "lugar": ["chao"], "falas": ["salario"], "peso": 1.2, "vezes": 1, "depois": 60 },
     { "id": "demora", "cena": "demora", "lugar": ["chao"], "falas": ["demora"], "peso": 7, "parado": 30, "vezes": 2 },
+    { "id": "visita_longa", "cena": "caminha_reclama", "lugar": ["chao"], "falas": ["visita_longa"], "peso": 9, "vezes": 1, "depois": 600 },
     { "id": "observa_cabra", "cena": "observa_cabra", "lugar": ["chao"], "falas": ["sobre_cabra"], "calado": 0.25, "peso": 1.6, "cabra": true, "vezes": 1 },
     { "id": "acha_pena", "cena": "acha_pena", "lugar": ["chao"], "falas": ["pena"], "peso": 2, "plumagem": ["depenado"], "vezes": 1 },
     { "id": "extremo", "cena": "extremo", "lugar": ["chao"], "falas": ["extremo"], "peso": 0.8, "plumagem": ["depenado"], "vezes": 1, "depois": 150 },
@@ -205,7 +213,7 @@
 
   "conversas": [
     {
-      "_ajuda": "Diálogos com a cabra. \"quando\": o motivo da fala dela (ocioso, clique, comeu, insistencia, erro404 ou uma seção) e \"disse\" = um trecho do que ela falou. Com \"aparece\", a conversa entra no sorteio das aparições e a cabra é chamada. Em \"passos\", \"para\": \"cabra\" faz ele falar olhando para ela.",
+      "_ajuda": "Diálogos com a cabra. \"quando\": o motivo da fala dela (ocioso, clique, comeu, insistencia, erro404 ou uma seção; pode ser uma lista) e \"disse\" = um trecho do que ela falou. Com \"aparece\", a conversa entra no sorteio das aparições e a cabra é chamada. Em \"passos\", \"para\": \"cabra\" faz ele falar olhando para ela.",
       "id": "pagamento", "aparece": { "secoes": ["sobre"], "peso": 5 }, "chega": "correndo",
       "passos": [
         { "quem": "cabra", "texto": "O Cabra da Peste é um estúdio sério, independente e muito bem organiza…", "exp": "neutra", "interrompida": true },
@@ -259,21 +267,21 @@
       ]
     },
     {
-      "id": "nao_sabe", "quando": "noticias", "disse": "não pode revelar", "chance": 0.6, "chega": "subindo", "espera": true,
+      "id": "nao_sabe", "quando": ["noticias", "clique"], "disse": "não pode revelar", "chance": 0.6, "chega": "subindo", "espera": true,
       "passos": [
         { "quem": "urubu", "texto": "Ela não sabe de nada. Também tá esperando.", "exp": "deboche", "gesto": "olhar_lado" },
         { "quem": "cabra", "texto": "Volta pro serviço.", "exp": "neutra", "reacao": "medo" }
       ]
     },
     {
-      "id": "contratos", "quando": "contato", "disse": "correspondência", "chance": 0.6, "chega": "subindo", "espera": true,
+      "id": "contratos", "quando": ["contato", "clique"], "disse": "correspondência", "chance": 0.6, "chega": "subindo", "espera": true,
       "passos": [
         { "quem": "urubu", "texto": "Já comeu três contratos. Um era o meu.", "exp": "indignacao", "gesto": "apontar", "para": "cabra" },
         { "quem": "cabra", "texto": "Tava sem sal.", "exp": "debochada", "reacao": "desespero" }
       ]
     },
     {
-      "id": "reais_demais", "quando": "videos", "disse": "Imagens reais", "chance": 0.7, "plumagem": ["depenado"], "chega": "andando", "espera": true,
+      "id": "reais_demais", "quando": ["videos", "clique"], "disse": "Imagens reais", "chance": 0.7, "plumagem": ["depenado"], "chega": "andando", "espera": true,
       "passos": [{ "quem": "urubu", "texto": "Reais até demais. Olha o meu estado.", "exp": "indignacao", "gesto": "mostrar" }]
     },
     {

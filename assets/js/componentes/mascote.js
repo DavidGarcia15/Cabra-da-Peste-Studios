@@ -309,6 +309,7 @@ class Companheira {
   }
 
   pode() {
+    if (document.querySelector('.palco-urubu:not([hidden]), .figura-urubu')) return false; // o urubu está em cena: um de cada vez no canto
     return !cabraSilenciada() && ehComputador() && !this.visivel && this.aparicoes < 2 && Date.now() - this.ultima > 30000 && !(heroVisivel && heroVisivel());
   }
 

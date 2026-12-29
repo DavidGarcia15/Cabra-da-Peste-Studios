@@ -25,26 +25,30 @@ const escolher = (plumagem, exp) => { const p = TEM[plumagem] ? plumagem : 'inte
 export class Figuras {
   constructor({ aoFechar, aoSom }) { Object.assign(this, { aoFechar, aoSom }); this.cortes = new Set(); }
   cortar() { for (const f of [...this.cortes]) f(); }
+  calar() { this.balao?.fechar(true); }
   esperar(seg) { return new Promise((ok, nao) => { const corte = () => { clearTimeout(t); this.cortes.delete(corte); nao(new Interrompida()); }, t = setTimeout(() => { this.cortes.delete(corte); ok(); }, seg * 1000); this.cortes.add(corte); }); }
   async carregar(src) { const im = new Image(); im.src = src; await im.decode().catch(() => {}); return src; }
 
   async apresentar(a, lugar, ato, c) {
     const poses = CENAS[a.cena].figura; if (!poses) return;
     const E = lugar.escala, alto = Math.round(ALTURA * E), sola = Math.round(alto * SOLA), largo = Math.round(alto * 0.8), L = medidas().largura, x = lugar.lado > 0 ? lugar.esquerda + lugar.posto * E : lugar.esquerda + lugar.largura - lugar.posto * E;
-    const el = this.el = criar(`<div class="figura-urubu"><img alt="" width="320" height="400"></div>`), img = el.firstElementChild, noAlto = lugar.el && bordaDe(lugar.el), escondido = lugar.tipo === 'espia' ? 0.4 : 0;
+    const el = this.el = criar('<div class="figura-urubu"><div class="figura-urubu__quadro"><img alt="" width="320" height="400"></div></div>'), img = el.querySelector('img'), noAlto = lugar.el && bordaDe(lugar.el), escondido = lugar.tipo === 'espia' ? 0.4 : 0;
     el.style.cssText = `width:${largo}px;left:${Math.round(Math.min(L - largo - 4, Math.max(4, x - largo / 2)))}px;${noAlto ? `position:absolute;top:${Math.round(noAlto.top + window.scrollY - alto * (1 - escondido) + (escondido ? 0 : sola))}px;height:${Math.round(alto * (1 - escondido))}px` : `position:fixed;bottom:0;height:${alto}px`}`;
     let cabeca = 0.2; const mudar = async (exp) => { const { p, e } = escolher(c.plumagem, exp); img.src = await this.carregar(url(`assets/mascote/renders/urubu-${p}-${e}.webp`)); cabeca = CABECA[e]; };
-    const balao = new Balao(el, { aoFechar: this.aoFechar, aoSom: this.aoSom }), falar = async (f, ler) => {
+    const balao = this.balao = new Balao(el, { aoFechar: this.aoFechar, aoSom: this.aoSom }), falar = async (f, ler) => {
       if (f.exp) await mudar(f.exp); balao.abrir(f.texto, { anuncia: ato.op.anuncia }); balao.mostrar(f.texto.length); const r = el.getBoundingClientRect(), topo = medidas().topo; balao.seguir({ x: largo / 2, y: alto * cabeca }, { esq: -r.left, dir: L - r.left, topo: topo - r.top });
       await this.esperar(ler ?? tempoDeLeitura(f.texto) + 1); for (let k = 0; k < 40 && balao.sobre; k++) await this.esperar(0.25);
     };
     try {
       await mudar(poses[0]); document.body.appendChild(el); void el.offsetWidth; el.classList.add('visivel'); await this.esperar(0.7);
       if (a.cena === 'perseguicao') await this.perseguicao({ ...c, falar, mudar, balao, el, lado: lugar.lado });
-      else if (c.conversa) { for (const p of c.conversa.passos) { if (p.quem === 'cabra') { balao.fechar(true); if (c.cabra) { const s = tempoDeLeitura(p.texto) + 1; c.cabra.falar(p.texto, p.exp, s); if (p.reacao) await mudar(p.reacao); await this.esperar(s); c.cabra.calar(); } } else await falar(p); } }
+      else if (c.conversa) {
+        const v = c.conversa; if (v.espera) await this.esperar(tempoDeLeitura(v.ouviu || '')); c.cabra?.calar();                  // deixa ler o que ela disse antes de se meter
+        for (const p of v.passos) { if (p.quem === 'cabra') { balao.fechar(true); if (c.cabra) { const s = tempoDeLeitura(p.texto) + 1; c.cabra.falar(p.texto, p.exp, s); if (p.reacao) await mudar(p.reacao); await this.esperar(s); c.cabra.calar(); } } else await falar(p); }
+      }
       else { for (const p of poses.slice(1)) { await this.esperar(0.9); await mudar(p); } if (c.fala) { await falar(c.fala); if (c.fala.resto) await falar({ texto: c.fala.resto, exp: 'deboche' }); } else await this.esperar(1.4); }
       balao.fechar(); await this.esperar(0.4);
-    } finally { balao.liberar(); this.el = null; el.classList.remove('visivel'); setTimeout(() => el.remove(), 600); }
+    } finally { balao.liberar(); this.el = this.balao = null; el.classList.remove('visivel'); setTimeout(() => el.remove(), 600); }
   }
   /** A mesma história, sem correria: ele duvida, a Mula aparece, ele some */
   async perseguicao({ fala, falar, mudar, balao, el, lado, cabra, depois, aoMarcar }) {

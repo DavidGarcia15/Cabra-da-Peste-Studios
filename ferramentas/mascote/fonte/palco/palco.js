@@ -18,11 +18,12 @@ import { FogoDaMula } from '../mula/fogo.js';
 import { PenasSoltas, Poeira, Riscos, Fagulhas, Foguinhos } from './particulas.js';
 import { clamp, mix, suave } from '../comum/ritmo.js';
 
-/** Níveis de qualidade: o site escolhe um e o palco pode descer se o aparelho sofrer */
+/** Níveis de qualidade: o site escolhe um e o palco pode descer se o aparelho sofrer.
+    `pontos` = quantos pixels, em milhões, cabem no canvas: cena pequena sai nítida, cena larga não pesa. */
 export const QUALIDADES = {
-  alta: { dpr: 2, sombra: 1024, detalhe: 2, penas: 48, poeira: 42, fagulhas: 70, fogo: 5, foguinhos: 14 },
-  media: { dpr: 1.5, sombra: 512, detalhe: 1, penas: 34, poeira: 28, fagulhas: 42, fogo: 4, foguinhos: 10 },
-  leve: { dpr: 1.25, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24, fogo: 3, foguinhos: 6 },
+  alta: { dpr: 2, pontos: 2.2, sombra: 1024, detalhe: 2, penas: 48, poeira: 42, fagulhas: 70, fogo: 5, foguinhos: 14 },
+  media: { dpr: 2, pontos: 1.3, sombra: 512, detalhe: 1, penas: 34, poeira: 28, fagulhas: 42, fogo: 4, foguinhos: 10 },
+  leve: { dpr: 2, pontos: 0.55, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24, fogo: 3, foguinhos: 6 },
 };
 const DIST = 11;                              // distância da câmera, em unidades
 const _qm = new THREE.Quaternion(), _eixoZ = new THREE.Vector3(0, 0, 1);
@@ -53,7 +54,7 @@ export class Palco {
   /** Tamanho e chão em pixels da página. `escala` = pixels por unidade. */
   enquadrar({ largura, altura, chao = 0, escala = 80 }) {
     Object.assign(this, { largura, altura, chao, escala });
-    const dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr); this.r.setPixelRatio(dpr); this.r.setSize(largura, altura, false);
+    const dpr = this.dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr, Math.sqrt((this.q.pontos * 1e6) / (largura * altura))); this.r.setPixelRatio(dpr); this.r.setSize(largura, altura, false);
     this.canvas.style.width = `${largura}px`; this.canvas.style.height = `${altura}px`;
     this.W = largura / escala; this.H = altura / escala; this.foco.novo = true;
     this._camera(0);
@@ -214,12 +215,16 @@ export class Palco {
   iniciar() { if (this.rodando) return; this.rodando = true; this._ant = performance.now(); this._raf = requestAnimationFrame(this._quadro); }
   parar() { this.rodando = false; cancelAnimationFrame(this._raf); }
   _quadro(agora) {
-    if (!this.rodando) return; this._raf = requestAnimationFrame(this._quadro);
+    if (!this.rodando) return; this._raf = requestAnimationFrame(this._quadro); if (agora - this._ant < 9.5) return;                       // telas de 120 Hz ou mais: metade dos quadros basta
     const real = (agora - this._ant) / 1000; this._ant = agora; const dt = clamp(real, 0.001, 0.05) * this.velocidade;
     this.passo(dt); this.desenhar(); this._medir(real);
   }
-  /* aparelho sofrendo: baixa a resolução em vez de engasgar */
-  _medir(dt) { const m = this._medidas; if (dt > 0.25) return; m.n++; m.soma += dt; if (m.n >= 45) { const media = m.soma / m.n; m.n = m.soma = 0; this.mediaQuadro = media; if (media > 0.03 && this.q.dpr > 0.85) { this.q.dpr = Math.max(0.85, Math.min(this.q.dpr, window.devicePixelRatio || 1) * 0.75); this.enquadrarDeNovo(); } } }
+  /* aparelho sofrendo: baixa a resolução em vez de engasgar; se nem assim, avisa o site (evento "lento") */
+  _medir(dt) {
+    const m = this._medidas; if (dt > 0.25) return; m.n++; m.soma += dt; if (m.n < 45) return;
+    const media = this.mediaQuadro = m.soma / m.n; m.n = m.soma = 0; if (media <= 0.03) { m.ruins = 0; return; }
+    if (this.dpr > 0.85) { this.q.dpr = Math.max(0.85, this.dpr * 0.75); this.enquadrarDeNovo(); } else if (media > 0.05 && (m.ruins = (m.ruins || 0) + 1) >= 2) { m.ruins = 0; this.aoEvento('lento', { media }); }
+  }
   enquadrarDeNovo() { const f = this.foco.x; this.enquadrar(this); this.foco.x = f; this.foco.novo = false; }
 
   liberar() {

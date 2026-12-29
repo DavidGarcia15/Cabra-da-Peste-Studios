@@ -163,7 +163,7 @@ export const CENAS = {
     const { u, X, lado } = c; let fuma = true; c.junto(async () => { while (fuma) { c.palco.fumaca({ n: 1, forca: 0.42 }); await c.esperar(0.16); } });
     u.por({ x: X(-1.3), gira: lado * FRENTE }); u.olhar('frente'); u.expressao('cansaco'); u.gesto('mancar', { lado }); await u.andarAte(X(c.posto), { vel: 1.35 }); u.pararGestos();
     await repara(c, { espera: 0.5 }); fuma = false; await u.gesto('tossir'); u.expressao('arrependimento'); await c.esperar(0.4); u.gesto('perder_pena', { lado: -lado }); await c.esperar(2.2);
-    await c.falar(c.fala); const mais = c.outra('depois_da_perseguicao'); if (mais && !c.curto) { await c.esperar(0.15); await c.falar(mais); }
+    await c.falar(c.fala); const mais = c.celular ? null : c.outra('depois_da_perseguicao'); if (mais) { await c.esperar(0.15); await c.falar(mais); }
     c.calar(); await c.esperar(0.3); await c.barulho('tlim… tlim…', { dura: 0.2 }); u.inquietude = 0; u.expressao('medo'); await c.esperar(0.55); u.olhar({ x: X(c.W + 6), y: 1.7, z: 1.5 }); await c.esperar(0.55);
     u.inquietude = 1; u.gesto('susto'); await c.esperar(0.75); await sai.correndo(c, { panico: 1, vel: 6.4 });
   } },
@@ -202,7 +202,7 @@ export const CENAS = {
     const cabraDe = Math.sign(c.pontoDaCabra().x - u.x) || 1; if (v.espera) await c.vez(v.ouviu); c.cabra.calar();
     for (const p of passos) {
       if (!c.cabra.presente()) break;                                                                      // dispensaram a cabra: acabou a conversa
-      c.cabra.segurar(30000);
+      c.cabra.segurar(30000); await c.vez(4);                                                               // continuaram falando com ela: ele espera
       if (p.quem === 'cabra') { c.calar(); u.olhar(c.pontoDaCabra()); u.virar(cabraDe * 0.55, { espera: 0 }); if (p.reacao) c.junto(async () => { await c.esperar(0.6); u.expressao(p.reacao); }); await c.cabraDiz(p.texto, p.exp); if (p.pausa) await c.esperar(p.pausa); }
       else { const paraEla = p.para === 'cabra'; u.olhar(paraEla ? c.pontoDaCabra() : 'visitante'); u.virar(paraEla ? cabraDe * 0.6 : 0, { espera: 0 }); await c.esperar(0.3); await c.falar({ ...p, lado: cabraDe }); }
     }
