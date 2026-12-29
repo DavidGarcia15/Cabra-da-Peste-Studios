@@ -79,6 +79,27 @@ export function geometriaPena(perfil = 'folha', detalhe = 2) {
   return geo;
 }
 
+/** A pena da história (a que ele acha no chão e tenta pôr de volta): comprida, com a haste clara à
+    mostra, um lado mais largo que o outro e dois talhos na beirada. Já sai na proporção certa. */
+export function geometriaPenaLonga() {
+  const pos = [], cor = [], ind = [], c = new THREE.Color(), raiz = new THREE.Color('#1a151b'), meio = new THREE.Color('#2f2932'), borda = new THREE.Color('#75686d'), haste = new THREE.Color('#dccaa8');
+  const talhos = [[0.52, 1, 0.5], [0.74, -1, 0.42]], T = [0.17, 0.2, 0.24, 0.29, 0.35, 0.42, 0.47, 0.505, 0.52, 0.545, 0.6, 0.66, 0.705, 0.725, 0.74, 0.765, 0.82, 0.88, 0.93, 0.965, 0.988, 1], nw = 6;
+  const arco = (t) => -0.1 * (t - 0.12) * (t - 0.12), larg = (t, l) => { let w = (l > 0 ? 0.125 : 0.078) * Math.pow(smoothstep(0.16, 0.36, t), 0.7) * Math.sqrt(Math.max(0, 1 - Math.pow(clamp((t - 0.62) / 0.38, 0, 1), 2.4))); for (const [m, s, f] of talhos) if (s === l) w *= 1 - f * clamp(1 - Math.abs(t - m) / 0.017, 0, 1); return w; };
+  for (const face of [1, -1]) {
+    const ini = pos.length / 3;
+    T.forEach((t) => { for (let j = 0; j <= nw; j++) {
+      const u = (j / nw) * 2 - 1, a = Math.abs(u), w = larg(Math.min(t, 0.9992), u < 0 ? -1 : 1);
+      pos.push(arco(t) + u * w, t + a * 0.055 * (1 - t * t), face * 0.006 * (1 - a) - 0.028 * a * a * smoothstep(0.2, 0.5, t));          // as barbas saem inclinadas para a ponta
+      c.copy(raiz).lerp(meio, smoothstep(0.25, 0.7, t)); c.lerp(borda, smoothstep(0.5, 1, Math.max(a * 0.95, t * 0.96)) * 0.75); if (face < 0) c.multiplyScalar(0.8); cor.push(c.r, c.g, c.b);
+    } });
+    for (let i = 0; i < T.length - 1; i++) for (let j = 0; j < nw; j++) { const a = ini + i * (nw + 1) + j, b = a + nw + 1; if (face > 0) ind.push(a, a + 1, b, b, a + 1, b + 1); else ind.push(a, b, a + 1, b, b + 1, a + 1); }
+  }
+  const nh = 10, nr = 5, ini = pos.length / 3;                               // a haste: um tubinho que afina até a ponta
+  for (let i = 0; i <= nh; i++) { const t = (i / nh) * 0.93, r = mix(0.0165, 0.004, Math.pow(t / 0.93, 0.8)) * (i ? 1 : 0.35); for (let k = 0; k < nr; k++) { const g = (k / nr) * Math.PI * 2; pos.push(arco(t) + Math.cos(g) * r, t, Math.sin(g) * r + 0.004); c.copy(haste).lerp(meio, smoothstep(0.35, 0.93, t) * 0.75); cor.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < nh; i++) for (let k = 0; k < nr; k++) { const a = ini + i * nr + k, b = ini + i * nr + ((k + 1) % nr); ind.push(a, b, a + nr, a + nr, b, b + nr); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); geo.setIndex(ind); geo.computeVertexNormals(); return geo;
+}
+
 /* Material das penas: o comum do three.js com três acréscimos —
    dobra ao longo da pena (aDobra), curva própria (aCurva) e um fio de
    luz na beirada, para a silhueta preta aparecer sobre fundo escuro. */

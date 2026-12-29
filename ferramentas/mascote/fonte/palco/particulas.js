@@ -4,7 +4,7 @@
    Tudo em lotes de tamanho fixo (nada é criado durante a cena).
    ===================================================================== */
 import * as THREE from 'three';
-import { geometriaPena, materialPena } from '../urubu/penas.js';
+import { geometriaPena, geometriaPenaLonga, materialPena } from '../urubu/penas.js';
 import { TAU, clamp, mix, suave } from '../comum/ritmo.js';
 import { RUIDO } from '../mula/fogo.js';
 
@@ -17,13 +17,13 @@ export class PenasSoltas {
     this.material = materialPena({ brilhoBorda: 0.8 }); this.material.side = THREE.DoubleSide;
     this.grupo = new THREE.Group(); this.grupo.name = 'penas_soltas';
     this.lotes = {};
-    for (const perfil of ['folha', 'remige']) {
-      const n = Math.ceil(max / 2), geo = geometriaPena(perfil, detalhe), m = new THREE.InstancedMesh(geo, this.material, n);
+    for (const perfil of ['folha', 'remige', 'longa']) {                    // 'longa' é uma só: a pena que ele acha no chão
+      const n = perfil === 'longa' ? 1 : Math.ceil(max / 2), geo = perfil === 'longa' ? geometriaPenaLonga() : geometriaPena(perfil, detalhe), m = new THREE.InstancedMesh(geo, this.material, n);
       const dobra = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); geo.setAttribute('aDobra', dobra);
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dobra.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = false;
       const lista = Array.from({ length: n }, () => ({ viva: false, pos: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }));
       _m.makeScale(0, 0, 0); for (let i = 0; i < n; i++) { m.setMatrixAt(i, _m); m.setColorAt(i, _c.setRGB(1, 1, 1)); }
-      this.lotes[perfil] = { m, dobra, lista, prox: 0 }; this.grupo.add(m);
+      m.visible = false; this.lotes[perfil] = { m, dobra, lista, prox: 0 }; this.grupo.add(m);
     }
   }
   /** Solta uma pena. `de` = {pos, q, s} no mundo; `v` = velocidade de saída */
@@ -61,10 +61,10 @@ export class PenasSoltas {
         if (a.t >= a.dura) { a.viva = false; _m.makeScale(0, 0, 0); } else _m.compose(a.pos, _q, _s.copy(a.s).multiplyScalar(some));
         m.setMatrixAt(i, _m); dobra.array[i * 2] = a.dobra * osc; dobra.array[i * 2 + 1] = a.dobra;
       });
-      if (mexeu) { m.instanceMatrix.needsUpdate = true; dobra.needsUpdate = true; }
+      m.visible = mexeu; if (mexeu) { m.instanceMatrix.needsUpdate = true; dobra.needsUpdate = true; }
     }
   }
-  limpar() { _m.makeScale(0, 0, 0); for (const { m, lista } of Object.values(this.lotes)) { lista.forEach((a, i) => { a.viva = false; a.segue = null; m.setMatrixAt(i, _m); }); m.instanceMatrix.needsUpdate = true; } this.vivas = 0; }
+  limpar() { _m.makeScale(0, 0, 0); for (const { m, lista } of Object.values(this.lotes)) { lista.forEach((a, i) => { a.viva = false; a.segue = null; m.setMatrixAt(i, _m); }); m.instanceMatrix.needsUpdate = true; m.visible = false; } this.vivas = 0; }
   liberar() { for (const { m } of Object.values(this.lotes)) { m.geometry.dispose(); m.dispose(); } this.material.dispose(); }
 }
 

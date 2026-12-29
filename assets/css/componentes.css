@@ -802,6 +802,9 @@ span.rede-icone { opacity: 0.4; border-style: dashed; }
 /* mascote "espiando" sobre um elemento (seções) */
 .espiao { position: relative; width: clamp(120px, 14vw, 170px); }
 .espiao .balao { right: 62%; bottom: 82%; }
+/* conversando com o urubu: o balão dela sobe para cima da cabeça e deixa livre o lugar dele, ao lado */
+.companheira .balao--conversa { right: 4%; bottom: 90%; --rabo-direita: 64px; --origem: 74% 100%; }
+.espiao .balao--conversa { right: 4%; bottom: 97%; --rabo-direita: 72px; --origem: 74% 100%; }
 
 /* 11b. URUBU ----------------------------------------------------------------
    Tudo aqui fica por cima da página sem receber cliques: só os dois botões
@@ -809,6 +812,7 @@ span.rede-icone { opacity: 0.4; border-style: dashed; }
 .palco-urubu { z-index: 88; pointer-events: none; }
 .palco-urubu canvas { display: block; }
 .palco-urubu[data-lugar='teto'] canvas { transform: scaleY(-1); }
+.palco-urubu[data-lugar='inteiro'] canvas { -webkit-mask-image: linear-gradient(transparent, #000 13%); mask-image: linear-gradient(transparent, #000 13%); }   /* o clarão do fogo some aos poucos no alto */
 .palco-urubu--indo { opacity: 0; transition: opacity 0.24s linear; }
 .balao--urubu {
   left: 0; top: 0;

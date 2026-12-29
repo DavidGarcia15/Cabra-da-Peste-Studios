@@ -124,11 +124,11 @@ class Diretor {
     if (this.ato) return false;
     const ato = this.ato = { a, op, cobrindo: 0 }, cena = CENAS[a.cena], v = a.conversa, plumagem = op.plumagem || this.plumagem(); let cabra = null, abriu = false;
     try {
-      if (this.modo === '3d') { try { await this.teatro.carregar({ mula: !!cena.precisaDaMula || a.cena === 'mula_passa' }); } catch (e) { this.semTresD(e); } }
+      if (this.modo === '3d') { try { await this.teatro.carregar({ mula: !!cena.precisaDaMula }); } catch (e) { this.semTresD(e); } }
       if (ato.cortado || (!op.previa && !this.livre(op))) return false;
-      if (v || op.episodio || a.cabra) { cabra = v && v.aparece ? await chamarCabra() : cabraEmCena(); if (v && !cabra) return false; cabra?.segurar(60000); }
+      if (v || op.episodio || a.cabra) { cabra = cabraEmCena() || (v && v.aparece ? await chamarCabra() : null); if (v && !cabra) return false; cabra?.segurar(60000); }
       if (ato.cortado) return false;
-      const lugar = v ? lugarPertoDe(cabra.lugar()) : this.lugarPara(a, lerTela(), op.previa ? 9 : op.limite); if (!lugar) return false;
+      const lugar = v ? lugarPertoDe(cabra, { longe: !!v.espera && v.chega !== 'subindo', limite: op.previa || op.pediu ? 9 : 1.6 }) : this.lugarPara(a, lerTela(), op.previa ? 9 : op.limite); if (!lugar) return false;
       const fala = a.falas && !(Math.random() < (a.calado || 0)) ? sortearFala(this.grupos(a.falas)) : null, ep = op.episodio;
       abriu = true; op.aoComecar?.(); this.anotarAparicao(a, op, !!fala || !!v);
       ato.contexto = { plumagem, fala, cabra, conversa: v, sortear: (g) => sortearFala(this.grupos([].concat(g))), depois: { ...(this.plumagens[ep?.plumagem || 'depenado'] || PLUMAGENS.depenado), cabra: ep?.cabra }, aoMarcar: () => this.aconteceu(ep, op) };
@@ -197,7 +197,7 @@ class Diretor {
     if (this.ato || lembrar().folga || motivo === 'conversa' || this.gatilho) return;
     const s = this.situacao(), pediu = ['comeu', 'insistencia', 'clique', 'erro404'].includes(motivo), v = this.conversas.find((x) => x.quando === motivo && (!x.disse || texto.includes(x.disse)) && cabe({ vezes: 1, ...x, falas: null }, s) && (pediu || s.computador) && Math.random() < (x.chance ?? 0.5));
     if (!v || (!pediu && daVisita().ativo - (this._ultima || -99) < 30)) return;
-    this._ultima = daVisita().ativo; this.apresentar({ id: v.id, cena: 'conversa', conversa: v }, { comCabra: true });
+    this._ultima = daVisita().ativo; this.apresentar({ id: v.id, cena: 'conversa', conversa: { ...v, ouviu: texto } }, { comCabra: true, pediu });
   }
 
   /* ---------- episódios: o que aconteceu no vídeo chega ao site ---------- */

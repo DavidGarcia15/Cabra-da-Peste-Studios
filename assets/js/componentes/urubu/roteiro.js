@@ -32,7 +32,7 @@ class Corte {
   constructor() { this.cortado = false; this.esperando = new Set(); }
   conferir() { if (this.cortado) throw new Interrompida(); }
   /** a promessa, ou o corte, o que vier primeiro */
-  corrida(p) { return new Promise((ok, nao) => { const sai = () => nao(new Interrompida()); this.esperando.add(sai); p.then((v) => { this.esperando.delete(sai); if (this.cortado) sai(); else ok(v); }, nao); }); }
+  corrida(p) { const r = new Promise((ok, nao) => { const sai = () => nao(new Interrompida()); this.esperando.add(sai); p.then((v) => { this.esperando.delete(sai); if (this.cortado) sai(); else ok(v); }, nao); }); r.catch(() => {}); return r; }                                                // o catch vazio: ordens que ninguém esperou não viram erro no console
   cortar() { this.cortado = true; for (const f of [...this.esperando]) f(); this.esperando.clear(); }
 }
 /** O mesmo objeto, mas cada ordem dada depois do corte é recusada */
@@ -54,8 +54,9 @@ function vigiar(alvo, corte) {
 }
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const MOSTRA = new Set(['mostrar', 'apontar']);
 /** Quanto tempo um texto pede para ser lido com calma depois de escrito */
-export const tempoDeLeitura = (texto) => clamp(0.9 + texto.length * 0.04, 1.5, 4.4);
+export const tempoDeLeitura = (texto) => clamp(0.9 + texto.length * 0.032, 1.4, 3.7);
 
 export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, cabra = null, aoMarcar = () => {}, anuncia = false }) {
   const corte = new Corte(), { palco, balao } = teatro, u = vigiar(palco.urubu, corte), P = vigiar(palco, corte), W = palco.W;
@@ -68,7 +69,7 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
     async mula() { corte.conferir(); await corte.corrida(teatro.carregar({ mula: true })); return vigiar(palco.mula, corte); },
     async falar(f, { ritmo = 0.034, ler, gesto = true } = {}) {
       const dita = typeof f === 'string' ? { texto: f } : f; if (!dita) return false; corte.conferir();
-      if (dita.exp) u.expressao(dita.exp); if (gesto && dita.gesto) u.gesto(dita.gesto, dita.lado ? { lado: dita.lado } : {});
+      if (dita.exp) u.expressao(dita.exp); if (gesto && dita.gesto) u.gesto(dita.gesto, dita.lado || MOSTRA.has(dita.gesto) ? { lado: dita.lado || lugar.lado } : {});     // mostra para o lado da página, não para fora
       balao.abrir(dita.texto, { anuncia }); teatro.guiarBalao();
       const inteira = await u.dizer(dita.texto, { ritmo, aoLetra: (t) => balao.mostrar(t.length) });
       await c.esperar(ler ?? tempoDeLeitura(dita.texto));
@@ -76,8 +77,8 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
       return inteira;
     },
     calar() { u.calar(); balao.fechar(); },
-    /** espera a cabra terminar de falar, para os balões não se atropelarem */
-    async vez(max = 4) { for (let t = 0; t < max && cabra && cabra.falando(); t += 0.2) await c.esperar(0.2); },
+    /** deixa a cabra terminar: espera dar tempo de ler o que ela falou (um texto, ou segundos), ou ela se calar */
+    async vez(ate = '') { const max = typeof ate === 'number' ? ate : Math.min(2.4, ate.length * 0.024) + tempoDeLeitura(ate) - 0.8; for (let t = 0; t < max && cabra && cabra.falando(); t += 0.2) await c.esperar(0.2); },
     /** a cabra diz uma fala e a cena espera a leitura */
     async cabraDiz(texto, exp = 'debochada', { ler } = {}) {
       if (!cabra) return; corte.conferir(); const fica = ler ?? tempoDeLeitura(texto); cabra.falar(texto, exp, texto.length * 0.024 + fica + 0.6);

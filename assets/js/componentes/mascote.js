@@ -178,7 +178,7 @@ class Cabra {
     this.calar(true);
     clearTimeout(this.timers.fechar);
     const balao = criar(`
-      <div class="balao" role="group" aria-label="Fala da cabra">
+      <div class="balao${motivo === 'conversa' ? ' balao--conversa' : ''}" role="group" aria-label="Fala da cabra">
         <span class="balao__nome">A cabra diz</span>
         <span class="balao__texto" aria-hidden="true"></span>
         <span class="visualmente-oculto">${esc(texto)}</span>
@@ -372,6 +372,7 @@ function paraConversa(c) {
     el: c.el,
     lugar: () => c.palco.getBoundingClientRect(),
     falando: () => !!c.balao,
+    presente: () => (comp ? comp.visivel : c.el.isConnected),
     falar: (texto, exp, seg = 4) => c.falar(texto, { exp, duracao: seg * 1000, anunciarFala: false, motivo: 'conversa' }),
     calar: () => c.calar(),
     expressao: (exp, ms = 0) => c.expressao(exp, ms),

@@ -78,13 +78,13 @@ function melhor(lista, limite) {
 const noChao = (tela, extra) => ({ el: null, altura: Math.round(Math.min(tela.altura * 0.72, 4.8 * tela.escala)), chao: 0, escala: tela.escala, ...extra });
 
 function chao(tela, limite) {
-  const E = tela.escala, lista = [], L = tela.largura, max = Math.min(6.4 * E, L * (tela.celular ? 0.72 : 0.46));
+  const E = tela.escala, lista = [], L = tela.largura, max = Math.min(5.2 * E, L * (tela.celular ? 0.72 : 0.46));
   for (const lado of [1, -1]) for (let d = 1.7 * E; d <= max; d += 0.45 * E) { const x = lado > 0 ? d : L - d; lista.push({ lado, d, custo: avaliar(x, tela.altura, tela) + d / E * 0.03 }); }
   const m = melhor(lista, limite); if (!m) return null;
   const largura = Math.round(Math.min(L, m.d + 3.2 * E));
   return noChao(tela, { tipo: 'chao', lado: m.lado, posto: m.d / E, largura, esquerda: m.lado > 0 ? 0 : L - largura });
 }
-function inteiro(tela) { const lado = tela.fechados.length || Math.random() < 0.6 ? 1 : -1; return noChao(tela, { tipo: 'inteiro', lado, posto: clamp((tela.largura / tela.escala) * 0.36, 2.7, 6.6), largura: tela.largura, esquerda: 0 }); }
+function inteiro(tela) { const lado = tela.fechados.length || Math.random() < 0.6 ? 1 : -1; return noChao(tela, { tipo: 'inteiro', lado, posto: clamp((tela.largura / tela.escala) * 0.36, 2.7, 6.6), largura: tela.largura, esquerda: 0, altura: Math.round(Math.min(tela.altura * 0.85, 6.7 * tela.escala)) }); }      // mais alto: a labareda da Mula precisa de espaço
 function beirada(tela, limite) {
   const E = tela.escala, m = melhor([1, -1].map((lado) => ({ lado, custo: avaliar(lado > 0 ? 0.9 * E : tela.largura - 0.9 * E, tela.altura, tela) })), limite); if (!m) return null;
   const largura = Math.round(Math.min(tela.largura, 4.6 * E));
@@ -139,9 +139,17 @@ const TIPOS = { chao, inteiro, beirada, teto, ceu, poleiro: (t, l) => emElemento
 /** Acha um lugar do tipo pedido, ou null. `limite` maior aceita lugar menos livre. */
 export function acharLugar(tipo, { tela = lerTela(), limite = 1.1 } = {}) { return TIPOS[tipo] ? TIPOS[tipo](tela, limite * (tela.celular ? 1.5 : 1)) : null; }
 
-/** Um lugar no chão ao lado de alguém (a cabra), para os dois conversarem */
-export function lugarPertoDe(rect, { tela = lerTela(), dist = 3.6 } = {}) {
-  const E = tela.escala, meio = (rect.left + rect.right) / 2, L = tela.largura, aEsquerda = meio > L / 2, d = tela.celular ? 2.4 : dist;
-  const x = clamp(aEsquerda ? rect.left - d * E * 0.5 - 0.9 * E : rect.right + d * E * 0.5 + 0.9 * E, 1.1 * E, L - 1.1 * E);
-  return noChao(tela, { tipo: 'chao', lado: x < L / 2 ? 1 : -1, posto: (x < L / 2 ? x : L - x) / E, largura: L, esquerda: 0, alvoX: meio / E });
+/** Um lugar ao lado da cabra, para os dois conversarem: em cima do mesmo cartão em que ela está, ou no chão, onde tapar menos texto */
+export function lugarPertoDe(cabra, { tela = lerTela(), longe = false, limite = 1.6 } = {}) {
+  const rect = cabra.lugar(), E = tela.escala, meio = (rect.left + rect.right) / 2, L = tela.largura, aEsquerda = meio > L / 2;
+  const d = tela.celular ? 1.7 : longe ? 4.7 : 2.9;                      // o balão dela abre para o lado (longe) ou, já na conversa, em cima da cabeça
+  const cartao = cabra.el.closest(POLEIROS.join(',')), b = cartao && bordaDe(cartao);
+  if (b && b.top > tela.topo + ALTO * E + 60 && b.top < tela.altura - 24) {
+    const x = clamp(aEsquerda ? rect.left - d * E : rect.right + d * E, Math.max(b.left, 0) + 0.9 * E, Math.min(b.right, L) - 0.9 * E), folga = Math.round(0.6 * E);
+    return { tipo: 'poleiro', el: cartao, lado: aEsquerda ? 1 : -1, base: b.top, posto: (aEsquerda ? x : L - x) / E, largura: L, esquerda: 0, altura: Math.round(5.2 * E) + folga, chao: folga, escala: E };
+  }
+  const semEla = { ...tela, fechados: [] }, lista = [];
+  for (let k = 0; k <= (tela.celular ? 1.2 : 2.4); k += 0.4) { const x = clamp(aEsquerda ? rect.left - (d + k) * E : rect.right + (d + k) * E, 1.1 * E, L - 1.1 * E); lista.push({ x, custo: avaliar(x, tela.altura, semEla) + k * 0.12 }); }
+  const m = melhor(lista, limite); if (!m) return null; const { x } = m;
+  return noChao(tela, { tipo: 'chao', lado: x < L / 2 ? 1 : -1, posto: (x < L / 2 ? x : L - x) / E, largura: L, esquerda: 0 });
 }

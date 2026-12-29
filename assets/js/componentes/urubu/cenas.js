@@ -169,9 +169,9 @@ export const CENAS = {
   } },
   /** acha uma pena no chão, põe de volta com todo o cuidado… e espirra */
   acha_pena: { figura: ['surpresa', 'cansaco'], async f(c) {
-    const { u, X, lado, palco } = c; palco.penaNoChao(X(c.posto + 1.05)); u.expressao('cansaco'); await entra.andando(c, { vel: 1.7 });
+    const { u, X, lado, palco } = c; palco.penaNoChao(X(c.posto + 1.05), { lado }); u.expressao('cansaco'); await entra.andando(c, { vel: 1.7 });
     u.olhar({ x: X(c.posto + 1.05), y: 0.05, z: 0.6 }); u.expressao('surpresa'); await c.esperar(0.7); u.olhar('visitante'); await c.esperar(0.55); u.olhar('frente');
-    await u.andarAte(X(c.posto + 0.35), { vel: 1 }); u.gesto('catar'); await c.esperar(0.64); palco.penaNoBico(true); await c.esperar(0.95);
+    await u.andarAte(X(c.posto + 0.35), { vel: 1 }); u.gesto('catar'); await c.esperar(0.64); palco.penaNoBico(true, { lado }); await c.esperar(0.95);
     await u.virar('visitante', { espera: 0.35 }); u.expressao('alivio'); u.gesto('arrumar', { lado }); await c.esperar(1.5); palco.penaNoBico(false); palco.devolverPena(); await c.esperar(1.15);
     u.expressao('deboche'); u.olhar('visitante'); u.gesto('mostrar', { lado }); await c.esperar(1.5); u.expressao('surpresa'); await c.esperar(0.3); u.gesto('espirrar', { penas: 0 }); await c.esperar(0.76); palco.cairPena(); await c.esperar(1.2);
     u.expressao('cansaco'); u.gesto('perder_pena', { lado, solta: false }); await c.esperar(1.5); await c.falar(c.fala, { gesto: false }); c.calar(); u.virar(-lado * FRENTE); await sai.andando(c, { vel: 1.8 });
@@ -184,7 +184,7 @@ export const CENAS = {
     u.gesto('vergonha', { dur: 60, lado }); u.expressao('arrependimento'); await c.esperar(0.5); await c.falar(c.fala, { gesto: false }); c.calar(); u.virar(-lado * 0.55); u.olhar('visitante'); await u.andarAte(X(-1.9), { vel: 2.6, frear: false });
   } },
   /** a Mula passa procurando por ele; ele espera ela sumir */
-  mula_passa: { async f(c) {
+  mula_passa: { precisaDaMula: true, async f(c) {
     const { u, palco, W, X, lado } = c, m = await c.mula(), canto = X(W - 1.5); u.por({ x: canto, y: -2.9 });
     m.por({ x: X(-3.4), lado }); m.clarear(2.2); palco.mostrarMula(); const vem = m.correrAte(X(W * 0.4), { vel: c.curto ? 2.4 : 3.2, frear: true }); await c.esperar(0.5); m.clarear(1); await vem;
     await m.gesto('bufar'); const procura = m.gesto('procurar'); u.olhar(m); u.expressao('medo'); await c.esperar(0.6); await u.mudarAltura(-1.4, { dur: 0.5 }); u.gesto('tremer', { dur: 2 }); await procura;
@@ -196,15 +196,18 @@ export const CENAS = {
   /* ============ com a cabra ============ */
   /** segue os passos escritos em "conversas", em data/urubu.json */
   conversa: { figura: ['desconfianca'], async f(c) {
-    const { u, lado, conversa: v } = c, jeito = v.chega || 'andando'; if (!c.cabra) return;
+    const { u, lado, conversa: v } = c, jeito = c.lugar.el ? 'voando' : v.chega || 'andando', passos = [...v.passos]; if (!c.cabra) return;
+    if (passos[0].interrompida) { const p = passos.shift(); c.cabra.falar(p.texto, p.exp, 9); await c.esperar(Math.max(0.4, Math.min(2.4, p.texto.length * 0.024) - 0.9)); }      // ela começa sozinha; ele chega cortando
     if (jeito === 'subindo') await entra.subindo(c, { para: -0.7, dur: 0.5 }); else await entra[jeito](c, jeito === 'correndo' ? { vel: 4.6 } : {});
-    const cabraDe = Math.sign(c.pontoDaCabra().x - u.x) || 1; if (v.espera) await c.vez();
-    for (const p of v.passos) {
+    const cabraDe = Math.sign(c.pontoDaCabra().x - u.x) || 1; if (v.espera) await c.vez(v.ouviu); c.cabra.calar();
+    for (const p of passos) {
+      if (!c.cabra.presente()) break;                                                                      // dispensaram a cabra: acabou a conversa
+      c.cabra.segurar(30000);
       if (p.quem === 'cabra') { c.calar(); u.olhar(c.pontoDaCabra()); u.virar(cabraDe * 0.55, { espera: 0 }); if (p.reacao) c.junto(async () => { await c.esperar(0.6); u.expressao(p.reacao); }); await c.cabraDiz(p.texto, p.exp); if (p.pausa) await c.esperar(p.pausa); }
-      else { const paraEla = p.para === 'cabra'; u.olhar(paraEla ? c.pontoDaCabra() : 'visitante'); u.virar(paraEla ? cabraDe * 0.6 : 0, { espera: 0 }); await c.esperar(0.3); await c.falar(p); }
+      else { const paraEla = p.para === 'cabra'; u.olhar(paraEla ? c.pontoDaCabra() : 'visitante'); u.virar(paraEla ? cabraDe * 0.6 : 0, { espera: 0 }); await c.esperar(0.3); await c.falar({ ...p, lado: cabraDe }); }
     }
     c.calar();
-    if (jeito === 'subindo') { u.expressao('irritacao'); await c.esperar(0.3); await sai.descendo(c); } else if (v.sai === 'voando') await sai.voando(c); else { u.expressao('irritacao'); u.virar(-lado * FRENTE); u.resmungar(2.4); await c.esperar(0.25); await sai.andando(c, { vel: 2.5 }); }
+    if (jeito === 'subindo') { u.expressao('irritacao'); await c.esperar(0.3); await sai.descendo(c); } else if (c.lugar.el || v.sai === 'voando') await sai.voando(c); else { u.expressao('irritacao'); u.virar(-lado * FRENTE); u.resmungar(2.4); await c.esperar(0.25); await sai.andando(c, { vel: 2.5 }); }
   } },
 
   /* ============ respostas ao visitante ============ */
@@ -225,11 +228,11 @@ export const CENAS = {
     precisaDaMula: true, figura: ['deboche'],
     async f(c) {
       const { palco, u, W, lado: d } = c, m = await c.mula(), X = (x) => (d > 0 ? x : W - x);
-      const posto = clamp(W * 0.36, 2.7, 6.6), curto = W < 11, fala = c.fala;
+      const posto = clamp(W * 0.3, 2.6, 5.4), curto = W < 11, fala = c.fala;
 
       /* chega andando e fala como se nada fosse */
       u.por({ x: X(-1.3), gira: d * 0.92 }); u.olhar('frente'); u.expressao('deboche');
-      await u.andarAte(X(posto), { vel: 2.1 });
+      await u.andarAte(X(posto), { vel: 2.6 });
       u.olhar('visitante'); await u.virar('visitante', { espera: 0.25 }); await c.vez(3);
       const dizendo = c.falar(fala.texto, { ler: 0 }); u.gesto('mostrar', { lado: d });
 
@@ -253,7 +256,7 @@ export const CENAS = {
       const foge = u.correrAte(X(W + 2.6), { vel: curto ? 5.4 : 6.9, patina: 0.44, frear: false }); u.olhar('frente');
 
       /* o bote: um sopro de fogo e lá se vão as penas */
-      await ate(c, () => (u.x - X(0)) * d > W * (curto ? 0.5 : 0.56));
+      await ate(c, () => (u.x - X(0)) * d > W * 0.5);
       m.gesto('bote'); await c.esperar(0.16);
       palco.depenar(c.depois.nivel, { dur: 0.6, forca: 1.6, sopro: [d * 3.2, 1.6] }); c.marcar('aconteceu'); u.gesto('susto', { altura: 0.9 }); if (u.ordem) u.ordem.vel = curto ? 6.6 : 8.8;
       let fuma = true; c.junto(async () => { while (fuma) { palco.poeira.baforada(u.x - d * 0.75, u.y + 0.85, { n: 1, forca: 0.55, dir: -d, cor: '#2a211c', sobe: 1.6, tam: 1.1 }); await c.esperar(0.05); } });

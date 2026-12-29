@@ -145,20 +145,20 @@ export class Palco {
     this.penas.soltar({ perfil, pos: new THREE.Vector3(x, y, 0.4), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6, 0)), s: new THREE.Vector3(1, perfil === 'remige' ? 0.62 : 0.42, 1).multiplyScalar(0.9), v: [0, 0, 0], cor, lenta: true, dura });
   }
   /* A pena da história: uma só, que ele acha no chão, leva no bico, põe de volta e perde outra vez */
-  penaNoChao(x, { z = 0.62, perfil = 'remige' } = {}) {
-    const cor = new THREE.Color(); this.urubu.ator.penas.malhas[perfil].m.getColorAt(0, cor); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.12, 0, -1.15, 'YXZ')), pos = new THREE.Vector3(x, this.urubu.chao + 0.04, z);
-    this.pena = this.penas.soltar({ perfil, pos, q, s: new THREE.Vector3(1.05, 0.66, 1), v: [0, 0, 0], cor }); this.pena.segue = () => {}; return this.pena;
+  penaNoChao(x, { z = 0.62, lado = 1 } = {}) {
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.3, 0, -1.25 * lado, 'YXZ')), pos = new THREE.Vector3(x - 0.3 * lado, this.urubu.chao + 0.05, z);
+    this.pena = this.penas.soltar({ perfil: 'longa', pos, q, s: new THREE.Vector3(1, 1, 1).multiplyScalar(0.92), v: [0, 0, 0] }); this.pena.dobra = 0.3; this.pena.segue = () => {}; return this.pena;
   }
   /** `sim`: vai para o bico (ela sobe até ele num instante); senão, o bico só abre e ela fica onde está */
-  penaNoBico(sim = true) {
+  penaNoBico(sim = true, { lado = 1 } = {}) {
     const a = this.pena, cab = this.urubu.ator.no.cabeca; if (!a) return; if (!sim) { a.segue = () => {}; return; }
-    const p0 = a.pos.clone(), q0 = a.q.clone(), alvo = new THREE.Vector3(), qa = new THREE.Quaternion(), vira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, 0, Math.PI / 2 - 0.12)); let t = 0;
-    a.segue = (_, dt) => { t += dt; const k = suave(0, 0.12, t); cab.getWorldQuaternion(qa).multiply(vira); alvo.set(0.3, -0.03, 0.57); cab.localToWorld(alvo); a.pos.copy(p0).lerp(alvo, k); a.q.copy(q0).slerp(qa, k); };
+    const p0 = a.pos.clone(), q0 = a.q.clone(), alvo = new THREE.Vector3(), qa = new THREE.Quaternion(), vira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0.12 * lado, -1.45 * lado)); let t = 0;      // atravessada, presa pela haste, como quem leva uma flor na boca
+    a.segue = (_, dt) => { t += dt; const k = suave(0, 0.12, t); cab.getWorldQuaternion(qa).multiply(vira); alvo.set(-0.15 * lado, -0.135, 0.5); cab.localToWorld(alvo); a.pos.copy(p0).lerp(alvo, k); a.q.copy(q0).slerp(qa, k); };
   }
   /** espeta a pena no corpo, do lado em que o bico está. Fica torta, claro. */
   devolverPena() {
     const a = this.pena, u = this.urubu, corpo = u.ator.no.quadril; if (!a) return; const s = Math.sign(corpo.worldToLocal(a.pos.clone()).x) || 1;
-    const p0 = corpo.worldToLocal(a.pos.clone()), inv = corpo.getWorldQuaternion(new THREE.Quaternion()).invert(), q0 = inv.multiply(a.q.clone()), p1 = new THREE.Vector3(0.36 * s, 0.4, 0.42), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0.35 * s, -0.72 * s)), qa = new THREE.Quaternion(); let t = 0;
+    const p0 = corpo.worldToLocal(a.pos.clone()), inv = corpo.getWorldQuaternion(new THREE.Quaternion()).invert(), q0 = inv.multiply(a.q.clone()), p1 = new THREE.Vector3(0.3 * s, 0.42, 0.3), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0.3 * s, -0.95 * s)), qa = new THREE.Quaternion(); let t = 0;
     a.segue = (_, dt) => { t += dt; const k = suave(0, 0.2, t), x = Math.max(0, t - 0.18), mola = Math.exp(-5 * x) * Math.sin(x * 30) * 0.35 * suave(0.18, 0.2, t); a.pos.copy(p0).lerp(p1, k); corpo.localToWorld(a.pos); corpo.getWorldQuaternion(qa); a.q.copy(q0).slerp(q1, k).premultiply(qa).multiply(_qm.setFromAxisAngle(_eixoZ, mola)); };
   }
   /** e lá se vai ela de novo */
