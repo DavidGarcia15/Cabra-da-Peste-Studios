@@ -47,7 +47,7 @@
     const dados = await (await fetch('../../data/urubu.json')).json(), plumagens = Object.fromEntries(Object.entries(dados.plumagens).filter(([k]) => !k.startsWith('_')));
     status('Chamando os dois…');
     const [mUrubu, mMula] = await Promise.all(['urubu', 'mula'].map((n) => carregarModelo(`../../assets/mascote/${n}.glb`)));
-    const palco = new Palco($('palco'), { qualidade: 'alta' }), u = palco.porUrubu(mUrubu), m = palco.porMula(mMula);
+    const palco = new Palco($('palco'), { qualidade: 'alta' }), u = palco.porUrubu(mUrubu), m = palco.porConvidado('mula', mMula);
     const medir = () => { const r = $('palco').getBoundingClientRect(); palco.enquadrar({ largura: r.width, altura: r.height, chao: r.height * 0.18, escala: Math.min(r.height / 4.6, r.width / 7) }); };
     medir(); new ResizeObserver(medir).observe($('palco'));
     const meio = () => palco.W / 2; let plumagem = 'inteiro'; const vestir = () => palco.vestir(plumagens[plumagem]);
@@ -59,7 +59,7 @@
     botoes('gestos', GESTOS, (n) => { u.pararGestos(); u.gesto(n); });
     const andar = { 'andar': () => u.andarAte(u.x < meio() ? palco.W - 1.6 : 1.6, { vel: 2.1 }), 'correr': () => u.correrAte(u.x < meio() ? palco.W - 1.6 : 1.6, { vel: 5.6, panico: 0.8 }), 'voar': () => u.voarAte(u.x < meio() ? palco.W - 1.6 : 1.6, 0, { vel: 4.6, arco: 1.1 }), 'ficar de frente': () => { u.parar(); u.virar('visitante'); u.olhar('visitante'); }, 'voltar ao meio': () => u.por({ x: meio(), y: 0, gira: 0 }) };
     botoes('movimentos', Object.keys(andar), (n) => andar[n]());
-    const ela = { 'mostrar': () => { m.por({ x: palco.W * 0.32, lado: 1 }); palco.mostrarMula(); m.clarear(1); }, 'esconder': () => palco.mostrarMula(false), 'atravessar': async () => { m.por({ x: -3.2, lado: 1 }); palco.mostrarMula(); await m.correrAte(palco.W + 4, { vel: 9 }); palco.mostrarMula(false); m.frear(); } };
+    const ela = { 'mostrar': () => { m.por({ x: palco.W * 0.32, lado: 1 }); palco.mostrar('mula'); m.clarear(1); }, 'esconder': () => palco.mostrar('mula', false), 'atravessar': async () => { m.por({ x: -3.2, lado: 1 }); palco.mostrar('mula'); await m.correrAte(palco.W + 4, { vel: 9 }); palco.mostrar('mula', false); m.frear(); } };
     for (const g of ['empinar', 'bote', 'raspar', 'procurar', 'bufar', 'coice']) ela[g] = () => { if (!mMula.visible) ela.mostrar(); m.pararGestos(); m.gesto(g); };
     botoes('mula', Object.keys(ela), (n) => ela[n]());
     const alterna = (id, fn) => { $(id).onclick = () => { const s = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', String(s)); fn(s); }; };

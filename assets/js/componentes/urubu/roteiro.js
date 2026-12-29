@@ -15,7 +15,8 @@
      c.calar()    fecha o balão
      c.esperar(s) espera no relógio da cena
      c.junto(f)   faz outra coisa ao mesmo tempo
-     c.mula()     a Mula Sem Cabeça, já carregada
+     c.convidado('mula')  outro personagem, já carregado (e o nome dele
+                  em `convidados`, na cena, para baixar antes da hora)
      c.cabra      a cabra que está na tela (ou null)
      c.barulho(t) um barulho fora da tela, escrito miudinho na beirada
      c.balancar() dá um tranco no cartão em que ele está pisando
@@ -67,7 +68,7 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
     outra: (grupos) => sortear(grupos),
     esperar: (seg) => u.esperar(seg),
     junto(f) { Promise.resolve().then(f).catch((e) => { if (!(e instanceof Interrompida)) console.error('[urubu]', e); }); },
-    async mula() { corte.conferir(); await corte.corrida(teatro.carregar({ mula: true })); return vigiar(palco.mula, corte); },
+    async convidado(nome) { corte.conferir(); await corte.corrida(teatro.carregar({ convidados: [nome] })); return vigiar(palco[nome], corte); },
     async falar(f, { ritmo = 0.034, ler, gesto = true } = {}) {
       const dita = typeof f === 'string' ? { texto: f } : f; if (!dita) return false; corte.conferir();
       if (dita.exp) u.expressao(dita.exp); if (gesto && dita.gesto) u.gesto(dita.gesto, dita.lado || MOSTRA.has(dita.gesto) ? { lado: dita.lado || lugar.lado } : {});     // mostra para o lado da página, não para fora
@@ -96,6 +97,6 @@ export function criarRoteiro({ teatro, lugar, plumagem, depois, fala, sortear, c
     [Symbol.for('corte')]: corte,
   };
   // a cena pode deixar uma fala correndo e esperar por ela depois; se cortarem no meio, o corte não vira erro solto
-  for (const k of ['falar', 'cabraDiz', 'barulho', 'vez', 'mula']) { const f = c[k]; c[k] = (...a) => { const r = f(...a); r.catch(() => {}); return r; }; }
+  for (const k of ['falar', 'cabraDiz', 'barulho', 'vez', 'convidado']) { const f = c[k]; c[k] = (...a) => { const r = f(...a); r.catch(() => {}); return r; }; }
   return { c, cortar: () => corte.cortar() };
 }

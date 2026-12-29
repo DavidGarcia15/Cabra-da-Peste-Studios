@@ -38,7 +38,7 @@ const webp = (canvas, q = 0.86) => new Promise((ok) => canvas.toBlob(ok, 'image/
 
 export async function gerarFiguras({ Palco, carregarModelo, plumagens, pasta, aviso = () => {} }) {
   const caixa = document.createElement('div'); caixa.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.append(caixa); const lista = [];
-  const palco = new Palco(caixa, { qualidade: 'alta', aleatorio: semente(11), guardarQuadro: true }), u = palco.porUrubu(await carregarModelo(`${pasta}urubu.glb`)), m = palco.porMula(await carregarModelo(`${pasta}mula.glb`));
+  const palco = new Palco(caixa, { qualidade: 'alta', aleatorio: semente(11), guardarQuadro: true }), u = palco.porUrubu(await carregarModelo(`${pasta}urubu.glb`)), m = palco.porConvidado('mula', await carregarModelo(`${pasta}mula.glb`));
   Object.defineProperty(palco.q, 'dpr', { value: 2 }); palco.r.setPixelRatio(2); const enquadrar = (e) => { palco.enquadrar(e); palco.r.setPixelRatio(2); palco.r.setSize(e.largura, e.altura, false); };
   const correr = (seg) => { for (let t = 0; t < seg; t += 1 / 60) palco.passo(1 / 60); };
   const posar = (plumagem, nome, x) => { const p = POSES[nome]; palco.limpar(); palco.vestir(plumagens[plumagem]); u.por({ x, gira: p.gira || 0 }); u.inquietude = 0; u.olhar('visitante'); u.expressao(p.exp); u.piscada.t = -1; u.piscada.em = 60; correr(1.4); if (p.gesto) u.gesto(p.gesto, { dur: Math.max(p.t + 0.6, 1.9), lado: p.lado || 1 }); correr(p.t); u.piscada.t = -1; palco._camera(0); };
@@ -48,7 +48,7 @@ export async function gerarFiguras({ Palco, carregarModelo, plumagens, pasta, av
       lista.push({ nome: `urubu-${plumagem}-${nome}.webp`, blob: await webp(fotografar(palco, 320, 400)) }); await new Promise((ok) => setTimeout(ok));
     }
     aviso('O rosto do botão…'); enquadrar({ largura: 168, altura: 210, chao: -205, escala: 146 }); posar('inteiro', 'rosto', palco.W / 2); lista.push({ nome: 'urubu-rosto.webp', blob: await webp(fotografar(palco, 84, 105), 0.9) });
-    aviso('A Mula…'); enquadrar({ largura: 640, altura: 560, chao: 18, escala: 118 }); palco.limpar(); u.por({ x: -30 }); palco.urubuReg.conta = false; m.por({ x: palco.W * 0.43, lado: 1 }); m.clarear(1); palco.mostrarMula(); correr(1.5); m.gesto('raspar'); correr(0.62); lista.push({ nome: 'mula.webp', blob: await webp(fotografar(palco, 640, 560)) });
+    aviso('A Mula…'); enquadrar({ largura: 640, altura: 560, chao: 18, escala: 118 }); palco.limpar(); u.por({ x: -30 }); palco.urubuReg.conta = false; m.por({ x: palco.W * 0.43, lado: 1 }); m.clarear(1); palco.mostrar('mula'); correr(1.5); m.gesto('raspar'); correr(0.62); lista.push({ nome: 'mula.webp', blob: await webp(fotografar(palco, 640, 560)) });
   } finally { palco.liberar(); caixa.remove(); }
   aviso(''); return lista;
 }

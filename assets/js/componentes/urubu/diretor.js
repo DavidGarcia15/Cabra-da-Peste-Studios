@@ -132,7 +132,7 @@ class Diretor {
     if (this.ato) return false;
     const ato = this.ato = { a, op, cobrindo: 0 }, cena = CENAS[a.cena], v = a.conversa, plumagem = op.plumagem || this.plumagem(); let cabra = null, abriu = false;
     try {
-      if (this.modo === '3d') { try { await this.teatro.carregar({ mula: !!cena.precisaDaMula }); } catch (e) { this.semTresD(e); } }
+      if (this.modo === '3d') { try { await this.teatro.carregar({ convidados: cena.convidados }); } catch (e) { this.semTresD(e); } }
       if (ato.cortado || (!op.previa && !this.livre(op))) return false;
       if (op.resposta && performance.now() - op.resposta > 8000) return false;                               // internet lenta: a resposta perdeu a hora
       if (v || op.episodio || a.cabra) { cabra = cabraEmCena() || (v && v.aparece ? await chamarCabra() : null); if (v && !cabra) return false; cabra?.segurar(60000); }
@@ -245,7 +245,7 @@ class Diretor {
     if (!['externo', 'vazio'].includes(analisarVideo(video).tipo) || !('IntersectionObserver' in window)) return;
     let timer = 0; const obs = new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) timer = setTimeout(() => { obs.disconnect(); this.armar(); }, 1500); }, { threshold: 0.55 }); obs.observe(tela);
   }
-  armar() { if (this.pendente && !lembrar().folga) { this.gatilho = this.pendente; this.pendente = null; if (this.modo === '3d') this.teatro.carregar({ mula: !!CENAS[this.gatilho.a.cena].precisaDaMula }).catch((e) => this.semTresD(e)); } }
+  armar() { if (this.pendente && !lembrar().folga) { this.gatilho = this.pendente; this.pendente = null; if (this.modo === '3d') this.teatro.carregar({ convidados: CENAS[this.gatilho.a.cena].convidados }).catch((e) => this.semTresD(e)); } }
   videoTocou({ id }) {
     if (this.pendente?.id === id) this.armar();
     else if (this.episodios?.[id] && lembrar().episodios[id] && !this.gatilho && !daVisita().cenas.video_de_novo) this.gatilho = { id, a: { id: 'video_de_novo', cena: 'reprova', lugar: ['chao'], falas: ['video_de_novo'] }, repetido: true };

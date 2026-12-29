@@ -67,8 +67,8 @@ export class FogoDaMula {
   /** esquece o rastro (quando a mula troca de lugar de repente) */
   zerar() { this.hist.length = 0; this.vel.set(0, 0, 0); }
 
-  /** `boca` = nó da ponta do pescoço; `camera` = posição da câmera; `forca` = tamanho */
-  passo(dt, boca, camera, { forca = 1, clarao = 1, chao = 0 } = {}) {
+  /** `boca` = nó da ponta do pescoço; `camera` = posição da câmera; `forca` = tamanho; `teto` = altura que a chama não passa (ela se curva antes) */
+  passo(dt, boca, camera, { forca = 1, clarao = 1, chao = 0, teto = Infinity } = {}) {
     this.t += dt; const rnd = this.rnd; this.jato *= Math.exp(-4.5 * dt);
     this.treme += (mix(0.82, 1.18, rnd()) - this.treme) * (1 - Math.exp(-16 * dt)); this.forca += (forca - this.forca) * (1 - Math.exp(-9 * dt));
     boca.getWorldPosition(_a); boca.getWorldQuaternion(_q); _d.set(0, 0.84, 0.54).applyQuaternion(_q); _l.set(1, 0, 0).applyQuaternion(_q); _f.set(0, -0.54, 0.84).applyQuaternion(_q);
@@ -90,6 +90,7 @@ export class FogoDaMula {
       const v = b0.v, alt = P[SEGS].distanceTo(P[0]);
       for (let i = 1; i <= SEGS; i++) { const s = i / SEGS; _v.copy(P[0]).addScaledVector(b0.d, alt * s * (1 - 0.45 * s)); _v.y += alt * 0.42 * s * s; _v.x -= clamp(v.x * 0.2, -1.9, 1.9) * s * s * vidaS * 2; P[i].lerp(_v, 0.42); }
       for (let r = 0; r < 4; r++) for (let i = 1; i < SEGS; i++) P[i].multiplyScalar(0.5).addScaledVector(P[i - 1], 0.25).addScaledVector(P[i + 1], 0.25);   // tira as quinas das viradas bruscas
+      for (let i = 1; i <= SEGS; i++) { const passa = P[i].y - (teto - 1); if (passa > 0) P[i].y = teto - Math.exp(-passa); }
       let longo = 0; ant.set(0, 0, 0);
       for (let i = 0; i <= SEGS; i++) {
         const q = P[i]; tg.copy(P[Math.min(SEGS, i + 1)]).sub(P[Math.max(0, i - 1)]); if (tg.lengthSq() < 1e-8) tg.set(0, 1, 0); tg.normalize(); _b.copy(cam).sub(q).normalize(); lado.copy(tg).cross(_b).normalize(); if (i && lado.dot(ant) < 0) lado.negate(); if (i) lado.lerp(ant, 0.55).normalize(); ant.copy(lado);

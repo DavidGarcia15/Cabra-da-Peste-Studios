@@ -13,6 +13,7 @@ import { EXPRESSOES_URUBU } from './urubu/expressoes.js';
 import { GESTOS as GESTOS_URUBU } from './urubu/gestos.js';
 export { Palco, QUALIDADES } from './palco/palco.js';
 export { carregarModelo } from './palco/modelos.js';
+export { CONVIDADOS } from './palco/convidados.js';
 /* nomes que podem ser usados em data/urubu.json e nas cenas (a página ensaio.html mostra todos) */
 export const EXPRESSOES = Object.keys(EXPRESSOES_URUBU);
 export const GESTOS = Object.keys(GESTOS_URUBU);

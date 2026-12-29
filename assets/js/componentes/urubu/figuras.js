@@ -5,6 +5,15 @@
    aparelho sem 3D: as mesmas falas e a mesma história, com imagens que
    aparecem e somem devagar. Nada anda, nada voa, nada pisca.
    As poses de cada cena estão no campo "figura", em ./cenas.js.
+
+   Se a história pede mais que trocar de pose, a cena traz também
+   `quieta(q)`, que recebe:
+     q.falar(f, ler)  balão com a fala inteira; espera a leitura
+     q.mudar(exp)     troca a figura para a da expressão
+     q.calar()        fecha o balão        q.esperar(s)  espera
+     q.sumir()        ele esmaece
+     q.convidado(nome, f)  mostra renders/<nome>.webp enquanto f roda
+     q.fala, q.cabra, q.depois, q.marcar(x): como nas cenas em 3D
    ===================================================================== */
 import { criar } from '../../nucleo/dom.js';
 import { url } from '../../nucleo/config.js';
@@ -41,7 +50,7 @@ export class Figuras {
     };
     try {
       await mudar(poses[0]); document.body.appendChild(el); void el.offsetWidth; el.classList.add('visivel'); await this.esperar(0.7);
-      if (a.cena === 'perseguicao') await this.perseguicao({ ...c, falar, mudar, balao, el, lado: lugar.lado });
+      if (CENAS[a.cena].quieta) await CENAS[a.cena].quieta({ ...c, falar, mudar, marcar: c.aoMarcar, calar: () => balao.fechar(true), esperar: (s) => this.esperar(s), sumir: () => el.classList.remove('visivel'), convidado: (nome, f) => this.convidado(nome, lugar.lado, f) });
       else if (c.conversa) {
         const v = c.conversa; if (v.espera) await this.esperar(tempoDeLeitura(v.ouviu || '')); c.cabra?.calar();                  // deixa ler o que ela disse antes de se meter
         for (const p of v.passos) { if (p.quem === 'cabra') { balao.fechar(true); if (c.cabra) { const s = tempoDeLeitura(p.texto) + 1; c.cabra.falar(p.texto, p.exp, s); if (p.reacao) await mudar(p.reacao); await this.esperar(s); c.cabra.calar(); } } else await falar(p); }
@@ -50,11 +59,10 @@ export class Figuras {
       balao.fechar(); await this.esperar(0.4);
     } finally { balao.liberar(); this.el = this.balao = null; el.classList.remove('visivel'); setTimeout(() => el.remove(), 600); }
   }
-  /** A mesma história, sem correria: ele duvida, a Mula aparece, ele some */
-  async perseguicao({ fala, falar, mudar, balao, el, lado, cabra, depois, aoMarcar }) {
-    await falar({ ...fala, exp: 'deboche' }, tempoDeLeitura(fala.texto)); balao.fechar(true); await mudar('surpresa');
-    const mula = criar(`<div class="figura-mula" data-lado="${lado > 0 ? 'esq' : 'dir'}"><img src="${await this.carregar(url('assets/mascote/renders/mula.webp'))}" alt="" width="640" height="560"></div>`); document.body.appendChild(mula); void mula.offsetWidth;
-    try { mula.classList.add('visivel'); await this.esperar(0.9); await mudar('medo'); await falar({ texto: fala.resto, exp: 'medo' }, 1.6); balao.fechar(true); aoMarcar('aconteceu'); cabra?.expressao('surpresa', 5000); el.classList.remove('visivel'); await this.esperar(1); } finally { mula.classList.remove('visivel'); setTimeout(() => mula.remove(), 700); }
-    await this.esperar(0.8); if (cabra && depois.cabra) { cabra.falar(depois.cabra, 'debochada', 4); await this.esperar(4); }
+  /** outro personagem aparece do lado por onde o urubu entrou e fica enquanto `f` roda */
+  async convidado(nome, lado, f) {
+    const src = await this.carregar(url(`assets/mascote/renders/${nome}.webp`)), el = criar(`<div class="figura-convidado" data-lado="${lado > 0 ? 'esq' : 'dir'}"><img src="${src}" alt="" width="640" height="560"></div>`);
+    document.body.appendChild(el); void el.offsetWidth; el.classList.add('visivel');
+    try { await f(); } finally { el.classList.remove('visivel'); setTimeout(() => el.remove(), 700); }
   }
 }

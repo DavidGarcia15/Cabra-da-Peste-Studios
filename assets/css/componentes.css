@@ -847,13 +847,13 @@ span.rede-icone { opacity: 0.4; border-style: dashed; }
   animation: barulho 1.6s linear both;
 }
 @keyframes barulho { 0%, 100% { opacity: 0; } 8%, 60% { opacity: 1; } 6%, 18% { translate: 0 -2px; } 12%, 24% { translate: 0 2px; } }
-.figura-urubu, .figura-mula { z-index: 88; pointer-events: none; opacity: 0; transition: opacity 0.55s linear !important; }
-.figura-urubu.visivel, .figura-mula.visivel { opacity: 1; }
+.figura-urubu, .figura-convidado { z-index: 88; pointer-events: none; opacity: 0; transition: opacity 0.55s linear !important; }
+.figura-urubu.visivel, .figura-convidado.visivel { opacity: 1; }
 .figura-urubu img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
 .figura-urubu__quadro { height: 100%; overflow: hidden; }
-.figura-mula { position: fixed; bottom: 0; width: clamp(190px, 30vw, 380px); }
-.figura-mula[data-lado='esq'] { left: -4%; }
-.figura-mula[data-lado='dir'] { right: -4%; transform: scaleX(-1); }
+.figura-convidado { z-index: 87; position: fixed; bottom: 0; width: clamp(190px, 30vw, 380px); }
+.figura-convidado[data-lado='esq'] { left: -4%; }
+.figura-convidado[data-lado='dir'] { right: -4%; transform: scaleX(-1); }
 
 /* 12. RODAPÉ ------------------------------------------------------------- */
 .rodape {

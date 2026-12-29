@@ -12,10 +12,8 @@ import * as THREE from 'three';
 import { criarLuzes } from '../cena-estudio.js';
 import { AtorUrubu } from '../urubu/ator.js';
 import { Animador } from '../urubu/animador.js';
-import { AtorMula } from '../mula/ator.js';
-import { AnimadorMula } from '../mula/animador.js';
-import { FogoDaMula } from '../mula/fogo.js';
-import { PenasSoltas, Poeira, Riscos, Fagulhas, Foguinhos } from './particulas.js';
+import { CONVIDADOS } from './convidados.js';
+import { PenasSoltas, Poeira, Riscos } from './particulas.js';
 import { clamp, mix, suave } from '../comum/ritmo.js';
 
 /** Níveis de qualidade: o site escolhe um e o palco pode descer se o aparelho sofrer.
@@ -46,7 +44,7 @@ export class Palco {
     this.penas = new PenasSoltas({ max: this.q.penas, detalhe: this.q.detalhe, aleatorio }); this.poeira = new Poeira({ max: this.q.poeira, aleatorio }); this.riscos = new Riscos({ aleatorio });
     this.cena.add(this.penas.grupo, this.poeira.malha, this.riscos.malha);
     this.vento = { x: 0, alvo: 0 };
-    this.sombras = []; this.atores = []; this.extras = [];
+    this.atores = []; this.extras = []; this.convidados = {};
     this.tremor = 0; this.t = 0; this.rodando = false; this.velocidade = 1; this._raf = 0; this._quadro = this._quadro.bind(this); this._medidas = { n: 0, soma: 0 };
     recipiente.appendChild(canvas);
   }
@@ -81,25 +79,23 @@ export class Palco {
     const reg = { nome: 'urubu', ator, anim, sombra: this._sombra(0.62) }; this.atores.push(reg); this.urubu = anim; this.urubuReg = reg;
     this.estado = { nivel: 1 }; return anim;
   }
-  /** Coloca a mula em cena, escondida. Chamar antes da hora: as luzes e os shaders dela são preparados aqui. */
-  porMula(modelo) {
-    const ator = new AtorMula(modelo); this.cena.add(modelo); modelo.visible = false;
-    const anim = new AnimadorMula(ator, { aleatorio: this.rnd, aoEvento: (n, d, a) => this._eventoMula(n, d, a) });
-    const fogo = new FogoDaMula({ fitas: this.q.fogo, aleatorio: this.rnd }); this.cena.add(fogo.grupo); fogo.visivel = false;
-    this.fagulhas = new Fagulhas({ max: this.q.fagulhas, aleatorio: this.rnd }); this.foguinhos = new Foguinhos({ max: this.q.foguinhos, aleatorio: this.rnd }); this.cena.add(this.fagulhas.malha, this.foguinhos.malha); this.extras.push(this.fagulhas, this.foguinhos);
-    const sombra = this._sombra(1.75); this.atores.push({ nome: 'mula', ator, anim, sombra, conta: false, sombraVisivel: false }); this.mulaReg = this.atores.at(-1); this.mula = anim; this.fogoMula = fogo;
-    if (this.q.sombra) { const c = this.luz.chave.shadow.camera; c.left = -4.6; c.right = 4.6; c.top = 3.8; c.bottom = -2.6; c.updateProjectionMatrix(); }
-    return anim;
+  /** Coloca um convidado em cena, escondido (./convidados.js). Chamar antes da hora: as luzes e os materiais dele são preparados aqui. */
+  porConvidado(nome, modelo) {
+    const tipo = CONVIDADOS[nome]; if (!tipo) throw new Error(`Convidado desconhecido: ${nome}`);
+    this.cena.add(modelo); modelo.visible = false;
+    const eu = { nome, tipo, conta: false, sombraVisivel: false, ...tipo.entrar(this, modelo) }; eu.sombra = this._sombra(tipo.sombra);
+    eu.anim.aoEvento = (n, d, a) => { eu.aoEvento?.(n, d, a); this.aoEvento(`${nome}_${n}`, d, a); };
+    this.atores.push(eu); this.convidados[nome] = eu; this[nome] = eu.anim;
+    if (this.q.sombra && tipo.area) { const c = this.luz.chave.shadow.camera; Object.assign(c, tipo.area); c.updateProjectionMatrix(); }
+    return eu.anim;
   }
-  /** mostra ou esconde a mula (com fogo, luz e sombra) */
-  mostrarMula(sim = true) { this.mulaReg.ator.modelo.visible = sim; this.mulaReg.sombraVisivel = sim; this.fogoMula.visivel = sim; this.mulaReg.conta = sim ? undefined : false; if (sim) this.fogoMula.zerar(); }
-  _eventoMula(nome, d, a) {
-    const f = d.forca ?? 1, chao = a.chao || 0, r = this.rnd, dir = -Math.sign(a.vx || a.lado);
-    if (nome === 'casco') { if (d.px > -1 && d.px < this.W + 1) this.tremer(0.55 * f); this.poeira.baforada(d.px, chao, { n: f > 1.2 ? 9 : 3, forca: f * 1.15, dir: d.vel ? dir : 0, tam: 1.25 }); this.fagulhas.soltar(d.px, chao + 0.08, 0.3, { n: f > 1.2 ? 16 : 5, v: [dir * (d.vel || 0) * 0.18, 2.4 * f, 0.3], abre: 2.2 * f }); if (d.vel > 3 && r() < 0.85) this.foguinhos.acender(d.px, chao, { z: (r() - 0.5) * 0.4, tam: f }); }
-    else if (nome === 'raspa') { this.tremer(0.5); this.poeira.baforada(d.px, chao, { n: 5, forca: 1.1, dir: d.dir }); this.fagulhas.soltar(d.px, chao + 0.08, 0.4, { n: 7, v: [d.dir * 2.4, 1.8, 0.4], abre: 1.3 }); }
-    else if (nome === 'bote' || nome === 'relincho' || nome === 'bufo') { this.fogoMula.jato = nome === 'bufo' ? 0.7 : 1.15; const c = this.fogoMula.centro; this.fagulhas.soltar(c.x, c.y, c.z, { n: 14, v: [a.vx * 0.5 + a.lado * (nome === 'bote' ? 4 : 0.6), 2.4, 0.4], abre: 2.4, leve: true, dura: 0.95, tam: 1.15 }); }
-    this.aoEvento(`mula_${nome}`, d, a);
-  }
+  /** mostra ou esconde um convidado, com os efeitos e a sombra dele */
+  mostrar(nome, sim = true) { const eu = this.convidados[nome]; eu.ator.modelo.visible = eu.sombraVisivel = sim; eu.conta = sim ? undefined : false; eu.aoMostrar?.(sim); }
+  visivel(nome) { return !!this.convidados[nome]?.sombraVisivel; }
+  /** a cena foi cortada: cada convidado que está à vista vai embora do seu jeito */
+  despedir() { for (const nome in this.convidados) if (this.visivel(nome)) { this.convidados[nome].sumir?.(); this.mostrar(nome, false); } }
+  /** Partículas que só alguns personagens usam: nascem no primeiro pedido e ficam em palco[nome] */
+  efeito(nome, criar) { if (!this[nome]) { this[nome] = criar(); this.cena.add(this[nome].malha); this.extras.push(this[nome]); } return this[nome]; }
   /** o chão treme: `k` = 1 é um casco pesado do lado; assenta sozinho */
   tremer(k = 1) { this.tremor = Math.max(this.tremor, k); }
   vestir(estado) { this.estado = { nivel: 1, tortas: 0, curativo: false, ...estado }; this.urubu.ator.vestir(this.estado); }
@@ -176,19 +172,14 @@ export class Palco {
       if (ate > d.i) { const max = this.q.penas, tudo = d.lista.slice(d.i, ate), voa = tudo.filter((_, k) => k % Math.max(1, Math.ceil(d.lista.length / max)) === 0); this.soltarPenas(voa.length, { lista: voa, forca: d.forca, sopro: d.sopro }); for (const p of tudo) p.presente = false; d.i = ate; this.urubu.ator.pintarPele(); this.aoEvento('depenando', { n: tudo.length }, this.urubu); }
       if (d.t >= d.dur) this._depena = null;
     }
-    if (this.mula) {
-      const m = this.mula, reg = this.mulaReg, F = this.fogoMula, ligada = reg.ator.modelo.visible; reg.ator.modelo.updateMatrixWorld(true);
-      if (ligada) { F.passo(dt, reg.ator.nos.boca, this.camera.position, { forca: m.pose.fogo, clarao: m.pose.clarao, chao: m.chao }); reg.ator.uBrasa.value = mix(0.75, 1.15, F.treme - 0.5) * (0.8 + 0.25 * m.pose.fogo); this._fag = (this._fag || 0) + dt * (5 + Math.abs(m.vx) * 1.6) * m.pose.fogo; while (this._fag > 1) { this._fag--; this.fagulhas.soltar(F.centro.x + (this.rnd() - 0.5) * 0.3, F.centro.y + this.rnd() * 0.3, F.centro.z, { n: 1, v: [m.vx * 0.25, 1.5, 0.1], abre: 1.1, leve: true, dura: 1.0 }); } if (Math.abs(m.vx) > 3 && m.x > -2 && m.x < this.W + 2) v.alvo = clamp(m.vx * 0.42, -4, 4); }
-      else F.passo(0, reg.ator.nos.boca, this.camera.position, {});
-      this.fagulhas.chao = this.urubu?.chao || 0;
-    }
+    for (const nome in this.convidados) this.convidados[nome].passo?.(dt);
     for (const a of this.atores) {                                         // riscos de velocidade atrás de quem corre
       const vel = Math.abs(a.anim.vx || 0); if (vel < 5.2 || a.conta === false || a.anim.x < -1 || a.anim.x > this.W + 1) continue;
-      a._r = (a._r || 0) + dt * (vel - 4) * 3; while (a._r > 1) { a._r--; const s = Math.sign(a.anim.vx), g = a.nome === 'mula'; this.riscos.soltar(a.anim.x - s * (g ? 2.2 : 0.9), (a.anim.y || a.anim.chao || 0) + 0.35, s, { espalha: g ? 2.2 : 1.7 }); }
+      a._r = (a._r || 0) + dt * (vel - 4) * 3; while (a._r > 1) { a._r--; const s = Math.sign(a.anim.vx), { atras = 0.9, espalha = 1.7 } = a.tipo?.risco || {}; this.riscos.soltar(a.anim.x - s * atras, (a.anim.y || a.anim.chao || 0) + 0.35, s, { espalha }); }
     }
     this.penas.passo(dt); this.poeira.passo(dt); this.riscos.passo(dt); for (const e of this.extras) e.passo(dt);
     for (const a of this.atores) {
-      const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)) + (a.nome === 'mula' ? Math.max(0, a.anim.pose.corpoY) * 1.2 : 0), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
+      const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)) + (a.tipo?.altura?.(a.anim) || 0), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
       s.position.set(a.anim.pose.x + (a.sombraX || 0), (a.anim.chao || 0) + 0.004, 0.02); s.scale.set(s.userData.raio * mix(0.6, 1, k), 1, Math.min(0.85, s.userData.raio * 0.8) * mix(0.6, 1, k)); s.material.uniforms.uForca.value = 0.55 * k * k * (a.anim.opaco ?? 1); s.visible = k > 0.02 && a.sombraVisivel !== false;
     }
     this._camera(dt); this.aoQuadro?.(dt);
@@ -207,7 +198,7 @@ export class Palco {
   /** Deixa o palco vazio e pronto para outra cena */
   limpar() {
     this._depena = null; this.pena = null; this.tremor = 0; this.vento.x = this.vento.alvo = 0; this.penas.limpar(); this.poeira.limpar(); this.riscos.limpar(); for (const e of this.extras) e.limpar();
-    if (this.mula) { this.mula.pararGestos(); this.mula.frear(); this.mostrarMula(false); }
+    for (const nome in this.convidados) { const { anim } = this.convidados[nome]; anim.pararGestos(); anim.frear(); this.mostrar(nome, false); }
     const u = this.urubu; if (u) { u.pararGestos(); u.calar(); u.parar(); u.esperas = []; u.resmungo = 0; u.empoleirado = 0; u.inquietude = 1; u.panico = 0; u.expressao('neutra'); u.olhar('visitante'); u.por({ x: -6, y: 0, gira: 0 }); }
   }
 
@@ -230,8 +221,8 @@ export class Palco {
   enquadrarDeNovo() { const f = this.foco.x; this.enquadrar(this); this.foco.x = f; this.foco.novo = false; }
 
   liberar() {
-    this.parar(); this.urubu?.pararGestos(); this.urubu?.ator.liberar(); for (const e of this.extras) e.liberar?.(); this.fogoMula?.liberar(); this.penas.liberar(); this.poeira.liberar(); this.riscos.liberar();
+    this.parar(); this.urubu?.pararGestos(); this.urubu?.ator.liberar(); for (const e of this.extras) e.liberar?.(); for (const nome in this.convidados) { this.convidados[nome].liberar?.(); this[nome] = null; } this.penas.liberar(); this.poeira.liberar(); this.riscos.liberar();
     this.cena.environment?.dispose(); this.cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); if (o.shadow?.map) o.shadow.map.dispose(); });
-    this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.atores = []; this.extras = []; this.urubu = this.mula = null;
+    this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.atores = []; this.extras = []; this.convidados = {}; this.urubu = null;
   }
 }

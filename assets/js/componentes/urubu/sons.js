@@ -61,7 +61,7 @@ const grasnar = (t, k, pan) => voz(t, { pico: 0.48 * k, d: 0.3, altura: curva(30
 function acenderFogo(palco) {
   if (fogo) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = lado(0); s.buffer = marrom; s.loop = true; f.type = 'lowpass'; f.frequency.value = 620; g.gain.value = 0.0001; g.gain.setTargetAtTime(0.32, ctx.currentTime, 0.25); s.connect(f).connect(g).connect(p); s.start();
   fogo = { s, g, relogio: setInterval(() => {
-    const m = palco.mula, naTela = palco.mulaReg?.sombraVisivel && !document.hidden; if (!m || !naTela) { apagarFogo(); return; }
+    const m = palco.mula, naTela = palco.visivel('mula') && !document.hidden; if (!m || !naTela) { apagarFogo(); return; }
     const x = m.x / palco.W; if (p.pan) p.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, x * 2 - 1)), ctx.currentTime, 0.08); g.gain.setTargetAtTime(0.32 * Math.max(0.15, 1 - Math.max(0, Math.abs(x - 0.5) - 0.5) * 1.6), ctx.currentTime, 0.1);
     if (Math.random() < 0.55) sopro(ctx.currentTime, { pico: 0.05 + Math.random() * 0.08, a: 0.001, d: 0.012 + Math.random() * 0.02, f0: 1400 + Math.random() * 2600, q: 2, pan: x * 2 - 1 });      // estalos
   }, 90) };

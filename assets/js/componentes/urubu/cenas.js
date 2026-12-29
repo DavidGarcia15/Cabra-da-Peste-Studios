@@ -10,12 +10,20 @@
    posições são em unidades; ele em pé mede 2,4. c.X(3) é "três unidades
    para dentro da tela, a contar do lado por onde ele entrou".
 
-   Uma cena só aparece no site se estiver em "aparicoes", em
-   data/urubu.json. `figura`: as poses usadas na versão em figuras (sem 3D
-   ou com "reduzir movimento"); sem esse campo, a cena só existe em 3D.
+   Uma cena só aparece no site se for citada em data/urubu.json, em
+   "aparicoes" ou em "episodios". Além de `f`, ela pode ter:
+     figura      as poses usadas na versão em figuras (sem 3D ou com
+                 "reduzir movimento"); sem isto, só existe em 3D
+     quieta(q)   o roteiro da versão em figuras, se trocar de pose não
+                 bastar para contar a história (./figuras.js)
+     convidados  quem mais entra em cena: ['mula']
+     noMeio      só acontece com ele já em cena, no lugar do que fazia
+
    Para testar: abra a página com ?urubu=nome_da_cena
-   Passo a passo para criar cenas: ferramentas/mascote/LEIA-ME.md
+   Passo a passo para criar cenas: ferramentas/mascote/URUBU.md
    ===================================================================== */
+import { tempoDeLeitura } from './roteiro.js';
+
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const um = (lista) => lista[Math.floor(Math.random() * lista.length)];
 /** espera até a condição valer (ou o tempo acabar) */
@@ -23,11 +31,6 @@ const ate = async (c, cond, max = 6) => { for (let t = 0; t < max && !cond(); t 
 /** quanto ele já andou desde a entrada */
 const andou = (c) => (c.u.x - c.X(0)) * c.lado;
 const FRENTE = 0.92;                                                     // virado de lado, mas com o rosto aparecendo
-/** mandaram todo mundo embora no meio da perseguição: a mula se desfaz em fagulhas */
-function mulaSome({ palco }) {
-  const m = palco.mula; if (!m || !palco.mulaReg.sombraVisivel) return;
-  palco.fagulhas.soltar(m.x, 1.5, 0.2, { n: 46, v: [0, 2.2, 0.4], abre: 3.4, leve: true, dura: 1.1, tam: 1.35 }); palco.poeira.baforada(m.x, 0, { n: 10, forca: 1.5 }); m.frear(); palco.mostrarMula(false);
-}
 
 /* ---------- chegadas ---------- */
 const entra = {
@@ -189,11 +192,11 @@ export const CENAS = {
     u.gesto('vergonha', { dur: 60, lado }); u.expressao('arrependimento'); await c.esperar(0.5); await c.falar(c.fala, { gesto: false }); c.calar(); u.virar(-lado * 0.55); u.olhar('visitante'); await u.andarAte(X(-1.9), { vel: 2.6, frear: false });
   } },
   /** a Mula passa procurando por ele; ele espera ela sumir */
-  mula_passa: { precisaDaMula: true, async f(c) {
-    const { u, palco, W, X, lado } = c, m = await c.mula(), canto = X(W - 1.5); u.por({ x: canto, y: -2.9 });
-    m.por({ x: X(-3.4), lado }); m.clarear(2.2); palco.mostrarMula(); const vem = m.correrAte(X(W * 0.4), { vel: c.curto ? 2.4 : 3.2, frear: true }); await c.esperar(0.5); m.clarear(1); await vem;
+  mula_passa: { convidados: ['mula'], async f(c) {
+    const { u, palco, W, X, lado } = c, m = await c.convidado('mula'), canto = X(W - 1.5); u.por({ x: canto, y: -2.9 });
+    m.por({ x: X(-3.4), lado }); m.clarear(2.2); palco.mostrar('mula'); const vem = m.correrAte(X(W * 0.4), { vel: c.curto ? 2.4 : 3.2, frear: true }); await c.esperar(0.5); m.clarear(1); await vem;
     await m.gesto('bufar'); const procura = m.gesto('procurar'); u.olhar(m); u.expressao('medo'); await c.esperar(0.6); await u.mudarAltura(-1.4, { dur: 0.5 }); u.gesto('tremer', { dur: 2 }); await procura;
-    await u.mudarAltura(-2.95, { dur: 0.16, passa: false }); m.gesto('raspar'); await c.esperar(1.1); await m.gesto('empinar'); await m.correrAte(X(W + 5), { vel: 9 }); palco.mostrarMula(false); m.frear();
+    await u.mudarAltura(-2.95, { dur: 0.16, passa: false }); m.gesto('raspar'); await c.esperar(1.1); await m.gesto('empinar'); await m.correrAte(X(W + 5), { vel: 9 }); palco.mostrar('mula', false); m.frear();
     await c.esperar(0.5); await u.mudarAltura(-1.2, { dur: 0.5 }); u.olhar({ x: X(W + 4), y: 1.6, z: 1 }); await c.esperar(0.7); u.olhar('visitante'); u.expressao('alivio'); await u.gesto('suspirar');
     await c.falar(c.fala, { gesto: false }); c.calar(); await sai.descendo(c, { dur: 0.4 });
   } },
@@ -224,7 +227,7 @@ export const CENAS = {
   cutucado: { noMeio: true, async f(c) { const { u } = c; c.calar(); u.parar(); u.pararGestos(); u.gesto('susto', { altura: 0.45, volta: true }); await c.esperar(0.8); u.olhar('visitante'); await u.virar('visitante', { espera: 0.2 }); await c.falar(c.fala, { gesto: false }); c.calar(); await CENAS.vai_embora.f(c); } },
   /** mandaram ele sair: sai, mas fazendo questão de mostrar que não gostou */
   vai_embora: { noMeio: true, async f(c) {
-    const { u } = c; c.calar(); mulaSome(c); u.parar(); u.pararGestos(); u.inquietude = 1; u.expressao('indignacao');
+    const { u } = c; c.calar(); c.palco.despedir(); u.parar(); u.pararGestos(); u.inquietude = 1; u.expressao('indignacao');
     if (c.lugar.tipo === 'espia' || c.lugar.tipo === 'teto' || u.y < -0.4) { await c.esperar(0.25); await sai.descendo(c, { dur: 0.3 }); return; }
     if (u.modo === 'ar') { u.olhar('frente'); await u.voarAte(u.x + c.lado * (c.W + 3), u.y + 0.6, { pousar: false, vel: 7 }); return; }
     await c.esperar(0.3); if (c.lugar.el) await sai.voando(c); else await sai.correndo(c, { panico: 0.3, patina: 0 });
@@ -234,9 +237,19 @@ export const CENAS = {
      A PERSEGUIÇÃO
      ================================================================= */
   perseguicao: {
-    precisaDaMula: true, figura: ['deboche'],
+    convidados: ['mula'], figura: ['deboche'],
+    /** a mesma história, sem correria: ele duvida, a Mula aparece, ele some */
+    async quieta(q) {
+      const { fala, cabra, depois } = q;
+      await q.falar({ ...fala, exp: 'deboche' }, tempoDeLeitura(fala.texto)); q.calar(); await q.mudar('surpresa');
+      await q.convidado('mula', async () => {
+        await q.esperar(0.9); await q.mudar('medo'); await q.falar({ texto: fala.resto, exp: 'medo' }, 1.6);
+        q.calar(); q.marcar('aconteceu'); cabra?.expressao('surpresa', 5000); q.sumir(); await q.esperar(1);
+      });
+      await q.esperar(0.8); if (cabra && depois.cabra) { cabra.falar(depois.cabra, 'debochada', 4); await q.esperar(4); }
+    },
     async f(c) {
-      const { palco, u, W, lado: d } = c, m = await c.mula(), X = (x) => (d > 0 ? x : W - x);
+      const { palco, u, W, lado: d } = c, m = await c.convidado('mula'), X = (x) => (d > 0 ? x : W - x);
       const posto = clamp(W * 0.3, 2.6, 5.4), curto = W < 11, fala = c.fala;
 
       /* chega andando e fala como se nada fosse */
@@ -247,7 +260,7 @@ export const CENAS = {
 
       /* o indício: um clarão na beirada, os guizos, o chão tremendo */
       await c.esperar(fala.texto.length * 0.034 * 0.62);
-      m.por({ x: X(-2.95), lado: d }); m.clarear(3); palco.mostrarMula(); m.gesto('raspar');
+      m.por({ x: X(-2.95), lado: d }); m.clarear(3); palco.mostrar('mula'); m.gesto('raspar');
       let aviso = true; c.junto(async () => { while (aviso) { palco.fagulhas.soltar(X(-0.15), 0.7 + palco.rnd() * 2, 0.3, { n: 2, v: [d * (1.6 + palco.rnd() * 4), 0.4, 0.1], abre: 0.8, leve: true, dura: 1.2, tam: 1.2 }); await c.esperar(0.08); } });
       await dizendo;                                            // a frase para no meio
       u.inquietude = 0; u.expressao('surpresa', { forca: 0.7 }); await c.esperar(0.28);
@@ -270,7 +283,7 @@ export const CENAS = {
       palco.depenar(c.depois.nivel, { dur: 0.6, forca: 1.6, sopro: [d * 3.2, 1.6] }); c.marcar('aconteceu'); u.gesto('susto', { altura: 0.9 }); if (u.ordem) u.ordem.vel = curto ? 6.6 : 8.8;
       let fuma = true; c.junto(async () => { while (fuma) { palco.poeira.baforada(u.x - d * 0.75, u.y + 0.85, { n: 1, forca: 0.55, dir: -d, cor: '#2a211c', sobe: 1.6, tam: 1.1 }); await c.esperar(0.05); } });
       await foge; fuma = false; m.correrAte(X(W + 6), { vel: 9.6 });
-      await ate(c, () => (m.x - X(0)) * d > W + 4.4); palco.mostrarMula(false); m.frear();
+      await ate(c, () => (m.x - X(0)) * d > W + 4.4); palco.mostrar('mula', false); m.frear();
 
       /* sobra uma pena, que ninguém veio buscar */
       await c.esperar(0.35); palco.penaPerdida(X(W * 0.6), 2.3, { dura: 3.6 }); await c.esperar(c.cabra ? 1.6 : 3.4);

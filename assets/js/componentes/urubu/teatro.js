@@ -1,8 +1,8 @@
 /* =====================================================================
    O URUBU — O teatro: o palco 3D dentro da página
    ---------------------------------------------------------------------
-   - Só baixa o 3D quando uma aparição está para começar, e a Mula só
-     quando a cena precisa dela.
+   - Só baixa o 3D quando uma aparição está para começar, e os
+     convidados (a Mula, por exemplo) só quando a cena precisa deles.
    - Um canvas transparente, que não recebe cliques, do tamanho da cena.
    - Desenha apenas enquanto há cena; com a aba escondida, para.
    - Depois de alguns minutos sem uso, devolve toda a memória.
@@ -16,16 +16,16 @@ const DESCANSO = 200000;                                                // sem c
 
 export class Teatro {
   constructor({ qualidade = 'media', aoEvento = () => {}, aoFechar = () => {}, aoSom = () => {}, aoSumir = () => {} } = {}) {
-    Object.assign(this, { qualidade, aoEvento, aoFechar, aoSom, aoSumir }); this.el = null; this.palco = null; this.balao = null; this.lugar = null; this._conta = 0;
+    Object.assign(this, { qualidade, aoEvento, aoFechar, aoSom, aoSumir }); this.el = null; this.palco = null; this.balao = null; this.lugar = null; this._conta = 0; this._convidados = {};
     this._visivel = () => { if (!this.lugar) return; if (document.hidden) this.palco.parar(); else this.palco.iniciar(); };
     document.addEventListener('visibilitychange', this._visivel);
   }
 
   /** Baixa e prepara. Pode ser chamado antes da hora; chamadas repetidas esperam a mesma carga. */
-  async carregar({ mula = false } = {}) {
+  async carregar({ convidados = [] } = {}) {
     clearTimeout(this._descanso);
     await (this._carga ||= this._urubu().catch((e) => { this.liberar(); throw e; }));
-    if (mula) await (this._cargaMula ||= this._mula().catch((e) => { this._cargaMula = null; throw e; }));
+    for (const nome of convidados) await (this._convidados[nome] ||= this._convidado(nome).catch((e) => { delete this._convidados[nome]; throw e; }));
     if (!this.lugar) this._descansar();
   }
   async _urubu() {
@@ -36,7 +36,7 @@ export class Teatro {
     this.balao = new Balao(this.el, { aoFechar: this.aoFechar, aoSom: this.aoSom });
     await this.palco.preparar(); this.palco.passo(1 / 60); this.palco.desenhar();                     // o primeiro desenho é o mais caro: acontece escondido
   }
-  async _mula() { const modelo = await this.mod.carregarModelo(url('assets/mascote/mula.glb')); this.palco.porMula(modelo); await this.palco.preparar(); }
+  async _convidado(nome) { const modelo = await this.mod.carregarModelo(url(`assets/mascote/${nome}.glb`)); this.palco.porConvidado(nome, modelo); await this.palco.preparar(); }
   get pronto() { return !!(this.palco && this.palco.urubu); }
   get emCena() { return !!this.lugar; }
 
@@ -97,6 +97,6 @@ export class Teatro {
   /** Devolve tudo ao navegador: geometrias, texturas, contexto WebGL e o próprio elemento */
   liberar() {
     clearTimeout(this._descanso); this.lugar = null; this.balao?.liberar(); this.palco?.liberar(); this.el?.remove();
-    this.el = this.palco = this.balao = this._carga = this._cargaMula = null;
+    this.el = this.palco = this.balao = this._carga = null; this._convidados = {};
   }
 }
