@@ -1,14 +1,85 @@
 {
-  "_ajuda": "Imagens da galeria. Coloque o arquivo em assets/images/galeria/ (sugestão: uma pasta por jogo, ex.: assets/images/galeria/terra-de-brasa/) e escreva o caminho a partir dessa pasta em \"arquivo\" (ex.: \"terra-de-brasa/vila.jpg\"). \"proporcao\" ajuda a montar o mosaico sem pulos (16:9, 21:9, 4:3, 3:2, 1:1, 9:16...). \"miniatura\" é opcional (versão menor para a grade). \"jogo\" é o id do jogo em data/jogos.json. \"reservado\": true = espaço reservado (apague quando tiver suas imagens).",
-
+  "_ajuda": "Imagens reais de Terra de Brasa, selecionadas do repositório de desenvolvimento.",
   "imagens": [
-    { "id": "reservado-01", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura panorâmica", "alt": "", "jogo": "terra-de-brasa", "proporcao": "21:9", "ordem": 1, "reservado": true },
-    { "id": "reservado-02", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 2, "reservado": true },
-    { "id": "reservado-03", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para um retrato vertical", "alt": "", "jogo": "terra-de-brasa", "proporcao": "4:5", "ordem": 3, "reservado": true },
-    { "id": "reservado-04", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 4, "reservado": true },
-    { "id": "reservado-05", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para um detalhe quadrado", "alt": "", "jogo": "terra-de-brasa", "proporcao": "1:1", "ordem": 5, "reservado": true },
-    { "id": "reservado-06", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "3:2", "ordem": 6, "reservado": true },
-    { "id": "reservado-07", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma imagem vertical", "alt": "", "jogo": "terra-de-brasa", "proporcao": "9:16", "ordem": 7, "reservado": true },
-    { "id": "reservado-08", "arquivo": "", "miniatura": "", "legenda": "Espaço reservado para uma captura de tela", "alt": "", "jogo": "terra-de-brasa", "proporcao": "16:9", "ordem": 8, "reservado": true }
+    {
+      "id": "terra-brasa-01",
+      "arquivo": "terra-de-brasa/protagonista.png",
+      "miniatura": "",
+      "legenda": "O protagonista no sertão",
+      "alt": "Cena do protagonista no ambiente sertanejo",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 1
+    },
+    {
+      "id": "terra-brasa-02",
+      "arquivo": "terra-de-brasa/por-do-sol.png",
+      "miniatura": "",
+      "legenda": "O sertão ao pôr do sol",
+      "alt": "Paisagem do sertão ao pôr do sol",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 2
+    },
+    {
+      "id": "terra-brasa-03",
+      "arquivo": "terra-de-brasa/noite.png",
+      "miniatura": "",
+      "legenda": "A ambientação noturna",
+      "alt": "Cenário de Terra de Brasa durante a noite",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 3
+    },
+    {
+      "id": "terra-brasa-04",
+      "arquivo": "terra-de-brasa/campo-mandacaru.png",
+      "miniatura": "",
+      "legenda": "Campo de mandacarus",
+      "alt": "Vegetação de mandacarus no sertão",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 4
+    },
+    {
+      "id": "terra-brasa-05",
+      "arquivo": "terra-de-brasa/venda-barris.png",
+      "miniatura": "",
+      "legenda": "A venda do povoado",
+      "alt": "Venda sertaneja com barris no cenário",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 5
+    },
+    {
+      "id": "terra-brasa-06",
+      "arquivo": "terra-de-brasa/chuva-por-do-sol.png",
+      "miniatura": "",
+      "legenda": "Chuva no fim de tarde",
+      "alt": "Chuva sobre a paisagem do sertão ao entardecer",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 6
+    },
+    {
+      "id": "terra-brasa-07",
+      "arquivo": "terra-de-brasa/criaturas-dia-noite.jpg",
+      "miniatura": "",
+      "legenda": "Criaturas sob diferentes iluminações",
+      "alt": "Comparação das criaturas na iluminação diurna e noturna",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 7
+    },
+    {
+      "id": "terra-brasa-08",
+      "arquivo": "terra-de-brasa/visagens-e-bichos.jpg",
+      "miniatura": "",
+      "legenda": "Visagens e bichos do sertão",
+      "alt": "Visagens e criaturas desenvolvidas para Terra de Brasa",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 8
+    }
   ]
 }
