@@ -25,7 +25,7 @@ function abrir() {
   return true;
 }
 /** liga ou desliga (o botão do balão e o do rodapé passam por aqui) */
-export function ligar(sim) { tocou = true; if (sim && abrir()) { ctx.resume(); saida.gain.setTargetAtTime(0.5, ctx.currentTime, 0.02); guizos(ctx.currentTime + 0.03, 0.5, 0); } else if (ctx) { saida.gain.setTargetAtTime(0, ctx.currentTime, 0.03); apagarFogo(); } }
+export function ligar(sim) { tocou = true; if (sim && abrir()) { ctx.resume(); saida.gain.setTargetAtTime(0.5, ctx.currentTime, 0.02); guizos(ctx.currentTime + 0.25, 0.5, 0); } else if (ctx) { saida.gain.setTargetAtTime(0, ctx.currentTime, 0.03); apagarFogo(); } }
 
 /* ---------- peças ---------- */
 const lado = (pan) => { const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); if (p.pan) p.pan.value = Math.max(-0.85, Math.min(0.85, pan)); p.connect(saida); return p; };

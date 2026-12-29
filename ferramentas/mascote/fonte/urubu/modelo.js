@@ -346,6 +346,9 @@ const base3 = (dirY, nZ) => {                 // quaternion com +Y = dirY e +Z �
 };
 const sorteio = (semente) => { let a = semente >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
+/** raio dos ossos da asa: na raiz e na ponta */
+const GROSSURA = { braco: [0.095, 0.07], antebraco: [0.075, 0.055], mao: [0.056, 0.03] };
+
 export function distribuirPenas() {
   const penas = [], rnd = sorteio(1929);
   const por = (p) => { const r = (v) => Math.round(v * 1e4) / 1e4; penas.push({ ...p, pos: p.pos.map(r), q: p.q.toArray().map(r), ...(p.q2 ? { q2: p.q2.toArray().map(r), pos2: p.pos2.map(r) } : {}), comp: r(p.comp), larg: r(p.larg), firme: r(p.firme), tom: r(p.tom ?? (rnd() * 2 - 1)) }); };
@@ -455,6 +458,14 @@ export function distribuirPenas() {
     camada(0, [['braco', 3, B], ['antebraco', 5, A], ['mao', 3, M]], 0.05, -0.14, 0.62, 0.42, 0.215, 0.122, 0.035, 0.0, 0);
     camada(1, [['braco', 3, B], ['antebraco', 4, A], ['mao', 3, M]], -0.08, -0.1, 0.56, 0.33, 0.205, 0.138, 0.055, 0.035, 1);
     camada(2, [['braco', 2, B], ['antebraco', 4, A], ['mao', 2, M]], -0.19, -0.02, 0.46, 0.27, 0.19, 0.15, 0.062, 0.06, 2);
+    // marginais: peninhas que vestem a borda da frente do braço, em três fileiras (de cima, da frente e de baixo). Só aparecem com a asa aberta
+    const rm = sorteio(s > 0 ? 515 : 626);
+    for (const [teta, comp, larg, corre, passo] of [[0.95, 0.21, 0.16, 0.8, 0], [-0.05, 0.2, 0.155, 0.76, 0.5], [-1.1, 0.22, 0.165, 0.62, 0]]) for (const [osso, q] of [['braco', 5], ['antebraco', 6], ['mao', 4]]) for (let i = 0; i < q; i++) {
+      const u = (i + 0.2 + passo + (rm() - 0.5) * 0.3) / q, th = teta + (rm() - 0.5) * 0.3, r = mix(...GROSSURA[osso], u) * 0.9;
+      const n = V(0, Math.sin(th), Math.cos(th)), d = V(corre, 0, 0).addScaledVector(V(0, -Math.cos(th), Math.sin(th)), Math.sqrt(1 - corre * corre));
+      por({ osso: `${osso}_${lado}`, lado, grupo: 'marginal', pos: esp(V(u * RIG[osso], n.y * r, n.z * r)), q: espQ(base3(d, n).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), 0.16))),
+        comp: comp * (0.92 + rm() * 0.16), larg: larg * (0.95 + rm() * 0.1), curva: 0.62, firme: 0.3 + rm() * 0.7, arrepia: 0.5, frio: 0.7, tom: rm() * 0.7 - 0.1 });
+    }
     // escapulares: arremate do ombro, por cima da borda da asa
     for (let k = 0; k < 7; k++) {
       const u = k / 6, y = mix(0.62, 0.5, Math.abs(u - 0.4) * 1.4), z = mix(0.36, -0.3, u);
@@ -562,7 +573,6 @@ export function criarUrubu({ qualidade = 1 } = {}) {
   const corAsa = (x, y, z, c) => c.set(COR.peleRosa).lerp(new THREE.Color(COR.pele), 0.35);
   for (const [lado, s] of LADOS) {
     let pai = quadril, px = V(s * RIG.ombro[0], RIG.ombro[1], RIG.ombro[2]);
-    const r = { braco: [0.095, 0.07], antebraco: [0.075, 0.055], mao: [0.056, 0.03] };
     let qPai = new THREE.Quaternion();
     for (const osso of ['braco', 'antebraco', 'mao']) {
       const no = new THREE.Group(); no.name = `${osso}_${lado}`;
@@ -570,7 +580,7 @@ export function criarUrubu({ qualidade = 1 } = {}) {
       let q = quatOssoFechado(osso);
       if (s < 0) q = new THREE.Quaternion(q.x, -q.y, -q.z, q.w);
       no.quaternion.copy(qPai.clone().invert().multiply(q));
-      const geo = malhaOsso(RIG[osso], r[osso][0], r[osso][1], passo * 0.95, corAsa);
+      const geo = malhaOsso(RIG[osso], ...GROSSURA[osso], passo * 0.95, corAsa);
       if (s < 0) espelhar(geo);
       const m = new THREE.Mesh(geo, materialPele(0.72)); m.name = `${osso}_malha_${lado}`;
       no.add(m); pai.add(no);
