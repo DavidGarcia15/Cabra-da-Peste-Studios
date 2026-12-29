@@ -25,6 +25,7 @@ export const QUALIDADES = {
   leve: { dpr: 1.25, sombra: 0, detalhe: 1, penas: 22, poeira: 16, fagulhas: 24, fogo: 3, foguinhos: 6 },
 };
 const DIST = 11;                              // distância da câmera, em unidades
+const _qm = new THREE.Quaternion(), _eixoZ = new THREE.Vector3(0, 0, 1);
 
 export class Palco {
   /** @param {HTMLElement} recipiente elemento posicionado pelo site, que recebe o canvas */
@@ -118,6 +119,8 @@ export class Palco {
     else if (nome === 'pousou') this.poeira.baforada(d.x, chao, { n: 4, forca: 0.7 });
     else if (nome === 'caiu') this.poeira.baforada(d.x + Math.sign(a.direcao.v) * 0.6, chao, { n: 8, forca: 1.2, dir });
     else if (nome === 'penas') this.soltarPenas(d.n, { ...d, enfeite: true });
+    else if (nome === 'tosse') this.fumaca({ n: 3, forca: f, bico: true });
+    else if (nome === 'espirro') this.poeira.baforada(d.x + Math.sin(a.direcao.v) * 0.4, (a.y || 0) + 1.5, { n: 3, forca: 0.45, z: 0.8, cor: '#cdbd9e', sobe: 0.5 });
     this.aoEvento(nome, d, a);
   }
 
@@ -134,11 +137,32 @@ export class Palco {
       this.penas.soltar({ perfil: p.perfil, pos: alvo.pos, q: alvo.q, s: alvo.s, cor, lenta, dura: lenta ? 3.4 : 4.2, v: lenta ? [dx * 0.6, 0.5, 0.5] : [(dx * 2.2 + ang * 2) * forca + sopro[0], (1.6 + r() * 2.6) * forca + sopro[1], (0.4 + r() * 1.3) * forca] });
     }
   }
+  /** Fumacinha escura saindo dele (chamuscado) ou do bico */
+  fumaca({ n = 1, forca = 0.5, bico = false } = {}) { const u = this.urubu, s = Math.sin(u.direcao.v); this.poeira.baforada(u.x + (bico ? s * 0.45 : (this.rnd() - 0.5) * 0.5), (u.y || 0) + (bico ? 1.75 : 1.05 + this.rnd() * 0.6), { n, forca: bico ? 0.4 + 0.2 * forca : forca, dir: bico ? Math.sign(s) || 0 : 0, z: bico ? 0.85 : 0.2, cor: '#63564c', sobe: 1.7, tam: bico ? 0.85 : 1.05 }); }
   /** Uma pena que desce sozinha, devagar, sem dono */
   penaPerdida(x, y, { perfil = 'remige', dura = 5 } = {}) {
     const m = this.urubu.ator.penas.malhas[perfil].m, cor = new THREE.Color(); m.getColorAt(0, cor); const r = this.rnd; this.penas.chao = this.urubu.chao;
     this.penas.soltar({ perfil, pos: new THREE.Vector3(x, y, 0.4), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6, 0)), s: new THREE.Vector3(1, perfil === 'remige' ? 0.62 : 0.42, 1).multiplyScalar(0.9), v: [0, 0, 0], cor, lenta: true, dura });
   }
+  /* A pena da história: uma só, que ele acha no chão, leva no bico, põe de volta e perde outra vez */
+  penaNoChao(x, { z = 0.62, perfil = 'remige' } = {}) {
+    const cor = new THREE.Color(); this.urubu.ator.penas.malhas[perfil].m.getColorAt(0, cor); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.12, 0, -1.15, 'YXZ')), pos = new THREE.Vector3(x, this.urubu.chao + 0.04, z);
+    this.pena = this.penas.soltar({ perfil, pos, q, s: new THREE.Vector3(1.05, 0.66, 1), v: [0, 0, 0], cor }); this.pena.segue = () => {}; return this.pena;
+  }
+  /** `sim`: vai para o bico (ela sobe até ele num instante); senão, o bico só abre e ela fica onde está */
+  penaNoBico(sim = true) {
+    const a = this.pena, cab = this.urubu.ator.no.cabeca; if (!a) return; if (!sim) { a.segue = () => {}; return; }
+    const p0 = a.pos.clone(), q0 = a.q.clone(), alvo = new THREE.Vector3(), qa = new THREE.Quaternion(), vira = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, 0, Math.PI / 2 - 0.12)); let t = 0;
+    a.segue = (_, dt) => { t += dt; const k = suave(0, 0.12, t); cab.getWorldQuaternion(qa).multiply(vira); alvo.set(0.3, -0.03, 0.57); cab.localToWorld(alvo); a.pos.copy(p0).lerp(alvo, k); a.q.copy(q0).slerp(qa, k); };
+  }
+  /** espeta a pena no corpo, do lado em que o bico está. Fica torta, claro. */
+  devolverPena() {
+    const a = this.pena, u = this.urubu, corpo = u.ator.no.quadril; if (!a) return; const s = Math.sign(corpo.worldToLocal(a.pos.clone()).x) || 1;
+    const p0 = corpo.worldToLocal(a.pos.clone()), inv = corpo.getWorldQuaternion(new THREE.Quaternion()).invert(), q0 = inv.multiply(a.q.clone()), p1 = new THREE.Vector3(0.36 * s, 0.4, 0.42), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0.35 * s, -0.72 * s)), qa = new THREE.Quaternion(); let t = 0;
+    a.segue = (_, dt) => { t += dt; const k = suave(0, 0.2, t), x = Math.max(0, t - 0.18), mola = Math.exp(-5 * x) * Math.sin(x * 30) * 0.35 * suave(0.18, 0.2, t); a.pos.copy(p0).lerp(p1, k); corpo.localToWorld(a.pos); corpo.getWorldQuaternion(qa); a.q.copy(q0).slerp(q1, k).premultiply(qa).multiply(_qm.setFromAxisAngle(_eixoZ, mola)); };
+  }
+  /** e lá se vai ela de novo */
+  cairPena({ v = [0, 2.2, 1.2] } = {}) { const a = this.pena; if (!a) return; this.pena = null; a.segue = null; a.t = 0; a.noChao = 0; a.cai = 0.42; a.dura = 5; a.v.set(...v); this.penas.chao = this.urubu.chao; }
   /** Depena até `nivel` ao longo de `dur` segundos (as penas voam de verdade) */
   depenar(nivel, { dur = 1, forca = 1.4, sopro = [0, 0] } = {}) { const lista = this.urubu.ator.penas.queCairiam(nivel); this._depena = { lista, i: 0, t: 0, dur, forca, sopro, nivel }; }
 
@@ -181,7 +205,7 @@ export class Palco {
   acertou(x, y) { if (!this.urubu) return false; const a = this.urubu, cx = this.px(a.x), cy = this.altura - this.chao - this.px(a.y + 1.15); return Math.hypot((x - cx) / this.px(0.85), (y - cy) / this.px(1.35)) < 1; }
   /** Deixa o palco vazio e pronto para outra cena */
   limpar() {
-    this._depena = null; this.tremor = 0; this.vento.x = this.vento.alvo = 0; this.penas.limpar(); this.poeira.limpar(); this.riscos.limpar(); for (const e of this.extras) e.limpar();
+    this._depena = null; this.pena = null; this.tremor = 0; this.vento.x = this.vento.alvo = 0; this.penas.limpar(); this.poeira.limpar(); this.riscos.limpar(); for (const e of this.extras) e.limpar();
     if (this.mula) { this.mula.pararGestos(); this.mula.frear(); this.mostrarMula(false); }
     const u = this.urubu; if (u) { u.pararGestos(); u.calar(); u.parar(); u.esperas = []; u.resmungo = 0; u.empoleirado = 0; u.inquietude = 1; u.panico = 0; u.expressao('neutra'); u.olhar('visitante'); u.por({ x: -6, y: 0, gira: 0 }); }
   }

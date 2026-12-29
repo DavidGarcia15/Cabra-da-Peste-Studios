@@ -28,9 +28,9 @@ export class PenasSoltas {
   }
   /** Solta uma pena. `de` = {pos, q, s} no mundo; `v` = velocidade de saída */
   soltar({ perfil = 'folha', pos, q, s, v = [0, 1, 0], cor = null, lenta = false, dura = 5 }) {
-    const l = this.lotes[perfil], i = l.prox; l.prox = (i + 1) % l.lista.length;
-    const a = l.lista[i], r = this.rnd;
-    a.viva = true; a.t = 0; a.pos.copy(pos); a.q.copy(q); a.s.copy(s); a.v.set(...v); a.fase = r() * TAU; a.w = 2.1 + r() * 1.5; a.amp = 0.5 + r() * 0.5; a.giro = (r() - 0.5) * 3.2; a.cai = lenta ? 0.42 : 0.62 + r() * 0.5; a.rumo = r() * TAU; a.dura = dura * (0.8 + r() * 0.5); a.dobra = 0.15 + r() * 0.35; a.noChao = 0; a.rola = (r() - 0.5) * 9;
+    const l = this.lotes[perfil]; let i = l.prox; if (l.lista[i].segue) i = (i + 1) % l.lista.length;    // a pena que alguém segura não é reaproveitada
+    l.prox = (i + 1) % l.lista.length; const a = l.lista[i], r = this.rnd;
+    a.viva = true; a.segue = null; a.i = i; a.lote = l; a.t = 0; a.pos.copy(pos); a.q.copy(q); a.s.copy(s); a.v.set(...v); a.fase = r() * TAU; a.w = 2.1 + r() * 1.5; a.amp = 0.5 + r() * 0.5; a.giro = (r() - 0.5) * 3.2; a.cai = lenta ? 0.42 : 0.62 + r() * 0.5; a.rumo = r() * TAU; a.dura = dura * (0.8 + r() * 0.5); a.dobra = 0.15 + r() * 0.35; a.noChao = 0; a.rola = (r() - 0.5) * 9;
     l.m.setColorAt(i, cor || _c.setRGB(1, 1, 1)); l.m.instanceColor.needsUpdate = true;
     return a;
   }
@@ -40,6 +40,7 @@ export class PenasSoltas {
       let mexeu = false;
       lista.forEach((a, i) => {
         if (!a.viva) return; mexeu = true; this.vivas++; a.t += dt;
+        if (a.segue) { a.segue(a, dt); m.setMatrixAt(i, _m.compose(a.pos, a.q, a.s)); dobra.array[i * 2] = 0; dobra.array[i * 2 + 1] = a.dobra; return; }   // presa em alguma coisa
         const calma = 1 - Math.exp(-2.4 * a.t), arr = Math.exp(-2.6 * dt), osc = Math.sin(a.t * a.w + a.fase);
         if (!a.noChao) {
           // primeiro o arranco, depois a queda em zigue-zague de folha seca
@@ -63,9 +64,12 @@ export class PenasSoltas {
       if (mexeu) { m.instanceMatrix.needsUpdate = true; dobra.needsUpdate = true; }
     }
   }
-  limpar() { _m.makeScale(0, 0, 0); for (const { m, lista } of Object.values(this.lotes)) { lista.forEach((a, i) => { a.viva = false; m.setMatrixAt(i, _m); }); m.instanceMatrix.needsUpdate = true; } this.vivas = 0; }
+  limpar() { _m.makeScale(0, 0, 0); for (const { m, lista } of Object.values(this.lotes)) { lista.forEach((a, i) => { a.viva = false; a.segue = null; m.setMatrixAt(i, _m); }); m.instanceMatrix.needsUpdate = true; } this.vivas = 0; }
   liberar() { for (const { m } of Object.values(this.lotes)) { m.geometry.dispose(); m.dispose(); } this.material.dispose(); }
 }
+
+/* estes shaders escrevem a cor direto na tela, já em sRGB */
+const tinta = (cor) => new THREE.Color(cor).convertLinearToSRGB();
 
 /* ---------- poeira (também serve de fumaça) ---------- */
 const VERT = `
@@ -109,7 +113,7 @@ export class Poeira extends Lote {
   constructor({ max = 42, aleatorio = Math.random } = {}) { super(max, FRAG_PO); this.rnd = aleatorio; this.malha.renderOrder = 3; }
   baforada(x, y, { n = 4, forca = 1, dir = 0, z = 0.1, cor = '#a87c50', sobe = 0.6, tam = 1 } = {}) {
     const r = this.rnd;
-    for (let k = 0; k < n; k++) { const a = this.nova(); a.x = x + (r() - 0.5) * 0.35 * forca; a.y = y + 0.05 + r() * 0.1; a.z = z + (r() - 0.5) * 0.4; a.vx = dir * (0.6 + r() * 1.4) * forca + (r() - 0.5) * 1.1 * forca; a.vy = (0.25 + r() * 0.75) * sobe * forca; a.tam = (0.1 + r() * 0.12) * tam * mix(0.7, 1.2, forca); a.cresce = (0.45 + r() * 0.5) * tam * forca; a.dura = 0.5 + r() * 0.5; a.alfa = (0.34 + r() * 0.24) * clamp(forca, 0.35, 1); a.giro = r() * TAU; a.vg = (r() - 0.5) * 1.6; a.sem = r() * 50; a.cor = new THREE.Color(cor).multiplyScalar(0.75 + r() * 0.4); }
+    for (let k = 0; k < n; k++) { const a = this.nova(); a.x = x + (r() - 0.5) * 0.35 * forca; a.y = y + 0.05 + r() * 0.1; a.z = z + (r() - 0.5) * 0.4; a.vx = dir * (0.6 + r() * 1.4) * forca + (r() - 0.5) * 1.1 * forca; a.vy = (0.25 + r() * 0.75) * sobe * forca; a.tam = (0.1 + r() * 0.12) * tam * mix(0.7, 1.2, forca); a.cresce = (0.45 + r() * 0.5) * tam * forca; a.dura = 0.5 + r() * 0.5; a.alfa = (0.34 + r() * 0.24) * clamp(forca, 0.35, 1); a.giro = r() * TAU; a.vg = (r() - 0.5) * 1.6; a.sem = r() * 50; a.cor = tinta(cor).multiplyScalar(0.75 + r() * 0.4); }
   }
   passo(dt) {
     this.vivas = 0;
@@ -128,7 +132,7 @@ const FRAG_RISCO = `varying vec2 vUv; varying float vAlfa; varying vec3 vCor; va
   void main() { float a = smoothstep(1.0, 0.0, abs(vUv.y)) * smoothstep(-1.0, 0.7, vUv.x) * smoothstep(1.0, 0.92, vUv.x) * vAlfa; gl_FragColor = vec4(vCor * a, a); }`;
 export class Riscos extends Lote {
   constructor({ max = 18, aleatorio = Math.random } = {}) { super(max, FRAG_RISCO); this.rnd = aleatorio; this.malha.renderOrder = -2; }
-  soltar(x, y, dir, { n = 1, espalha = 1.6, cor = '#f3dfba' } = {}) { const r = this.rnd; for (let k = 0; k < n; k++) { const a = this.nova(); a.x = x - dir * r() * 0.8; a.y = y + r() * espalha; a.dir = dir; a.tam = 0.5 + r() * 0.8; a.dura = 0.16 + r() * 0.14; a.alfa = 0.2 + r() * 0.25; a.fino = 0.014 + r() * 0.016; a.cor = new THREE.Color(cor); } }
+  soltar(x, y, dir, { n = 1, espalha = 1.6, cor = '#f3dfba' } = {}) { const r = this.rnd; for (let k = 0; k < n; k++) { const a = this.nova(); a.x = x - dir * r() * 0.8; a.y = y + r() * espalha; a.dir = dir; a.tam = 0.5 + r() * 0.8; a.dura = 0.16 + r() * 0.14; a.alfa = 0.2 + r() * 0.25; a.fino = 0.014 + r() * 0.016; a.cor = tinta(cor); } }
   passo(dt) {
     this.vivas = 0;
     this.lista.forEach((a, i) => {

@@ -31,6 +31,9 @@ export function silenciarCabra(sim) {
   }
 }
 
+/* avisa o resto do site do que a cabra falou (o urubu escuta e às vezes se mete) */
+const avisar = (detalhe) => document.dispatchEvent(new CustomEvent('cabra:falou', { detail: detalhe }));
+
 const falas = (contexto) => (DADOS && DADOS.falas && DADOS.falas[contexto]) || [];
 const linha = (contexto) => {
   const f = falas(contexto);
@@ -161,16 +164,16 @@ class Cabra {
     }
     if (this.viewer) this.viewer.sacudir();
     if (this.cliques % 7 === 0 && DADOS && DADOS.falas.insistencia) {
-      this.falar(DADOS.falas.insistencia, { exp: 'feliz', duracao: 5200 });
+      this.falar(DADOS.falas.insistencia, { exp: 'feliz', duracao: 5200, motivo: 'insistencia' });
       return;
     }
     const doContexto = this.cliques === 1 ? linha(this.contexto) : '';
     const texto = doContexto || linha('clique') || 'Bééé.';
-    this.falar(texto, { exp: sortear(EXPRESSOES_REACAO), duracao: 4800 });
+    this.falar(texto, { exp: sortear(EXPRESSOES_REACAO), duracao: 4800, motivo: 'clique' });
   }
 
   /** Mostra um balão de fala com efeito de digitação */
-  async falar(texto, { exp = 'neutra', opcoes = null, duracao = 5200, anunciarFala = true } = {}) {
+  async falar(texto, { exp = 'neutra', opcoes = null, duracao = 5200, anunciarFala = true, motivo = '' } = {}) {
     if (!texto) return;
     this.calar(true);
     clearTimeout(this.timers.fechar);
@@ -195,6 +198,7 @@ class Cabra {
     balao.addEventListener('pointerenter', () => clearTimeout(this.timers.fechar));
     balao.addEventListener('pointerleave', () => { this.timers.fechar = setTimeout(() => this.calar(), 2600); });
     if (anunciarFala) anunciar(texto);
+    avisar({ motivo, texto, contexto: this.contexto });
 
     // digitação + boca mexendo
     const alvo = balao.querySelector('.balao__texto');
@@ -280,7 +284,7 @@ async function alimentar(cabra, botao) {
     ], { duration: 820, easing: 'cubic-bezier(.3,.6,.3,1)' }).finished.catch(() => {});
     palma.remove();
   }
-  cabra.falar(DADOS.falas.respostaAlimentar, { exp: 'feliz', duracao: 6000 });
+  cabra.falar(DADOS.falas.respostaAlimentar, { exp: 'feliz', duracao: 6000, motivo: 'comeu' });
 }
 
 /* =====================================================================
@@ -308,15 +312,20 @@ class Companheira {
     return !cabraSilenciada() && ehComputador() && !this.visivel && this.aparicoes < 2 && Date.now() - this.ultima > 30000 && !(heroVisivel && heroVisivel());
   }
 
-  aparecer(texto, exp = 'curiosa') {
-    if (!texto || !this.pode()) return;
-    this.aparicoes += 1;
+  /** entra em cena, sem falar */
+  entrar() {
     this.ultima = Date.now();
     this.visivel = true;
     this.el.removeAttribute('aria-hidden');
     this.el.querySelectorAll('button').forEach((b) => b.removeAttribute('tabindex'));
     this.el.classList.add('visivel');
-    setTimeout(() => this.cabra.falar(texto, { exp, duracao: 6500, anunciarFala: false }), 520);
+  }
+
+  aparecer(texto, exp = 'curiosa', motivo = '') {
+    if (!texto || !this.pode()) return;
+    this.aparicoes += 1;
+    this.entrar();
+    setTimeout(() => this.cabra.falar(texto, { exp, duracao: 6500, anunciarFala: false, motivo }), 520);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.esconder(), 7800);
   }
@@ -341,16 +350,54 @@ function vigiarSecoes() {
       const ctx = e.target.dataset.cabraFala;
       if (!e.isIntersecting || vistas.has(ctx)) return;
       vistas.add(ctx);
-      setTimeout(() => companheira && companheira.aparecer(linha(ctx), 'curiosa'), 900);
+      setTimeout(() => companheira && companheira.aparecer(linha(ctx), 'curiosa', ctx), 900);
     });
   }, { threshold: 0.35 });
   document.querySelectorAll('[data-cabra-fala]').forEach((s) => obs.observe(s));
 
   // visitante parado há um tempo
   let ocioso = 0;
-  const reiniciar = () => { clearTimeout(ocioso); ocioso = setTimeout(() => companheira && companheira.aparecer(linha('ocioso'), 'debochada'), 45000); };
+  const reiniciar = () => { clearTimeout(ocioso); ocioso = setTimeout(() => companheira && companheira.aparecer(linha('ocioso'), 'debochada', 'ocioso'), 45000); };
   ['scroll', 'pointermove', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, reiniciar, { passive: true }));
   reiniciar();
+}
+
+/* =====================================================================
+   Para conversar com o urubu (componentes/urubu): quem é a cabra que o
+   visitante está vendo, e como falar por ela sem mexer nas falas dela.
+   ===================================================================== */
+function paraConversa(c) {
+  const comp = companheira && companheira.cabra === c ? companheira : null;
+  return {
+    el: c.el,
+    lugar: () => c.palco.getBoundingClientRect(),
+    falando: () => !!c.balao,
+    falar: (texto, exp, seg = 4) => c.falar(texto, { exp, duracao: seg * 1000, anunciarFala: false, motivo: 'conversa' }),
+    calar: () => c.calar(),
+    expressao: (exp, ms = 0) => c.expressao(exp, ms),
+    /** a companheira fica no canto da tela por mais `ms` */
+    segurar(ms) { if (comp) { clearTimeout(comp.timer); comp.timer = setTimeout(() => comp.esconder(), ms); } },
+  };
+}
+
+/** A cabra que está na tela agora, ou null (também se foi silenciada) */
+export function cabraEmCena() {
+  if (cabraSilenciada() || !DADOS || DADOS.ativa === false) return null;
+  if (companheira && companheira.visivel) return paraConversa(companheira.cabra);
+  const c = instancias.find((x) => {
+    if (!x.palco || (companheira && x === companheira.cabra)) return false;
+    const r = x.palco.getBoundingClientRect();
+    return r.width > 0 && r.top + r.height * 0.5 > 60 && r.top + r.height * 0.5 < window.innerHeight - 20;
+  });
+  return c ? paraConversa(c) : null;
+}
+
+/** Traz a cabra para o canto da tela, para uma conversa (só no computador) */
+export async function chamarCabra() {
+  if (cabraSilenciada() || !DADOS || DADOS.ativa === false || !ehComputador()) return null;
+  if (!companheira) companheira = new Companheira();
+  if (!companheira.visivel) { companheira.entrar(); await esperar(620); }
+  return paraConversa(companheira.cabra);
 }
 
 /* =====================================================================
@@ -364,7 +411,7 @@ export function iniciarMascote(dados) {
     if (ctx === 'companheira') return;
     const cabra = new Cabra(el, ctx);
     if (ctx === 'hero') iniciarHero(cabra, ativa);
-    if (ctx === 'erro404' && ativa && !cabraSilenciada()) setTimeout(() => cabra.falar(linha('erro404'), { exp: 'surpresa', duracao: 9000 }), 900);
+    if (ctx === 'erro404' && ativa && !cabraSilenciada()) setTimeout(() => cabra.falar(linha('erro404'), { exp: 'surpresa', duracao: 9000, motivo: 'erro404' }), 900);
   });
   // a companheira só aparece na página inicial (nas internas já há cabras no conteúdo)
   if (ativa && ehComputador() && pagina === 'inicio') {

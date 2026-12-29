@@ -84,7 +84,7 @@ export class Animador {
   gesto(nome, op = {}) {
     const def = GESTOS[nome]; if (!def) return Promise.resolve();
     const g = { nome, def, t: 0, dur: op.dur || def.dur, k: op.forca ?? 1, lado: op.lado ?? (this.rnd() < 0.5 ? 1 : -1), op, d: {} };
-    if (def.unico !== false) this.gestosAtivos = this.gestosAtivos.filter((o) => o.nome !== nome);
+    if (def.unico !== false) this.gestosAtivos = this.gestosAtivos.filter((o) => { if (o.nome === nome) o.fim(); return o.nome !== nome; });
     this.gestosAtivos.push(g);
     return new Promise((ok) => { g.fim = ok; });
   }

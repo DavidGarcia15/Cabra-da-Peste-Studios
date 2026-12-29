@@ -27,6 +27,9 @@ export function avisoReservado(video) {
   });
 }
 
+/* avisa o resto do site que um vídeo começou (o urubu reage aos que falam dele) */
+const avisarInicio = (video, tipo) => document.dispatchEvent(new CustomEvent('video:tocou', { detail: { id: video.id, tipo } }));
+
 export function montarPlayer(palco, video, { autoplay = true } = {}) {
   palco.replaceChildren();
   const info = analisarVideo(video);
@@ -56,6 +59,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
     link.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;padding:.85rem 1.25rem;border-radius:999px;background:var(--cor-destaque, #c58b45);color:#17130f;font-weight:700;text-decoration:none;max-width:100%;';
     painel.appendChild(link);
     palco.appendChild(painel);
+    avisarInicio(video, info.tipo);
     return () => palco.replaceChildren();
   }
 
@@ -96,6 +100,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
       }));
     }
     el.addEventListener('error', () => falhou(info.fontes[info.fontes.length - 1].nome));
+    el.addEventListener('playing', () => avisarInicio(video, info.tipo), { once: true });
     palco.appendChild(el);
     if (autoplay) {
       const p = el.play();
@@ -113,6 +118,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
   iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
   iframe.allowFullscreen = true;
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+  if (autoplay) iframe.addEventListener('load', () => { if (iframe.src !== 'about:blank') avisarInicio(video, info.tipo); }, { once: true });
   palco.appendChild(iframe);
   return () => { iframe.src = 'about:blank'; palco.replaceChildren(); };
 }

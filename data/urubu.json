@@ -1,0 +1,287 @@
+{
+  "_ajuda": "O urubu: participação especial, aparece de vez em quando para reclamar. \"ativo\": false tira ele do site. Para incluir uma fala, acrescente uma linha no grupo certo de \"falas\". Para ver uma cena na hora, abra o site com ?urubu=nome (por exemplo ?urubu=tropeca) ou ?urubu=lista. O passo a passo completo está em ferramentas/mascote/URUBU.md.",
+
+  "ativo": true,
+
+  "regras": {
+    "_ajuda": "Tempos em segundos, contados só com a página à vista. [menor, maior] = sorteado entre os dois.",
+    "primeira": [24, 45],
+    "intervalo": [75, 170],
+    "ao_trocar_de_pagina": 14,
+    "por_pagina": 4,
+    "por_visita": 10
+  },
+
+  "plumagens": {
+    "_ajuda": "\"nivel\": quanto das penas sobrou (1 = todas). \"tortas\": quantas ficam fora do lugar.",
+    "inteiro": { "nivel": 1 },
+    "depenado": { "nivel": 0.43, "tortas": 3, "curativo": true },
+    "extremo": { "nivel": 0.1, "tortas": 2, "curativo": true }
+  },
+
+  "episodios": [
+    {
+      "_ajuda": "Liga um acontecimento a um vídeo de data/videos.json (pelo id). Dispara uma vez para cada visitante, quando este vídeo é o destaque da seção de vídeos.",
+      "video": "retorno-cabra-da-peste-novidades-terra-de-brasa-dezembro-2026",
+      "cena": "perseguicao",
+      "falas": ["descrenca"],
+      "plumagem": "depenado",
+      "cabra": "Eu disse que as imagens eram reais.",
+      "volta": { "cena": "volta_depenado", "falas": ["depois_da_perseguicao"], "espera": [6, 12] }
+    }
+  ],
+  "video_novo": { "_ajuda": "Vídeo em destaque que ainda não tem episódio: ele só comenta, uma vez.", "cena": "caminha_reclama", "falas": ["novidade"] },
+
+  "falas": {
+    "_ajuda": "\"exp\": neutra, irritacao, medo, desconfianca, surpresa, cansaco, deboche, desespero, alivio, arrependimento, indignacao. \"gesto\": negar, concordar, dar_de_ombros, reclamar, apontar, mostrar, cintura, suspirar, encarar, conferir, olhar_lado, sacudir, relogio. \"depois\": só depois de tantos segundos de visita. \"resto\": o que ele diz depois da pausa.",
+
+    "normais": [
+      { "texto": "Oxente, tu ainda tá aqui?", "exp": "surpresa", "gesto": "encarar", "depois": 60 },
+      { "texto": "Tô começando a achar que esse site é tua residência.", "exp": "deboche", "gesto": "conferir", "depois": 150 },
+      { "texto": "Alguém trabalha nessa empresa ou só eu reclamo?", "exp": "irritacao", "gesto": "reclamar" },
+      { "texto": "Eu só vim olhar. Não me envolvam.", "exp": "desconfianca", "gesto": "dar_de_ombros" },
+      { "texto": "Essa equipe ainda vai me dar um desgosto.", "exp": "cansaco", "gesto": "negar" },
+      { "texto": "Não sei como essa cabra aguenta.", "exp": "cansaco", "gesto": "negar" },
+      { "texto": "Fui ver se eu tava na esquina. Não tava. Voltei.", "exp": "deboche", "gesto": "dar_de_ombros" },
+      { "texto": "Reclamar não resolve. Mas me faz um bem danado.", "exp": "alivio", "gesto": "concordar" },
+      { "texto": "Num tô mal-humorado, não. Minha cara é essa.", "exp": "irritacao", "gesto": "apontar" },
+      { "texto": "Se perguntarem, eu tava de serviço.", "exp": "desconfianca", "gesto": "olhar_lado" },
+      { "texto": "Eu ia trabalhar hoje. Aí passou.", "exp": "alivio", "gesto": "dar_de_ombros" }
+    ],
+    "salario": [
+      { "texto": "Eu não recebo salário suficiente pra acompanhar essas atualizações.", "exp": "indignacao" },
+      { "texto": "Crachá eu tenho. Salário é que não.", "exp": "indignacao" },
+      { "texto": "Cadê o café dessa empresa? Só tem palma.", "exp": "irritacao" },
+      { "texto": "Vim falar do meu aumento. Qualquer coisa acima de zero eu aceito.", "exp": "deboche" }
+    ],
+    "demora": [
+      { "texto": "Dormiu aí, foi?", "exp": "deboche" },
+      { "texto": "Mexe esse dedo aí, criatura. Tô achando que travou.", "exp": "irritacao" },
+      { "texto": "Eu conto até três. Um… dois… ah, deixa pra lá.", "exp": "cansaco" }
+    ],
+
+    "inicio": [
+      { "texto": "Esse sol não se põe nunca, não?", "exp": "irritacao", "gesto": "olhar_lado" },
+      { "texto": "Chegou agora? Eu avisava pra ir embora, mas já que entrou…", "exp": "deboche", "gesto": "dar_de_ombros" }
+    ],
+    "jogos": [
+      { "texto": "Esse jogo ainda tá em desenvolvimento? Pensei que já fosse patrimônio histórico.", "exp": "deboche", "gesto": "mostrar" },
+      { "texto": "Mais uma novidade? Tomara que dessa vez não sobre pra mim.", "exp": "desconfianca", "gesto": "olhar_lado" },
+      { "texto": "Enquanto vocês desenvolvem, eu fico aqui trabalhando de graça.", "exp": "indignacao", "gesto": "reclamar" },
+      { "texto": "Diz que é mundo aberto. Deixaram a porteira sem cadeado, isso sim.", "exp": "deboche", "gesto": "concordar" },
+      { "texto": "Tem urubu nesse jogo? Se tiver, quero cachê.", "exp": "desconfianca", "gesto": "apontar" }
+    ],
+    "videos": [
+      { "texto": "Imagens reais. Infelizmente.", "exp": "cansaco", "gesto": "negar" },
+      { "texto": "Eu pedi dublê. Me deram foi um crachá.", "exp": "indignacao", "gesto": "mostrar" },
+      { "texto": "Quem filmou isso? Só pegou meu lado ruim.", "exp": "irritacao", "gesto": "arrumar" }
+    ],
+    "novidade": [{ "texto": "Vídeo novo, é? Já vi que vai sobrar pra mim.", "exp": "desconfianca", "gesto": "mostrar" }],
+    "video_de_novo": [
+      { "texto": "Esse vídeo eu não assisto de novo nem pagando.", "exp": "medo", "gesto": "negar" },
+      { "texto": "Tu botou pra passar de novo? Que maldade é essa?", "exp": "desespero", "gesto": "reclamar" }
+    ],
+    "galeria": [
+      { "texto": "Tanta paisagem e nenhuma foto minha.", "exp": "indignacao", "gesto": "mostrar" },
+      { "texto": "Bonito. De cima é melhor, mas tu não avoa, né?", "exp": "deboche", "gesto": "dar_de_ombros" },
+      { "texto": "Essa aí fui eu que tirei. Mentira.", "exp": "deboche", "gesto": "olhar_lado" }
+    ],
+    "sobre": [
+      { "texto": "Fui reclamar no RH. O RH era a cabra.", "exp": "arrependimento", "gesto": "negar" },
+      { "texto": "Aqui é tudo independente. Principalmente do meu pagamento.", "exp": "indignacao", "gesto": "reclamar" }
+    ],
+    "noticias": [
+      { "texto": "Não saiu uma linha sobre mim. Vou processar.", "exp": "indignacao", "gesto": "apontar" },
+      { "texto": "Notícia boa eu não trago. Só vim ler.", "exp": "deboche", "gesto": "dar_de_ombros" }
+    ],
+    "contato": [
+      { "texto": "Vai escrever? Pede aumento pra mim.", "exp": "deboche", "gesto": "concordar" },
+      { "texto": "Se for cobrança, eu não trabalho aqui.", "exp": "desconfianca", "gesto": "olhar_lado" }
+    ],
+    "pagina_erro404": [
+      { "texto": "Se perdeu também? Eu tô aqui desde terça.", "exp": "cansaco", "gesto": "dar_de_ombros" },
+      { "texto": "Procurei essa página a semana toda. Desisti.", "exp": "cansaco", "gesto": "negar" }
+    ],
+
+    "poleiro": [
+      { "texto": "Daqui eu vejo tudo. Inclusive tu enrolando.", "exp": "deboche", "gesto": "encarar" },
+      { "texto": "Isso aqui aguenta meu peso? Tarde demais pra perguntar.", "exp": "desconfianca", "gesto": "olhar_embaixo" },
+      { "texto": "A vista é boa. O aluguel é que é caro.", "exp": "cansaco", "gesto": "dar_de_ombros" }
+    ],
+    "espia": [
+      { "texto": "Não tô espiando. Tô fiscalizando.", "exp": "desconfianca" },
+      { "texto": "Faz de conta que eu não tô aqui.", "exp": "deboche" }
+    ],
+    "pendurado": [
+      { "texto": "Daqui o site fica até melhor.", "exp": "deboche" },
+      { "texto": "Que foi? Nunca viu ninguém descansando?", "exp": "irritacao" }
+    ],
+    "interrupcao": [
+      { "texto": "Péra, péra, péra!", "resto": "Não, nada não.", "exp": "surpresa" },
+      { "texto": "Urgente!", "resto": "Esqueci.", "exp": "surpresa" },
+      { "texto": "Para tudo!", "resto": "Pronto, pode continuar.", "exp": "indignacao" },
+      { "texto": "Com licença. Só vim interromper.", "exp": "deboche", "gesto": "concordar" }
+    ],
+    "tropeco": [
+      { "texto": "Tu não viu nada.", "exp": "desconfianca", "gesto": "encarar" },
+      { "texto": "Foi o chão que veio.", "exp": "indignacao", "gesto": "apontar" },
+      { "texto": "Quem deixou esse pixel aí?", "exp": "irritacao", "gesto": "reclamar" }
+    ],
+    "sobre_cabra": [
+      { "texto": "Olha ela lá. Se achando a dona do sertão.", "exp": "deboche" },
+      { "texto": "A estrela é ela. Eu sou só o que trabalha.", "exp": "cansaco" },
+      { "texto": "Fala baixo. Ela escuta até pensamento.", "exp": "medo" }
+    ],
+    "cutucado": [
+      { "texto": "Ei! Tira o dedo!", "exp": "irritacao" },
+      { "texto": "Tá me cutucando por quê? Eu não sou botão.", "exp": "indignacao" },
+      { "texto": "Clica na cabra, que ela gosta.", "exp": "cansaco" }
+    ],
+    "chamado": [
+      { "texto": "Chamou? Cobro hora extra.", "exp": "deboche", "gesto": "encarar" },
+      { "texto": "Que foi agora?", "exp": "irritacao", "gesto": "cintura" }
+    ],
+
+    "descrenca": [
+      { "texto": "Esse vídeo aí foi montagem. Eu não tenho medo de mula nenh…", "resto": "…uma." },
+      { "texto": "Aquele correndo no vídeo não era eu, era dublê. Nunca que eu ia correr de uma mula sem cab…", "resto": "…beça." },
+      { "texto": "Mula sem cabeça é conversa de menino. Nunca vi, não acredito e digo mais…", "resto": "…retiro o que eu disse." }
+    ],
+    "depois_da_perseguicao": [
+      { "texto": "Aquela desgraçada ainda tá atrás de mim!", "exp": "desespero", "gesto": "olhar_lado" },
+      { "texto": "Perdi minhas penas, minha dignidade e quase meu emprego!", "exp": "indignacao", "gesto": "reclamar" },
+      { "texto": "Não recomendo visitar o sertão depois da meia-noite.", "exp": "medo", "gesto": "negar" },
+      { "texto": "Isso aí não tava no contrato!", "exp": "indignacao", "gesto": "apontar" },
+      { "texto": "A Cabra pediu novidades. Trouxe foi prejuízo!", "exp": "indignacao", "gesto": "mostrar" },
+      { "texto": "Eu era um urubu respeitado antes de conhecer essa criatura.", "exp": "arrependimento", "gesto": "suspirar" },
+      { "texto": "Num vou mais trabalhar nessa empresa!", "exp": "irritacao", "gesto": "reclamar" }
+    ],
+    "depenado": [
+      { "texto": "Não comenta minha aparência.", "exp": "irritacao", "gesto": "encarar" },
+      { "texto": "Foi um acidente de trabalho.", "exp": "cansaco", "gesto": "dar_de_ombros" },
+      { "texto": "A indenização ainda não chegou.", "exp": "indignacao", "gesto": "cintura" },
+      { "texto": "A mula levou minhas penas e o estúdio levou o resto.", "exp": "cansaco", "gesto": "mostrar" },
+      { "texto": "Pelo menos ainda tenho o bico.", "exp": "alivio", "gesto": "concordar" },
+      { "texto": "É corte novo. Moda no sertão.", "exp": "deboche", "gesto": "mostrar" },
+      { "texto": "Tô leve. Tô péssimo, mas tô leve.", "exp": "cansaco", "gesto": "dar_de_ombros" },
+      { "texto": "Bate foto não.", "exp": "irritacao", "gesto": "negar" }
+    ],
+    "extremo": [
+      { "texto": "Não olha! NÃO OLHA!", "exp": "desespero" },
+      { "texto": "Pronto. Era só o que faltava.", "exp": "arrependimento" }
+    ],
+    "pena": [
+      { "texto": "Vem cá, minha filha. Volta.", "exp": "arrependimento" },
+      { "texto": "Mais uma. Amanhã eu passo cola.", "exp": "cansaco" }
+    ],
+    "mula_passou": [
+      { "texto": "Se ela perguntar, eu me mudei.", "exp": "desconfianca" },
+      { "texto": "Eu não tava aqui. Nem tu.", "exp": "desconfianca" }
+    ]
+  },
+
+  "aparicoes": [
+    { "_ajuda": "Cada linha é um jeito de ele aparecer. \"cena\" vem de assets/js/componentes/urubu/cenas.js. \"lugar\": chao, inteiro, beirada, poleiro, espia, teto, ceu (o primeiro que couber). \"falas\": grupos; @lugar = a seção ou página à vista, @estado = a plumagem. \"peso\": quanto maior, mais comum. \"calado\": chance de não dizer nada. Também: paginas, secoes, plumagem, depois, parado, vezes, cabra, computador.", "id": "_", "ligada": false },
+    { "id": "caminha_reclama", "cena": "caminha_reclama", "lugar": ["chao"], "falas": ["@lugar", "@estado", "normais"], "peso": 3 },
+    { "id": "empoleirado", "cena": "empoleirado", "lugar": ["poleiro"], "falas": ["@lugar", "@estado", "poleiro"], "peso": 3 },
+    { "id": "reprova", "cena": "reprova", "lugar": ["chao"], "falas": ["normais", "@estado"], "calado": 0.6, "peso": 1.7 },
+    { "id": "canto", "cena": "canto", "lugar": ["beirada"], "falas": ["espia", "@lugar", "@estado"], "calado": 0.35, "peso": 2 },
+    { "id": "espia", "cena": "espia", "lugar": ["espia"], "falas": ["espia", "@lugar"], "calado": 0.25, "peso": 1.8 },
+    { "id": "pendurado", "cena": "espia", "lugar": ["teto"], "falas": ["pendurado"], "peso": 0.9, "vezes": 1 },
+    { "id": "interrompe", "cena": "interrompe", "lugar": ["poleiro", "chao"], "falas": ["interrupcao"], "peso": 1.5, "vezes": 2 },
+    { "id": "tropeca", "cena": "tropeca", "lugar": ["chao"], "falas": ["tropeco"], "peso": 1.5, "vezes": 1 },
+    { "id": "pousa_observa_voa", "cena": "pousa_observa_voa", "lugar": ["poleiro"], "peso": 1.4 },
+    { "id": "assusta_elemento", "cena": "assusta_elemento", "lugar": ["poleiro"], "peso": 1.2, "vezes": 1 },
+    { "id": "barulho", "cena": "barulho", "lugar": ["chao"], "peso": 1.2, "vezes": 1 },
+    { "id": "passa_voando", "cena": "passa_voando", "lugar": ["ceu"], "peso": 0.9 },
+    { "id": "foge_calado", "cena": "foge_calado", "lugar": ["inteiro"], "peso": 0.8, "vezes": 1 },
+    { "id": "cobra_salario", "cena": "cobra_salario", "lugar": ["chao"], "falas": ["salario"], "peso": 1.2, "vezes": 1, "depois": 60 },
+    { "id": "demora", "cena": "demora", "lugar": ["chao"], "falas": ["demora"], "peso": 7, "parado": 30, "vezes": 2 },
+    { "id": "observa_cabra", "cena": "observa_cabra", "lugar": ["chao"], "falas": ["sobre_cabra"], "calado": 0.25, "peso": 1.6, "cabra": true, "vezes": 1 },
+    { "id": "acha_pena", "cena": "acha_pena", "lugar": ["chao"], "falas": ["pena"], "peso": 2, "plumagem": ["depenado"], "vezes": 1 },
+    { "id": "extremo", "cena": "extremo", "lugar": ["chao"], "falas": ["extremo"], "peso": 0.8, "plumagem": ["depenado"], "vezes": 1, "depois": 150 },
+    { "id": "mula_passa", "cena": "mula_passa", "lugar": ["inteiro"], "falas": ["mula_passou"], "peso": 0.6, "plumagem": ["depenado"], "vezes": 1, "depois": 240 }
+  ],
+
+  "conversas": [
+    {
+      "_ajuda": "Diálogos com a cabra. \"quando\": o motivo da fala dela (ocioso, clique, comeu, insistencia, erro404 ou uma seção) e \"disse\" = um trecho do que ela falou. Com \"aparece\", a conversa entra no sorteio das aparições e a cabra é chamada. Em \"passos\", \"para\": \"cabra\" faz ele falar olhando para ela.",
+      "id": "pagamento", "aparece": { "secoes": ["sobre"], "peso": 5 }, "chega": "correndo",
+      "passos": [
+        { "quem": "cabra", "texto": "O Cabra da Peste é um estúdio sério, independente e muito bem organiza…", "exp": "neutra", "interrompida": true },
+        { "quem": "urubu", "texto": "Tá bom, já entendemos. Cadê meu pagamento?", "exp": "irritacao", "gesto": "cintura" },
+        { "quem": "cabra", "texto": "Pagamento? Urubu aqui é voluntário.", "exp": "debochada", "reacao": "surpresa" },
+        { "quem": "urubu", "texto": "Eu sabia que devia ter lido o contrato.", "exp": "arrependimento", "gesto": "negar" }
+      ]
+    },
+    {
+      "id": "pagamento_clique", "quando": "clique", "disse": "trabalhando duro", "chance": 0.6, "chega": "correndo",
+      "passos": [
+        { "quem": "urubu", "texto": "Tá bom, já entendemos. Cadê meu pagamento?", "exp": "irritacao", "gesto": "cintura" },
+        { "quem": "cabra", "texto": "Pagamento? Urubu aqui é voluntário.", "exp": "debochada", "reacao": "indignacao" }
+      ]
+    },
+    {
+      "id": "todo_dia", "quando": "ocioso", "chance": 0.75, "chega": "subindo", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "Ela reclama disso todo dia. Eu não aguento mais.", "exp": "cansaco", "gesto": "negar" },
+        { "quem": "cabra", "texto": "Olha quem fala de reclamar.", "exp": "debochada", "reacao": "indignacao" }
+      ]
+    },
+    {
+      "id": "corte_novo", "aparece": { "plumagem": ["depenado"], "peso": 2.4, "vezes": 1 }, "chega": "andando",
+      "passos": [
+        { "quem": "cabra", "texto": "Que corte é esse, urubu? Foi no barbeiro da mula?", "exp": "debochada", "reacao": "irritacao" },
+        { "quem": "urubu", "texto": "Vai rir até aparecer outra mula atrás de tu!", "exp": "indignacao", "gesto": "apontar", "para": "cabra" }
+      ]
+    },
+    {
+      "id": "bora_trabalhar", "aparece": { "secoes": ["jogos"], "paginas": ["inicio", "jogo"], "peso": 3.4, "vezes": 1 }, "chega": "andando",
+      "passos": [
+        { "quem": "urubu", "texto": "Esse jogo ainda tá em desenvolvimento? Pensei que já fosse patrimônio histórico.", "exp": "deboche", "gesto": "mostrar" },
+        { "quem": "cabra", "texto": "Menos conversa, urubu. Bora trabalhar.", "exp": "neutra", "reacao": "surpresa" },
+        { "quem": "urubu", "texto": "Enquanto vocês desenvolvem, eu fico aqui trabalhando de graça.", "exp": "indignacao", "gesto": "reclamar" }
+      ]
+    },
+    {
+      "id": "e_pra_mim", "quando": "comeu", "chance": 0.8, "chega": "subindo", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "E pra mim, nada?", "exp": "indignacao", "gesto": "mostrar" },
+        { "quem": "cabra", "texto": "Tem palma.", "exp": "feliz", "reacao": "cansaco" },
+        { "quem": "urubu", "texto": "Todo dia é palma nessa empresa.", "exp": "cansaco", "gesto": "suspirar" }
+      ]
+    },
+    {
+      "id": "estagiario", "quando": "insistencia", "chance": 1, "chega": "subindo", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "E eu, que tô aqui há anos, sou o quê?", "exp": "indignacao", "gesto": "mostrar", "para": "cabra" },
+        { "quem": "cabra", "texto": "Estagiário.", "exp": "piscando", "reacao": "desespero", "pausa": 0.7 }
+      ]
+    },
+    {
+      "id": "nao_sabe", "quando": "noticias", "disse": "não pode revelar", "chance": 0.6, "chega": "subindo", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "Ela não sabe de nada. Também tá esperando.", "exp": "deboche", "gesto": "olhar_lado" },
+        { "quem": "cabra", "texto": "Volta pro serviço.", "exp": "neutra", "reacao": "medo" }
+      ]
+    },
+    {
+      "id": "contratos", "quando": "contato", "disse": "correspondência", "chance": 0.6, "chega": "subindo", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "Já comeu três contratos. Um era o meu.", "exp": "indignacao", "gesto": "apontar", "para": "cabra" },
+        { "quem": "cabra", "texto": "Tava sem sal.", "exp": "debochada", "reacao": "desespero" }
+      ]
+    },
+    {
+      "id": "reais_demais", "quando": "videos", "disse": "Imagens reais", "chance": 0.7, "plumagem": ["depenado"], "chega": "andando", "espera": true,
+      "passos": [{ "quem": "urubu", "texto": "Reais até demais. Olha o meu estado.", "exp": "indignacao", "gesto": "mostrar" }]
+    },
+    {
+      "id": "eu_passei", "quando": "erro404", "chance": 1, "chega": "andando", "espera": true,
+      "passos": [
+        { "quem": "urubu", "texto": "Eu passei. Faz três dias.", "exp": "cansaco", "gesto": "dar_de_ombros" },
+        { "quem": "cabra", "texto": "E ninguém sentiu falta.", "exp": "debochada", "reacao": "indignacao" }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@
    Para criar um gesto novo, copie um daqui, mude o nome e os números.
    Ele já pode ser usado nas cenas: await u.gesto('nome')
    ===================================================================== */
-import { clamp, mix, suave, envelope, linha, trecho, curva } from '../comum/ritmo.js';
+import { TAU, clamp, mix, suave, envelope, linha, trecho, curva } from '../comum/ritmo.js';
 
 const DOIS = ['E', 'D'];
 /** canal do lado escolhido: lado +1 = esquerda dele (direita da tela, de frente) */
@@ -67,6 +67,19 @@ export const GESTOS = {
     if (g.em(0.5)) a.evento('passo', { forca: 0.8, px: a.x });
   } },
 
+  /** se debruça para o lado (de trás da beirada da tela); lado +1 = para a direita */
+  debrucar: { dur: 3, f(g, p) { const e = linha(g.t, [[0, 0], [0.3, 1.12], [0.48, 1], [g.dur - 0.35, 1], [g.dur, 0]]), v = Math.sin(g.t * 2.3) * 0.04 * e; p.rola -= (0.62 + v) * g.lado * e * g.k; p.corpoX += 0.34 * g.lado * e * g.k; p.corpoY -= 0.07 * e; p.pescoco += 0.42 * e; p.pescocoZ -= 0.16 * g.lado * e; p.cabZ += (0.46 + v) * g.lado * e; const k = g.lado > 0 ? 'D' : 'E'; p[`asa${k}`] = Math.max(p[`asa${k}`], 0.4 * e); p[`bate${k}`] += 0.35 * e; p[`pe${k}y`] += 0.16 * e; p[`pe${k}g`] += 0.6 * e; } },
+  /** confere a hora num relógio que não existe */
+  relogio: { dur: 2.2, f(g, p) { const k = L(g), e = linha(g.t, [[0, 0], [0.34, 1.05], [0.46, 1], [1.75, 1], [2.1, 0]]), t = Math.max(0, Math.sin(g.t * 15)) * suave(0.7, 0.8, g.t) * (1 - suave(1.4, 1.5, g.t)); p[`asa${k}`] = Math.max(p[`asa${k}`], 0.92 * e); p[`bate${k}`] += 0.06 * e; p[`cot${k}`] += 0.1 * e; p[`varre${k}`] += 0.5 * e; p[`abraca${k}`] += 1.05 * e; p[`vira${k}`] -= 1.2 * e; p.cabY += 0.5 * g.lado * e; p.cabX += 0.34 * e + 0.05 * t; p.olhoY -= 0.55 * e; p.olhoX += 0.25 * g.lado * e; p.pescoco -= 0.05 * e; p.sobE += 0.5 * e; p.sobD -= 0.2 * e; const b = k === 'E' ? 'D' : 'E'; p[`pe${b}g`] -= 0.42 * t; p[`pe${b}y`] += 0.05 * t; } },
+  /** tosse três vezes e solta fumaça */
+  tossir: { dur: 1.9, f(g, p, a) { for (const [i, t0] of [[0, 0.12], [1, 0.55], [2, 0.92]]) { const x = g.t - t0, m = x > 0 ? Math.exp(-9 * x) * (1.1 - 0.15 * i) : 0; p.inclina += 0.42 * m; p.cabX += 0.35 * m; p.pescoco -= 0.22 * m; p.bico = Math.max(p.bico, 0.95 * m); p.supE *= 1 - 0.85 * m; p.supD *= 1 - 0.85 * m; p.arrepio += 0.35 * m; p.corpoY -= 0.07 * m; p.soltaE += 0.4 * m; p.soltaD += 0.4 * m; if (g.em(t0 + 0.03)) a.evento('tosse', { forca: 1 - 0.2 * i }); } const e = envelope(g.t, g.dur, 0.1, 0.4); p.inclina += 0.1 * e; p.colar += 0.2 * e; } },
+  /** anda mancando, com uma asa arrastando (some sozinho quando ele para) */
+  mancar: { dur: 60, f(g, p, a) { const w = Math.max(a.peso.andar.v, 0), ap = Math.cos(TAU * (a.fase - 0.31)), k = L(g), s = g.lado; const cai = Math.max(0, ap * s) * w; p.corpoY -= 0.13 * cai; p.rola -= 0.12 * cai * s; p.inclina += 0.1 * w + 0.08 * cai; p.pescoco -= 0.18 * w; p.cabX += 0.1 * w + 0.12 * cai; p[`solta${k}`] += 0.85; p[`asa${k}`] = Math.max(p[`asa${k}`], 0.16); p[`cot${k}`] -= 0.5; p[`varre${k}`] -= 0.25; } },
+  /** abaixa e bica alguma coisa no chão (aos 0,62 s) */
+  catar: { dur: 1.7, f(g, p, a) { const e = linha(g.t, [[0, 0], [0.12, -0.12], [0.5, 0.86], [0.62, 1], [0.72, 0.84], [1.0, 0.88], [1.5, 0]]); p.inclina += 0.78 * e; p.corpoY -= 0.24 * e; p.corpoZ -= 0.1 * e; p.pescoco += 0.5 * e; p.pescocoX += 0.85 * e; p.cabX += 0.35 * e; p.caudaX -= 0.5 * e; p.caudaAbre += 0.2 * e; p.bico = Math.max(p.bico, 0.55 * envelope(g.t, 0.68, 0.3, 0.1)); p.olhoY -= 0.35 * e; for (const k of DOIS) p[`solta${k}`] += 0.4 * Math.max(0, e); if (g.em(0.62)) a.evento('bicada'); } },
+  /** espia o que tem embaixo dos pés */
+  olhar_embaixo: { dur: 1.9, f(g, p) { const e = envelope(g.t, g.dur, 0.3, 0.35); p.inclina += 0.36 * e * g.k; p.pescoco += 0.3 * e; p.pescocoX += 0.55 * e * g.k; p.cabX += 0.5 * e; p.cabY += 0.22 * g.lado * e + 0.2 * Math.sin(g.t * 3.4) * e; p.olhoY -= 0.7 * e; p.sobE += 0.3 * e; p.sobD += 0.3 * e; p.caudaX -= 0.3 * e; } },
+
   /* ---------- asas que falam ---------- */
   /** abre uma asa como quem diz "olha aí" */
   mostrar: { dur: 1.7, f(g, p) { const k = L(g), e = linha(g.t, [[0, 0], [0.26, 1.1], [0.42, 1], [1.2, 0.96], [1.6, 0]]); p[`asa${k}`] = Math.max(p[`asa${k}`], 0.78 * e); p[`bate${k}`] += 0.28 * e + 0.05 * Math.sin(g.t * 9) * e; p[`vira${k}`] -= 1.15 * e; p[`cot${k}`] += 0.28 * e; p[`varre${k}`] -= 0.2 * e; p.rola -= 0.09 * g.lado * e; p.torce += 0.14 * g.lado * e; p.cabZ += 0.12 * g.lado * e; } },
@@ -109,7 +122,7 @@ export const GESTOS = {
   } },
   /** uma pena se solta e ele acompanha a queda com os olhos */
   perder_pena: { dur: 2.6, f(g, p, a) {
-    if (g.em(0.1)) a.evento('penas', { n: 1, forca: 0.25, lado: g.lado, lenta: true });
+    if (g.em(0.1) && g.op.solta !== false) a.evento('penas', { n: 1, forca: 0.25, lado: g.lado, lenta: true });
     const v = envelope(g.t, g.dur, 0.35, 0.3), desce = trecho(g.t, 0.3, 1.9);
     p.cabY += 0.55 * g.lado * v; p.cabX += mix(-0.1, 0.5, desce) * v; p.olhoX += 0.4 * g.lado * v; p.olhoY += mix(0.3, -0.6, desce) * v; p.cabZ += 0.12 * g.lado * Math.sin(g.t * 3) * v; p.sobIE -= 0.6 * v; p.sobID -= 0.6 * v; p.sobE += 0.4 * v; p.sobD += 0.4 * v;
   } },
