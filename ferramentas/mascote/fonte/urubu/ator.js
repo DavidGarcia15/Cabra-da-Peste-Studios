@@ -3,14 +3,14 @@
    ---------------------------------------------------------------------
    Recebe uma POSE (números com nome) e move o modelo: pescoço, asas,
    pernas apoiadas no chão, pálpebras, bico e penas. Não decide nada:
-   quem escolhe o que ele faz são as animações (./animacoes.js).
+   quem escolhe o que ele faz é o animador (./animador.js).
 
    Medidas em "unidades" (o urubu em pé tem cerca de 2,3). Ângulos em
    radianos. +X = esquerda dele (direita da tela quando ele olha para nós).
    ===================================================================== */
 import * as THREE from 'three';
 import { angulosPalpebra } from '../expressoes.js';
-import { Plumagem, materialPena } from './penas.js';
+import { Plumagem, materialPena, abrirPenas } from './penas.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -77,7 +77,7 @@ export class AtorUrubu {
     this.crachaBase = n.cracha ? n.cracha.rotation.clone() : null;
     this.crachaZ = n.cracha ? n.cracha.position.z : 0;
     this.material = materialPena();
-    this.penas = new Plumagem(dados.penas, (nome) => n[nome], { detalhe, material: this.material });
+    this.penas = new Plumagem(abrirPenas(dados.penas), (nome) => n[nome], { detalhe, material: this.material });
     this.raiz.add(this.penas.grupo);
     this.asaQ = { fechada: {}, aberta: {} };
     for (const estado of ['fechada', 'aberta']) for (const osso of ['braco', 'antebraco', 'mao']) this.asaQ[estado][osso] = quatOsso(dados.asa[estado][osso], dados.asa.cima[estado]);
@@ -272,6 +272,5 @@ function acharDados(modelo) {
   let d = null;
   modelo.traverse((o) => { if (!d && o.userData && o.userData.penas) d = o.userData; });
   if (!d) throw new Error('O modelo do urubu não traz a lista de penas');
-  if (typeof d.penas === 'string') d = { ...d, penas: JSON.parse(d.penas) };
   return d;
 }

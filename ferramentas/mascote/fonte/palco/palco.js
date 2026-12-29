@@ -166,9 +166,25 @@ export class Palco {
       const alto = Math.max(0, a.anim.pose.y - (a.anim.chao || 0)) + (a.nome === 'mula' ? Math.max(0, a.anim.pose.corpoY) * 1.2 : 0), s = a.sombra, k = (1 - clamp(alto / 2.4, 0, 1)) * (1 - clamp(a.anim.peso?.voar.v || 0, 0, 1));
       s.position.set(a.anim.pose.x + (a.sombraX || 0), (a.anim.chao || 0) + 0.004, 0.02); s.scale.set(s.userData.raio * mix(0.6, 1, k), 1, Math.min(0.85, s.userData.raio * 0.8) * mix(0.6, 1, k)); s.material.uniforms.uForca.value = 0.55 * k * k * (a.anim.opaco ?? 1); s.visible = k > 0.02 && a.sombraVisivel !== false;
     }
-    this._camera(dt);
+    this._camera(dt); this.aoQuadro?.(dt);
   }
   desenhar() { this.r.render(this.cena, this.camera); }
+
+  /** Compila os materiais antes de aparecer, sem travar a página */
+  async preparar() { try { await this.r.compileAsync(this.cena, this.camera); } catch { /* compila na hora */ } }
+  /** Onde está o alto da cabeça do urubu, em pixels do canvas (de cima para baixo). Serve para o balão. */
+  topoUrubu() {
+    const cab = this.urubu.ator.no.cabeca, v = (this._topo ||= new THREE.Vector3()); cab.getWorldPosition(v); v.y += 0.56; const c = this.camera.position, k = DIST / (DIST - v.z);
+    return { x: this.px(c.x + (v.x - c.x) * k), y: this.altura - this.chao - this.px(c.y + (v.y - c.y) * k) };
+  }
+  /** O ponto (em pixels do canvas) está em cima do urubu? */
+  acertou(x, y) { if (!this.urubu) return false; const a = this.urubu, cx = this.px(a.x), cy = this.altura - this.chao - this.px(a.y + 1.15); return Math.hypot((x - cx) / this.px(0.85), (y - cy) / this.px(1.35)) < 1; }
+  /** Deixa o palco vazio e pronto para outra cena */
+  limpar() {
+    this._depena = null; this.tremor = 0; this.vento.x = this.vento.alvo = 0; this.penas.limpar(); this.poeira.limpar(); this.riscos.limpar(); for (const e of this.extras) e.limpar();
+    if (this.mula) { this.mula.pararGestos(); this.mula.frear(); this.mostrarMula(false); }
+    const u = this.urubu; if (u) { u.pararGestos(); u.calar(); u.parar(); u.esperas = []; u.resmungo = 0; u.empoleirado = 0; u.inquietude = 1; u.panico = 0; u.expressao('neutra'); u.olhar('visitante'); u.por({ x: -6, y: 0, gira: 0 }); }
+  }
 
   /* ---------- relógio ---------- */
   iniciar() { if (this.rodando) return; this.rodando = true; this._ant = performance.now(); this._raf = requestAnimationFrame(this._quadro); }

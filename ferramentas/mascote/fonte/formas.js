@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Superfícies por distância (SDF), extração da malha, cor por vértice
    com oclusão "assada" e tubos afunilados. Usadas por todos os
-   personagens do site (modelo-cabra.js, modelo-urubu.js, modelo-mula.js),
+   personagens do site (modelo-cabra.js, urubu/modelo.js, mula/modelo.js),
    para que todos tenham o mesmo acabamento.
    Este arquivo NÃO é carregado pelo site, só pelas ferramentas.
    ===================================================================== */

@@ -18,7 +18,7 @@ import { POSE, novaPose } from './ator.js';
 import { EXPRESSOES_URUBU } from './expressoes.js';
 import { GESTOS } from './gestos.js';
 import { locomover, FRENTE } from './locomocao.js';
-import { clamp, mix, suave, Mola } from '../comum/ritmo.js';
+import { clamp, mix, suave, curva, Mola } from '../comum/ritmo.js';
 
 const ROSTO = new Set(['supE', 'supD', 'infE', 'infD', 'inclE', 'inclD', 'sobE', 'sobD', 'sobIE', 'sobID', 'pupila', 'costura', 'olhoX', 'olhoY', 'bico']);
 const CANAIS_EXP = [...new Set(Object.values(EXPRESSOES_URUBU).flatMap((e) => Object.keys(e)))];
@@ -64,7 +64,7 @@ export class Animador {
   /* ================= ordens ================= */
   /** Coloca no lugar na hora, sem animar */
   por({ x = this.x, y = this.chao, gira = this.direcaoAlvo, noAr = false } = {}) {
-    this.x = x; this.y = y; if (!noAr) this.chao = y; this.vx = this.vy = 0; this.ordem = null; this.modo = noAr ? 'ar' : 'chao';
+    this.x = x; this.y = y; if (!noAr) this.chao = y; this.vx = this.vy = 0; this.ordem = null; this._altura = null; this.modo = noAr ? 'ar' : 'chao';
     this.direcao.por(gira); this.direcaoAlvo = gira; this.peso.voar.por(noAr ? 1 : 0); this.peso.asas.por(noAr ? 1 : 0); this.peso.andar.por(0); this.peso.correr.por(0);
     this.pes.E.novo = this.pes.D.novo = true;
     return this;
@@ -112,6 +112,10 @@ export class Animador {
     await this.correrAte(this.x + lado * 1.5, { frear: false, vel: vel * 0.9 });
     return this.voarAte(ateX, this.y + sobe, { pousar: false, arco: 0.15, vel: vel * 1.05, impulso: false });
   }
+  /** Sobe ou desce sem voar: para surgir de trás de um cartão ou da beirada da janela */
+  mudarAltura(y, { dur = 0.34, passa = true } = {}) { return new Promise((fim) => { this._altura?.fim(false); this._altura = { de: this.y, para: y, t: 0, dur, passa, fim }; }); }
+  /** Mexe o bico sem dizer nada que se entenda, por `seg` segundos */
+  resmungar(seg = 1.5) { this.resmungo = seg; return this; }
   parar() { this._cancelarOrdem(); return this; }
   _cancelarOrdem() { const o = this.ordem; this.ordem = null; if (o) o.fim(false); }
   esperar(seg) { return new Promise((ok) => this.esperas.push({ ate: this.t + seg, ok })); }
@@ -138,6 +142,7 @@ export class Animador {
     this.t += dt;
     const p = Object.assign(this.pose, POSE);
     locomover(this, p, dt);
+    this._subir(dt);
     this._expressao(p, dt);
     this._vida(p, dt);
     this._fala(p, dt);
@@ -146,6 +151,12 @@ export class Animador {
     p.x += this.x; p.y += this.y; p.z += this.z; p.gira += this.direcao.v;
     this.ator.aplicar(p, dt);
     if (this.esperas.length) { const prontas = this.esperas.filter((e) => e.ate <= this.t); if (prontas.length) { this.esperas = this.esperas.filter((e) => e.ate > this.t); for (const e of prontas) e.ok(); } }
+  }
+
+  _subir(dt) {
+    const s = this._altura; if (!s) return;
+    s.t += dt; const u = clamp(s.t / s.dur, 0, 1); this.y = this.chao = mix(s.de, s.para, s.passa ? curva.passa(u) : curva.vaivem(u));
+    if (u >= 1) { this.y = this.chao = s.para; this._altura = null; s.fim(true); }
   }
 
   _expressao(p, dt) {
@@ -192,7 +203,9 @@ export class Animador {
   }
 
   _fala(p, dt) {
-    const f = this.fala; f.mudo -= dt; if (f.mudo < 0) { f.alvo = 0; if (f.mudo < -0.5) f.ativo = false; }
+    const f = this.fala;
+    if (this.resmungo > 0) { this.resmungo -= dt; if (!f.ativo || f.mudo < 0.02) this.letra('eaoi ur,'[Math.floor(this.rnd() * 8)]); }
+    f.mudo -= dt; if (f.mudo < 0) { f.alvo = 0; if (f.mudo < -0.5) f.ativo = false; }
     const a = f.abre.ir(f.alvo, dt);
     f.acento *= Math.exp(-7 * dt); const ac = f.ma.ir(f.acento, dt);
     if (Math.abs(a) < 0.001 && ac < 0.001) return;

@@ -63,6 +63,7 @@ export class PenasSoltas {
       if (mexeu) { m.instanceMatrix.needsUpdate = true; dobra.needsUpdate = true; }
     }
   }
+  limpar() { _m.makeScale(0, 0, 0); for (const { m, lista } of Object.values(this.lotes)) { lista.forEach((a, i) => { a.viva = false; m.setMatrixAt(i, _m); }); m.instanceMatrix.needsUpdate = true; } this.vivas = 0; }
   liberar() { for (const { m } of Object.values(this.lotes)) { m.geometry.dispose(); m.dispose(); } this.material.dispose(); }
 }
 
@@ -100,6 +101,7 @@ class Lote {
   nova() { const i = this.prox; this.prox = (i + 1) % this.max; const a = this.lista[i]; a.viva = true; a.t = 0; return a; }
   gravar(i, x, y, z, tam, alfa, giro, sem, alonga, cor) { this.lugar.setXYZW(i, x, y, z, tam); this.dados.setXYZW(i, alfa, giro, sem, alonga); if (cor) this.cor.setXYZ(i, cor.r, cor.g, cor.b); }
   fim() { this.malha.visible = this.vivas > 0; if (this.vivas > 0) { this.lugar.needsUpdate = this.dados.needsUpdate = this.cor.needsUpdate = true; } }
+  limpar() { for (const a of this.lista) a.viva = false; this.vivas = 0; this.malha.visible = false; }
   liberar() { this.malha.geometry.dispose(); this.mat.dispose(); }
 }
 

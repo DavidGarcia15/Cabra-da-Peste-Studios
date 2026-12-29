@@ -112,6 +112,35 @@ export function materialPena({ brilhoBorda = 0.55 } = {}) {
 const PERFIL_DO_GRUPO = { primaria: 'remige', secundaria: 'remige', cauda: 'remige', topete: 'remige' };
 const EIXO_X = new THREE.Vector3(1, 0, 0), EIXO_Y = new THREE.Vector3(0, 1, 0), EIXO_Z = new THREE.Vector3(0, 0, 1);
 
+/* ---------------------------------------------------------------------
+   A lista de penas viaja dentro do GLB num formato curto: nomes em
+   índices e números em 16 bits (texto base64). Abrir é instantâneo e o
+   arquivo fica uns 90 KB menor.
+   --------------------------------------------------------------------- */
+const LISTAS = { osso: 1, grupo: 1, lado: 1 };
+const CAMPOS = [['pos', 3, 8000], ['q', 4, 32000], ['pos2', 3, 8000], ['q2', 4, 32000], ['comp', 1, 16000], ['larg', 1, 16000], ['curva', 1, 16000], ['curva2', 1, 16000], ['firme', 1, 30000], ['tom', 1, 16000], ['arrepia', 1, 16000], ['frio', 1, 16000], ['leque', 1, 16000], ['abre', 1, 16000]];
+const VAZIO = -32768;
+export function empacotarPenas(penas) {
+  const nomes = { osso: [], grupo: [], lado: [] }, n = Object.keys(LISTAS).length + CAMPOS.reduce((s, c) => s + c[1], 0), d = new Int16Array(penas.length * n).fill(VAZIO); let k = 0;
+  for (const p of penas) {
+    for (const l in LISTAS) { let i = -1; if (p[l] !== undefined) { i = nomes[l].indexOf(p[l]); if (i < 0) i = nomes[l].push(p[l]) - 1; } d[k++] = i; }
+    for (const [c, m, esc] of CAMPOS) for (let j = 0; j < m; j++) { const v = p[c] === undefined ? undefined : m > 1 ? p[c][j] : p[c]; if (v !== undefined) { const x = Math.round(v * esc); if (Math.abs(x) > 32767) throw new Error(`pena fora da escala: ${c}`); d[k] = x; } k++; }
+  }
+  const b = new Uint8Array(d.buffer); let t = ''; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]);
+  return { v: 1, total: penas.length, nomes, dados: btoa(t) };
+}
+export function abrirPenas(pacote) {
+  if (Array.isArray(pacote)) return pacote;
+  const t = atob(pacote.dados), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+  const d = new Int16Array(b.buffer), penas = []; let k = 0;
+  for (let i = 0; i < pacote.total; i++) {
+    const p = {}; for (const l in LISTAS) { const j = d[k++]; if (j >= 0) p[l] = pacote.nomes[l][j]; }
+    for (const [c, m, esc] of CAMPOS) { if (d[k] !== VAZIO) p[c] = m > 1 ? Array.from({ length: m }, (_, j) => d[k + j] / esc) : d[k] / esc; k += m; }
+    penas.push(p);
+  }
+  return penas;
+}
+
 /* =====================================================================
    PLUMAGEM: desenha todas as penas em duas chamadas e cuida do estado
    de cada uma (presente, torta, eriçada).
