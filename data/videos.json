@@ -60,21 +60,6 @@
       }
     },
     {
-      "id": "trailer-oficial-terra-de-brasa",
-      "titulo": "Trailer oficial — Terra de Brasa",
-      "descricao": "Conheça Terra de Brasa: um mundo aberto no sertão nordestino de 1929.",
-      "categoria": "trailers",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "https://vt.tiktok.com/ZSsxgVLho/",
-      "miniatura": "assets/images/trailer_terra_de_brasa.jpg",
-      "duracao": "",
-      "data": "",
-      "proporcao": "9:16",
-      "ordem": 2,
-      "destaque": false
-    },
-    {
       "id": "campanha-inicial-feira-terra-de-brasa",
       "titulo": "Tem uma feira INTEIRA funcionando dentro desse jogo",
       "descricao": "Todo sábado, as bancas de Vila Mulungu são montadas de manhã, vendem queijo, ervas, barro e palha, e desmontam depois do almoço. À noite, o sino toca e começa o forró.",
@@ -107,21 +92,6 @@
       }
     },
     {
-      "id": "fauna-e-flora-terra-de-brasa",
-      "titulo": "Fauna e Flora de Terra de Brasa",
-      "descricao": "Um olhar sobre os animais e a vegetação que dão vida à Caatinga.",
-      "categoria": "fauna-e-flora",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "https://vt.tiktok.com/ZSsxgqGLe/",
-      "miniatura": "assets/images/fauna_e_flora_terra_de_brasa.jpg",
-      "duracao": "",
-      "data": "",
-      "proporcao": "9:16",
-      "ordem": 3,
-      "destaque": false
-    },
-    {
       "id": "campanha-inicial-anomalias-terra-de-brasa",
       "titulo": "Isso não é um jogo de terror... mas olha o que acontece nessas casas",
       "descricao": "Casas fechadas, capela sem procissão e manifestações estranhas: redes que balançam sem vento, luzes que apagam e sombras no fim do corredor. Um passeio pelas anomalias do sertão.",
@@ -147,21 +117,6 @@
         "tituloShorts": "Isso não é um jogo de terror... mas olha o que acontece nessas casas",
         "descricaoShorts": "Casa fechada, capela sem procissão, cemitério que ninguém visita. Em Terra de Brasa, cada lugar abandonado tem um passado, e alguns ainda têm companhia: rede que balança sem vento, retrato que muda de lugar quando você olha para o outro lado, luz que apaga, sombra no fim do corredor.\n\nAs casas e as manifestações já funcionam no jogo. A Mula sem Cabeça, a Caipora, a Fulozinha e o Lobisomem estão em construção: os modelos existem, mas ainda não andam soltos pelo mapa.\n\nTerra de Brasa é um jogo independente de mundo aberto no sertão nordestino de 1929 e 1930, feito pela Cabra da Peste Studios. Ainda está em desenvolvimento. As cenas foram gravadas dentro do jogo.\n\nSite do estúdio: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/\nNão é Rockstar, mas tem cabra. 🐐"
       }
-    },
-    {
-      "id": "reportagem-humoristica-terra-de-brasa",
-      "titulo": "Plantão de Notícias do Sertão",
-      "descricao": "Uma reportagem nada convencional diretamente do universo de Terra de Brasa.",
-      "categoria": "noticias-do-sertao",
-      "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "https://vt.tiktok.com/ZSsxgoHR6/",
-      "miniatura": "assets/images/reportagem_humor_terra_de_brasa.jpg",
-      "duracao": "",
-      "data": "",
-      "proporcao": "9:16",
-      "ordem": 4,
-      "destaque": false
     },
     {
       "id": "campanha-inicial-rumores-e-volante-terra-de-brasa",
@@ -191,6 +146,51 @@
       }
     },
     {
+      "id": "trailer-oficial-terra-de-brasa",
+      "titulo": "Trailer oficial — Terra de Brasa",
+      "descricao": "Conheça Terra de Brasa: um mundo aberto no sertão nordestino de 1929.",
+      "categoria": "trailers",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsxgVLho/",
+      "miniatura": "assets/images/trailer_terra_de_brasa.jpg",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 6,
+      "destaque": false
+    },
+    {
+      "id": "fauna-e-flora-terra-de-brasa",
+      "titulo": "Fauna e Flora de Terra de Brasa",
+      "descricao": "Um olhar sobre os animais e a vegetação que dão vida à Caatinga.",
+      "categoria": "fauna-e-flora",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsxgqGLe/",
+      "miniatura": "assets/images/fauna_e_flora_terra_de_brasa.jpg",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 7,
+      "destaque": false
+    },
+    {
+      "id": "reportagem-humoristica-terra-de-brasa",
+      "titulo": "Plantão de Notícias do Sertão",
+      "descricao": "Uma reportagem nada convencional diretamente do universo de Terra de Brasa.",
+      "categoria": "noticias-do-sertao",
+      "jogo": "terra-de-brasa",
+      "arquivo": "",
+      "url": "https://vt.tiktok.com/ZSsxgoHR6/",
+      "miniatura": "assets/images/reportagem_humor_terra_de_brasa.jpg",
+      "duracao": "",
+      "data": "",
+      "proporcao": "9:16",
+      "ordem": 8,
+      "destaque": false
+    },
+    {
       "id": "humor-terra-de-brasa",
       "titulo": "Humor de Terra de Brasa",
       "descricao": "As situações inesperadas que só acontecem no sertão — ou nos bugs do jogo.",
@@ -202,7 +202,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 5,
+      "ordem": 9,
       "destaque": false
     },
     {
@@ -217,7 +217,7 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 6,
+      "ordem": 10,
       "destaque": false
     },
     {
@@ -232,7 +232,7 @@
       "duracao": "",
       "data": "2026-12-28",
       "proporcao": "9:16",
-      "ordem": 7,
+      "ordem": 11,
       "destaque": false
     }
   ]
