@@ -20,6 +20,8 @@ function segundos(t) {
 
 export function analisarVideo(video = {}) {
   if (video.reservado) return { tipo: 'reservado' };
+  const partes = [].concat(video.partes || []).filter(Boolean);
+  if (partes.length) return { tipo: 'partes', partes: partes.map((p) => caminho(p, PASTAS.videos)) };
   const arquivos = [].concat(video.arquivo || []).filter(Boolean);
   if (arquivos.length) return { tipo: 'arquivo', fontes: arquivos.map((a) => ({ src: caminho(a, PASTAS.videos), type: tipoMime(a), nome: a })) };
   const u = String(video.url || '').trim();

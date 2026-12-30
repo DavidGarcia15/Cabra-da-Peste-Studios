@@ -36,17 +36,28 @@
     {
       "id": "retorno-cabra-da-peste-novidades-terra-de-brasa-dezembro-2026",
       "titulo": "A Cabra da Peste voltou — e o sertão não ficou parado",
-      "descricao": "O urubu estava reclamando do sumiço dos desenvolvedores… até dar de cara com uma anomalia. Um vídeo com humor, suspense e novidades da evolução de Terra de Brasa. O jogo continua em desenvolvimento.",
+      "descricao": "O urubu estava reclamando do sumiço dos desenvolvedores… até dar de cara com uma anomalia. Um vídeo de retorno com humor, suspense e novidades de Terra de Brasa.",
       "categoria": "humor-e-bugs",
       "jogo": "terra-de-brasa",
-      "arquivo": "",
-      "url": "https://vt.tiktok.com/ZStrLWW8q/",
-      "miniatura": "",
-      "duracao": "",
+      "partes": [
+        "assets/videos/partes/retorno/parte-01.bin",
+        "assets/videos/partes/retorno/parte-02.bin",
+        "assets/videos/partes/retorno/parte-03.bin",
+        "assets/videos/partes/retorno/parte-04.bin"
+      ],
+      "url": "",
+      "miniatura": "assets/videos/thumbnails/retorno-novidades.jpg",
+      "duracao": "45 s",
       "data": "2026-12-29",
       "proporcao": "9:16",
       "ordem": 1,
-      "destaque": true
+      "destaque": true,
+      "publicacao": {
+        "legenda": "O urubu tava certo: a gente sumiu. Mas o sertão não ficou parado. 🐐🔥\nTerra de Brasa continua em desenvolvimento, e tem muita história nova sendo escrita.\nNão é Rockstar, mas tem cabra.\n\n#TerraDeBrasa #CabraDaPesteStudios #JogoBrasileiro #GameDev #IndieGame #Nordeste #Sertão #Folclore",
+        "comentarioFixado": "Qual lenda do sertão vocês querem encontrar no jogo?",
+        "tituloShorts": "Terra de Brasa voltou — e o sertão não ficou parado",
+        "descricaoShorts": "O urubu estava reclamando do sumiço dos desenvolvedores… até encontrar uma anomalia. Veja as novidades de Terra de Brasa, jogo independente ambientado no sertão nordestino de 1929 e 1930. Ainda em desenvolvimento.\n\nNão é Rockstar, mas tem cabra. 🐐"
+      }
     },
     {
       "id": "trailer-oficial-terra-de-brasa",
@@ -60,7 +71,40 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 2
+      "ordem": 2,
+      "destaque": false
+    },
+    {
+      "id": "campanha-inicial-feira-terra-de-brasa",
+      "titulo": "Tem uma feira INTEIRA funcionando dentro desse jogo",
+      "descricao": "Todo sábado, as bancas de Vila Mulungu são montadas de manhã, vendem queijo, ervas, barro e palha, e desmontam depois do almoço. À noite, o sino toca e começa o forró.",
+      "categoria": "gameplay",
+      "jogo": "terra-de-brasa",
+      "partes": [
+        "assets/videos/partes/feira/parte-01.bin",
+        "assets/videos/partes/feira/parte-02.bin",
+        "assets/videos/partes/feira/parte-03.bin",
+        "assets/videos/partes/feira/parte-04.bin"
+      ],
+      "url": "",
+      "miniatura": "assets/videos/thumbnails/feira.png",
+      "duracao": "",
+      "data": "2026-12-30",
+      "proporcao": "9:16",
+      "ordem": 2,
+      "legendas": [
+        {
+          "arquivo": "assets/videos/legendas/feira-pt-BR.vtt",
+          "idioma": "pt-BR",
+          "rotulo": "Português"
+        }
+      ],
+      "publicacao": {
+        "legenda": "Fui comprar uma rapadura e perdi o sábado inteiro. 🧀🪗\nTem uma feira que arma, vende, desmonta e ainda acaba em forró dentro de Terra de Brasa, nosso jogo no sertão de 1929.\nVocê ia direto em qual banca?\n\n#TerraDeBrasa #CabraDaPesteStudios #JogoBrasileiro #GameDev #IndieGame #Nordeste #Sertão #Forró #FeiraLivre",
+        "comentarioFixado": "Qual banca não pode faltar nessa feira?",
+        "tituloShorts": "Tem uma feira INTEIRA funcionando dentro desse jogo brasileiro",
+        "descricaoShorts": "Todo sábado, às seis da manhã, as bancas sobem na praça de Vila Mulungu. Tem queijo, erva, barro e palha, tem gente gritando preço, e dá para comprar em réis. À uma da tarde desmonta tudo. Às seis toca o sino. Às sete tem forró.\n\nTerra de Brasa é um jogo independente de mundo aberto no sertão nordestino de 1929 e 1930, feito pela Cabra da Peste Studios. Ainda está em desenvolvimento. Todas as cenas foram gravadas dentro do jogo.\n\nSite do estúdio: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/\nNão é Rockstar, mas tem cabra. 🐐"
+      }
     },
     {
       "id": "fauna-e-flora-terra-de-brasa",
@@ -74,7 +118,35 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 3
+      "ordem": 3,
+      "destaque": false
+    },
+    {
+      "id": "campanha-inicial-anomalias-terra-de-brasa",
+      "titulo": "Isso não é um jogo de terror... mas olha o que acontece nessas casas",
+      "descricao": "Casas fechadas, capela sem procissão e manifestações estranhas: redes que balançam sem vento, luzes que apagam e sombras no fim do corredor. Um passeio pelas anomalias do sertão.",
+      "categoria": "gameplay",
+      "jogo": "terra-de-brasa",
+      "arquivo": "campanha-anomalias.mp4",
+      "url": "",
+      "miniatura": "assets/videos/thumbnails/anomalias.png",
+      "duracao": "",
+      "data": "2026-12-30",
+      "proporcao": "9:16",
+      "ordem": 3,
+      "legendas": [
+        {
+          "arquivo": "assets/videos/legendas/anomalias-pt-BR.vtt",
+          "idioma": "pt-BR",
+          "rotulo": "Português"
+        }
+      ],
+      "publicacao": {
+        "legenda": "Terra de Brasa não é um jogo de terror. Mas vai entrar numa casa dessas de noite para você ver. 👁️\nO que você faria se a rede começasse a balançar sozinha?\n\n#TerraDeBrasa #CabraDaPesteStudios #JogoBrasileiro #Assombração #Folclore #Nordeste #Sertão #GameDev #IndieGame",
+        "comentarioFixado": "Qual história de assombração a sua avó contava?",
+        "tituloShorts": "Isso não é um jogo de terror... mas olha o que acontece nessas casas",
+        "descricaoShorts": "Casa fechada, capela sem procissão, cemitério que ninguém visita. Em Terra de Brasa, cada lugar abandonado tem um passado, e alguns ainda têm companhia: rede que balança sem vento, retrato que muda de lugar quando você olha para o outro lado, luz que apaga, sombra no fim do corredor.\n\nAs casas e as manifestações já funcionam no jogo. A Mula sem Cabeça, a Caipora, a Fulozinha e o Lobisomem estão em construção: os modelos existem, mas ainda não andam soltos pelo mapa.\n\nTerra de Brasa é um jogo independente de mundo aberto no sertão nordestino de 1929 e 1930, feito pela Cabra da Peste Studios. Ainda está em desenvolvimento. As cenas foram gravadas dentro do jogo.\n\nSite do estúdio: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/\nNão é Rockstar, mas tem cabra. 🐐"
+      }
     },
     {
       "id": "reportagem-humoristica-terra-de-brasa",
@@ -88,7 +160,35 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 4
+      "ordem": 4,
+      "destaque": false
+    },
+    {
+      "id": "campanha-inicial-rumores-e-volante-terra-de-brasa",
+      "titulo": "Você pode estar sendo procurado... e nem saber",
+      "descricao": "Um crime vira conversa, a conversa chega ao posto e a volante sai para investigar. Em Terra de Brasa, reputação e reconhecimento não são a mesma coisa.",
+      "categoria": "gameplay",
+      "jogo": "terra-de-brasa",
+      "arquivo": "campanha-rumores-volante.mp4",
+      "url": "",
+      "miniatura": "assets/videos/thumbnails/rumores-volante.png",
+      "duracao": "",
+      "data": "2026-12-30",
+      "proporcao": "9:16",
+      "ordem": 4,
+      "legendas": [
+        {
+          "arquivo": "assets/videos/legendas/rumores-volante-pt-BR.vtt",
+          "idioma": "pt-BR",
+          "rotulo": "Português"
+        }
+      ],
+      "publicacao": {
+        "legenda": "Você botou o lenço no rosto e achou que ninguém ia saber. 🤫\nEm Terra de Brasa a notícia corre de boca em boca, muda no caminho, e uma hora chega em quem não devia.\nVocê ia de lenço ou de cara limpa?\n\n#TerraDeBrasa #CabraDaPesteStudios #JogoBrasileiro #GameDev #IndieGame #Nordeste #Sertão #Volante",
+        "comentarioFixado": "Se a volante perguntasse, você entregava ou ficava calado?",
+        "tituloShorts": "Você pode estar sendo procurado... e nem saber",
+        "descricaoShorts": "Um assalto na venda. Alguém viu. A notícia passa de morador em morador, perde pedaço, muda, e chega ao posto. A volante sai sem você receber aviso nenhum, vai até o povoado e pergunta quem viu.\n\nO que o povo acha de você é uma coisa. Saberem que foi você é outra: com o lenço no rosto, contam o crime mas não sabem o nome; de cara limpa, tem recompensa.\n\nTerra de Brasa é um jogo independente de mundo aberto no sertão nordestino de 1929 e 1930, feito pela Cabra da Peste Studios. Ainda está em desenvolvimento. Todas as cenas foram gravadas dentro do jogo.\n\nSite do estúdio: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/\nNão é Rockstar, mas tem cabra. 🐐"
+      }
     },
     {
       "id": "humor-terra-de-brasa",
@@ -102,7 +202,8 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 5
+      "ordem": 5,
+      "destaque": false
     },
     {
       "id": "trailer-onrico",
@@ -116,7 +217,8 @@
       "duracao": "",
       "data": "",
       "proporcao": "9:16",
-      "ordem": 6
+      "ordem": 6,
+      "destaque": false
     },
     {
       "id": "terra-de-brasa-antes-e-depois-dezembro-2026",
@@ -130,7 +232,8 @@
       "duracao": "",
       "data": "2026-12-28",
       "proporcao": "9:16",
-      "ordem": 7
+      "ordem": 7,
+      "destaque": false
     }
   ]
 }

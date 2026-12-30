@@ -63,6 +63,74 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
     return () => palco.replaceChildren();
   }
 
+  if (info.tipo === 'partes') {
+    let encerrado = false;
+    let endereco = '';
+    let el = null;
+    const controlador = new AbortController();
+    const carregando = aviso({
+      icone: 'film',
+      titulo: 'Preparando o vídeo',
+      texto: 'Carregando as partes do arquivo. A projeção começa logo em seguida.',
+    });
+    palco.appendChild(carregando);
+
+    (async () => {
+      try {
+        const partes = await Promise.all(info.partes.map(async (src) => {
+          const resposta = await fetch(src, { signal: controlador.signal });
+          if (!resposta.ok) throw new Error(`Falha ao carregar uma parte (HTTP ${resposta.status}).`);
+          return resposta.arrayBuffer();
+        }));
+        if (encerrado) return;
+        endereco = URL.createObjectURL(new Blob(partes, { type: 'video/mp4' }));
+        el = document.createElement('video');
+        el.controls = true;
+        el.playsInline = true;
+        el.preload = 'metadata';
+        el.setAttribute('aria-label', titulo);
+        const poster = miniaturaVideo(video, info);
+        if (poster) el.poster = poster;
+        el.src = endereco;
+        el.addEventListener('playing', () => avisarInicio(video, info.tipo), { once: true });
+        el.addEventListener('error', () => {
+          if (encerrado) return;
+          palco.replaceChildren(aviso({
+            cabra: true,
+            titulo: 'O vídeo não quis aparecer',
+            texto: 'As partes chegaram, mas o navegador não conseguiu montar a reprodução. Tente atualizar a página.',
+          }));
+        }, { once: true });
+        palco.replaceChildren(el);
+        if (autoplay) {
+          const p = el.play();
+          if (p && p.catch) p.catch(() => { /* os controles continuam disponíveis */ });
+        }
+      } catch (erro) {
+        if (encerrado || controlador.signal.aborted) return;
+        palco.replaceChildren(aviso({
+          cabra: true,
+          titulo: 'Não foi possível carregar o vídeo',
+          texto: 'Uma das partes não chegou corretamente. Tente novamente daqui a pouco.',
+          detalhe: erro && erro.message ? erro.message : '',
+        }));
+      }
+    })();
+
+    return () => {
+      encerrado = true;
+      controlador.abort();
+      if (el) {
+        el.pause();
+        el.removeAttribute('src');
+        el.load();
+        el.remove();
+      }
+      if (endereco) URL.revokeObjectURL(endereco);
+      palco.replaceChildren();
+    };
+  }
+
   if (info.tipo === 'arquivo') {
     const el = document.createElement('video');
     el.controls = true;
