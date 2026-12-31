@@ -192,7 +192,6 @@ function cardHTML(video, dados) {
       </button>
       <h3 class="card-video__titulo">${esc(video.titulo)}</h3>
       ${video.descricao ? `<p class="card-video__desc">${esc(video.descricao)}</p>` : ''}
-      ${video.publicacao ? `<div class="card-video__acoes"><button class="botao botao--fantasma botao--pequeno" type="button" data-kit-postagem="${esc(video.id)}">Copiar material de postagem</button></div>` : ''}
     </article>`;
 }
 
@@ -270,23 +269,6 @@ export function iniciarSecaoVideos(secao, { dados, site, jogo = '', limite = 6, 
     });
   }
   elGrade.addEventListener('click', async (ev) => {
-    const kit = ev.target.closest('[data-kit-postagem]');
-    if (kit) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const video = todos.find((x) => x.id === kit.dataset.kitPostagem);
-      const p = video && video.publicacao;
-      if (!p) return;
-      const texto = [
-        p.legenda ? `LEGENDA PARA TIKTOK / REELS\n${p.legenda}` : '',
-        p.comentarioFixado ? `COMENTÁRIO PARA FIXAR\n${p.comentarioFixado}` : '',
-        p.tituloShorts ? `TÍTULO PARA YOUTUBE SHORTS\n${p.tituloShorts}` : '',
-        p.descricaoShorts ? `DESCRIÇÃO PARA YOUTUBE SHORTS\n${p.descricaoShorts}` : '',
-      ].filter(Boolean).join('\n\n');
-      const ok = await copiar(texto);
-      mostrarToast(ok ? 'Material de postagem copiado.' : 'Não foi possível copiar o material.');
-      return;
-    }
     const b = ev.target.closest('[data-video]');
     if (!b) return;
     const v = todos.find((x) => x.id === b.dataset.video);
