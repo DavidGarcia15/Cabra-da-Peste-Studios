@@ -1,7 +1,7 @@
 /* =====================================================================
    DIÁRIO — lista com filtros (noticias/) e publicação (noticias/?id=...).
    ===================================================================== */
-import { $, esc, ordenar } from '../nucleo/dom.js';
+import { $, esc, ordenar, copiar } from '../nucleo/dom.js';
 import { url } from '../nucleo/config.js';
 import { carregarJSON, mostrarErro } from '../nucleo/dados.js';
 import { icone } from '../nucleo/icones.js';
@@ -9,6 +9,7 @@ import { normalizarNoticias, cardNoticiaHTML, urlNoticia, metaHTML, imagemNotici
 import { normalizarVideos } from '../componentes/videos.js';
 import { montarPlayer } from '../componentes/player.js';
 import { observarRevelar, escalonar } from '../componentes/revelar.js';
+import { mostrarToast } from '../componentes/toast.js';
 
 const tentar = (p) => p.then((v) => ({ ok: true, v }), (e) => ({ ok: false, e }));
 
@@ -97,6 +98,9 @@ async function artigo(alvo, post, { lista, dados, jogos, site, id }) {
       ${post.resumo ? `<p class="artigo__resumo">${esc(post.resumo)}</p>` : ''}
       <div class="artigo__capa">${imagemNoticiaHTML(post)}</div>
       <div class="artigo__corpo prosa" data-corpo><p class="carregando">Consultando os sábios do sertão…</p></div>
+      <div class="artigo__compartilhar">
+        <button class="botao botao--fantasma botao--pequeno" type="button" data-copiar>${icone('link')}Copiar link da publicação</button>
+      </div>
       <div class="artigo__assinatura">
         <img src="${url('assets/mascote/renders/cabra-piscando-p.webp')}" alt="" width="320" height="400" loading="lazy">
         <p>Revisado pela cabra. Aprovado com ressalvas.</p>
@@ -107,6 +111,11 @@ async function artigo(alvo, post, { lista, dados, jogos, site, id }) {
       </nav>` : ''}
     </article>`;
   protegerImagensNoticia(alvo);
+  $('[data-copiar]', alvo).addEventListener('click', async () => {
+    const ok = await copiar(location.href);
+    mostrarToast(ok ? 'Link copiado. Notícia boa a gente espalha.' : 'Não foi possível copiar o link.');
+  });
+
   const corpo = $('[data-corpo]', alvo);
   try {
     corpo.innerHTML = await corpoNoticia(post);
