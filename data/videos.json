@@ -57,7 +57,13 @@
         "comentarioFixado": "Qual lenda do sertão vocês querem encontrar no jogo?",
         "tituloShorts": "Terra de Brasa voltou — e o sertão não ficou parado",
         "descricaoShorts": "O urubu estava reclamando do sumiço dos desenvolvedores… até encontrar uma anomalia. Veja as novidades de Terra de Brasa, jogo independente ambientado no sertão nordestino de 1929 e 1930. Ainda em desenvolvimento.\n\nNão é Rockstar, mas tem cabra. 🐐"
-      }
+      },
+      "alternativas": [
+        {
+          "nome": "Instagram",
+          "url": "https://www.instagram.com/reel/DhjGyzDBK85/"
+        }
+      ]
     },
     {
       "id": "campanha-inicial-feira-terra-de-brasa",
@@ -89,7 +95,13 @@
         "comentarioFixado": "Qual banca não pode faltar nessa feira?",
         "tituloShorts": "Tem uma feira INTEIRA funcionando dentro desse jogo brasileiro",
         "descricaoShorts": "Todo sábado, às seis da manhã, as bancas sobem na praça de Vila Mulungu. Tem queijo, erva, barro e palha, tem gente gritando preço, e dá para comprar em réis. À uma da tarde desmonta tudo. Às seis toca o sino. Às sete tem forró.\n\nTerra de Brasa é um jogo independente de mundo aberto no sertão nordestino de 1929 e 1930, feito pela Cabra da Peste Studios. Ainda está em desenvolvimento. Todas as cenas foram gravadas dentro do jogo.\n\nSite do estúdio: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/\nNão é Rockstar, mas tem cabra. 🐐"
-      }
+      },
+      "alternativas": [
+        {
+          "nome": "Instagram",
+          "url": "https://www.instagram.com/reel/Dhllle1By5Q/"
+        }
+      ]
     },
     {
       "id": "campanha-inicial-anomalias-terra-de-brasa",
