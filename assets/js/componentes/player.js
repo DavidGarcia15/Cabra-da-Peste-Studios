@@ -30,6 +30,23 @@ export function avisoReservado(video) {
 /* avisa o resto do site que um vídeo começou (o urubu reage aos que falam dele) */
 const avisarInicio = (video, tipo) => document.dispatchEvent(new CustomEvent('video:tocou', { detail: { id: video.id, tipo } }));
 
+function adicionarAlternativas(palco, video) {
+  const alternativas = (video.alternativas || []).filter((a) => a && a.url);
+  if (!alternativas.length) return;
+  const area = document.createElement('div');
+  area.style.cssText = 'display:flex;flex-wrap:wrap;gap:.65rem;justify-content:center;padding:1rem;';
+  alternativas.forEach((a) => {
+    const link = document.createElement('a');
+    link.href = a.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `Assistir também no ${a.nome || 'Instagram'} ↗`;
+    link.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:.75rem 1.1rem;border:1px solid currentColor;border-radius:999px;color:inherit;font-weight:700;text-decoration:none;';
+    area.appendChild(link);
+  });
+  palco.appendChild(area);
+}
+
 export function montarPlayer(palco, video, { autoplay = true } = {}) {
   palco.replaceChildren();
   const info = analisarVideo(video);
@@ -59,6 +76,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
     link.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;padding:.85rem 1.25rem;border-radius:999px;background:var(--cor-destaque, #c58b45);color:#17130f;font-weight:700;text-decoration:none;max-width:100%;';
     painel.appendChild(link);
     palco.appendChild(painel);
+    adicionarAlternativas(palco, video);
     avisarInicio(video, info.tipo);
     return () => palco.replaceChildren();
   }
@@ -102,6 +120,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
           }));
         }, { once: true });
         palco.replaceChildren(el);
+        adicionarAlternativas(palco, video);
         if (autoplay) {
           const p = el.play();
           if (p && p.catch) p.catch(() => { /* os controles continuam disponíveis */ });
@@ -170,6 +189,7 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
     el.addEventListener('error', () => falhou(info.fontes[info.fontes.length - 1].nome));
     el.addEventListener('playing', () => avisarInicio(video, info.tipo), { once: true });
     palco.appendChild(el);
+    adicionarAlternativas(palco, video);
     if (autoplay) {
       const p = el.play();
       if (p && p.catch) p.catch(() => { /* o navegador pediu um clique — os controles ficam visíveis */ });
@@ -188,5 +208,6 @@ export function montarPlayer(palco, video, { autoplay = true } = {}) {
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   if (autoplay) iframe.addEventListener('load', () => { if (iframe.src !== 'about:blank') avisarInicio(video, info.tipo); }, { once: true });
   palco.appendChild(iframe);
+  adicionarAlternativas(palco, video);
   return () => { iframe.src = 'about:blank'; palco.replaceChildren(); };
 }
