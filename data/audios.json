@@ -1,0 +1,86 @@
+{
+  "_ajuda": "Amostras de ambiente e efeitos sonoros presentes nos arquivos de áudio de Terra de Brasa. Os controles não iniciam automaticamente.",
+  "audios": [
+    {
+      "id": "tdb-amb-amanhecer",
+      "titulo": "Amanhecer",
+      "descricao": "Camada sonora de pássaros e da paisagem da manhã.",
+      "categoria": "Ambiente",
+      "arquivo": "assets/audio/terra-de-brasa/amb-amanhecer.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 1
+    },
+    {
+      "id": "tdb-amb-chuva",
+      "titulo": "Chuva",
+      "descricao": "Som ambiente usado para representar a chuva no sertão.",
+      "categoria": "Ambiente",
+      "arquivo": "assets/audio/terra-de-brasa/amb-chuva.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 2
+    },
+    {
+      "id": "tdb-amb-cigarras",
+      "titulo": "Cigarras",
+      "descricao": "Cigarras compondo a paisagem sonora durante o dia.",
+      "categoria": "Ambiente",
+      "arquivo": "assets/audio/terra-de-brasa/amb-cigarras.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 3
+    },
+    {
+      "id": "tdb-amb-grilos",
+      "titulo": "Grilos",
+      "descricao": "Grilos na paisagem sonora do período noturno.",
+      "categoria": "Ambiente",
+      "arquivo": "assets/audio/terra-de-brasa/amb-grilos.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 4
+    },
+    {
+      "id": "tdb-amb-vento",
+      "titulo": "Vento",
+      "descricao": "Camada de vento que acompanha o ambiente.",
+      "categoria": "Ambiente",
+      "arquivo": "assets/audio/terra-de-brasa/amb-vento.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 5
+    },
+    {
+      "id": "tdb-efeito-relincho",
+      "titulo": "Relincho",
+      "descricao": "Efeito sonoro de cavalo usado no projeto.",
+      "categoria": "Efeito sonoro",
+      "arquivo": "assets/audio/terra-de-brasa/relincho.ogg",
+      "jogo": "terra-de-brasa",
+      "ordem": 6
+    },
+    {
+      "id": "tdb-passo-madeira",
+      "titulo": "Passos na madeira",
+      "descricao": "Uma amostra de passos sobre uma superfície de madeira.",
+      "categoria": "Efeito sonoro",
+      "arquivo": "assets/audio/terra-de-brasa/passos-madeira.wav",
+      "jogo": "terra-de-brasa",
+      "ordem": 7
+    },
+    {
+      "id": "tdb-passo-pedra",
+      "titulo": "Passos na pedra",
+      "descricao": "Uma amostra de passos sobre pedra.",
+      "categoria": "Efeito sonoro",
+      "arquivo": "assets/audio/terra-de-brasa/passos-pedra.wav",
+      "jogo": "terra-de-brasa",
+      "ordem": 8
+    },
+    {
+      "id": "tdb-passo-seco",
+      "titulo": "Passos no chão seco",
+      "descricao": "Uma amostra de passos sobre o chão seco do sertão.",
+      "categoria": "Efeito sonoro",
+      "arquivo": "assets/audio/terra-de-brasa/passos-chao-seco.wav",
+      "jogo": "terra-de-brasa",
+      "ordem": 9
+    }
+  ]
+}

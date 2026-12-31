@@ -158,6 +158,20 @@
       }
     },
     {
+      "id": "teaser-sertao-terra-de-brasa",
+      "titulo": "Teaser — Terra de Brasa",
+      "descricao": "Um pequeno recorte do sertão e da atmosfera do jogo, extraído do projeto.",
+      "categoria": "trailers",
+      "jogo": "terra-de-brasa",
+      "arquivo": "assets/videos/teaser-sertao.mp4",
+      "url": "",
+      "miniatura": "",
+      "duracao": "",
+      "proporcao": "16:9",
+      "ordem": 5,
+      "destaque": false
+    },
+    {
       "id": "trailer-oficial-terra-de-brasa",
       "titulo": "Trailer oficial — Terra de Brasa",
       "descricao": "Conheça Terra de Brasa: um mundo aberto no sertão nordestino de 1929.",

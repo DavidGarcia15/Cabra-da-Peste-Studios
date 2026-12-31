@@ -25,7 +25,7 @@ function definirMeta(jogo) {
 export async function iniciar({ site }) {
   const main = $('#conteudo');
   const id = document.body.dataset.jogo || new URLSearchParams(location.search).get('id') || '';
-  const [rJogos, rVideos, rGaleria, rNoticias] = await Promise.all(['jogos', 'videos', 'galeria', 'noticias'].map((n) => tentar(carregarJSON(n))));
+  const [rJogos, rVideos, rGaleria, rNoticias, rAudios] = await Promise.all(['jogos', 'videos', 'galeria', 'noticias', 'audios'].map((n) => tentar(carregarJSON(n))));
   if (!rJogos.ok) { mostrarErro(main, rJogos.e); return; }
   const jogos = ordenar(rJogos.v.jogos || []);
   const jogo = jogos.find((j) => j.id === id);
@@ -51,6 +51,28 @@ export async function iniciar({ site }) {
   const capa = capaJogo(jogo);
   const trailer = rVideos.ok ? trailerDoJogo(jogo, rVideos.v, site) : null;
   const noticias = rNoticias.ok ? normalizarNoticias(rNoticias.v, site).filter((p) => p.projeto === jogo.id).slice(0, 3) : [];
+  const audios = rAudios.ok ? ordenar(rAudios.v.audios || []).filter((a) => a.jogo === jogo.id) : [];
+  const secaoAudiosHTML = audios.length ? `
+    <section class="secao secao--escura secao-audios" id="audios-jogo" aria-labelledby="audios-jogo-titulo">
+      <div class="container">
+        <header class="secao__cabeca revelar">
+          <p class="kicker">Paisagem sonora</p>
+          <h2 class="titulo-secao" id="audios-jogo-titulo">Ouça o sertão</h2>
+          <p class="secao__humor voz">Amostras de ambiente e efeitos sonoros presentes em Terra de Brasa.</p>
+        </header>
+        <div class="grade-audios">
+          ${audios.map((a) => `
+            <article class="audio-cartao revelar">
+              <div>
+                <p class="audio-cartao__categoria">${esc(a.categoria || 'Som do jogo')}</p>
+                <h3 class="audio-cartao__titulo">${esc(a.titulo)}</h3>
+                <p class="audio-cartao__descricao">${esc(a.descricao || '')}</p>
+              </div>
+              <audio controls preload="none" src="${url(a.arquivo)}" aria-label="Ouvir ${esc(a.titulo)}"></audio>
+            </article>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
   const paragrafos = [].concat(jogo.descricao || jogo.resumo || []).filter(Boolean);
 
   main.innerHTML = `
@@ -114,6 +136,8 @@ export async function iniciar({ site }) {
         <div class="mais" data-galeria-mais></div>
       </div>
     </section>
+
+    ${secaoAudiosHTML}
 
     <section class="secao secao--areia borda-rasgada" aria-labelledby="diario-jogo-titulo" data-cabra-fala="noticias">
       <div class="container">

@@ -80,6 +80,36 @@
       "jogo": "terra-de-brasa",
       "proporcao": "16:9",
       "ordem": 8
+    },
+    {
+      "id": "terra-brasa-09",
+      "arquivo": "terra-de-brasa/casas-povoados-fora-antes-depois.jpg",
+      "legenda": "Casas dos povoados — por fora",
+      "alt": "Comparação das fachadas de casas e construções de Terra de Brasa antes e depois do tratamento visual.",
+      "miniatura": "",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 9
+    },
+    {
+      "id": "terra-brasa-10",
+      "arquivo": "terra-de-brasa/casas-povoados-dentro-antes-depois.jpg",
+      "legenda": "Casas dos povoados — por dentro",
+      "alt": "Comparação dos interiores das casas, da venda e da igreja de Terra de Brasa antes e depois do detalhamento.",
+      "miniatura": "",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 10
+    },
+    {
+      "id": "terra-brasa-11",
+      "arquivo": "terra-de-brasa/povoados-noite.jpg",
+      "legenda": "Povoados à noite",
+      "alt": "Cenas noturnas de Terra de Brasa: cemitério, acampamento, casas iluminadas, coreto, venda e igreja.",
+      "miniatura": "",
+      "jogo": "terra-de-brasa",
+      "proporcao": "16:9",
+      "ordem": 11
     }
   ]
 }
