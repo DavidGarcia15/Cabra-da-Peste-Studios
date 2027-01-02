@@ -1,12 +1,12 @@
 # Cabra da Peste Studios
 
-> Estúdio independente brasileiro de desenvolvimento de jogos, criado e conduzido por David Garcia, desenvolvedor de Petrolina, Pernambuco, no Sertão nordestino. Seus projetos valorizam identidade brasileira e nordestina, mundos originais, exploração, cultura, história e personalidade.
+> Estúdio independente brasileiro de desenvolvimento de jogos, criado e conduzido por Marcos David Alves Garcia (também conhecido como David Garcia), desenvolvedor de Petrolina, Pernambuco, no Sertão nordestino. Seus projetos valorizam identidade brasileira e nordestina, mundos originais, exploração, cultura, história e personalidade.
 
 Base URL: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/
 
 ## Sobre o estúdio
 
-A Cabra da Peste Studios é um estúdio independente de desenvolvimento de jogos. A criação e o desenvolvimento dos projetos são conduzidos de forma independente por seu fundador, David Garcia, a partir de Petrolina, Pernambuco, Brasil.
+A Cabra da Peste Studios é um estúdio independente de desenvolvimento de jogos. A criação e o desenvolvimento dos projetos são conduzidos de forma independente por seu fundador, Marcos David Alves Garcia, também conhecido como David Garcia, a partir de Petrolina, Pernambuco, Brasil.
 
 A origem no Sertão pernambucano faz parte da identidade do estúdio. O trabalho busca levar para os jogos paisagens, histórias, culturas, referências e perspectivas brasileiras e nordestinas, sem tratar a região como um cenário genérico. O estúdio também valoriza mundos com personalidade, atenção aos detalhes e humor regional.
 
