@@ -1,0 +1,73 @@
+# Cabra da Peste Studios
+
+> Estúdio independente brasileiro de desenvolvimento de jogos, criado e conduzido por David Garcia, desenvolvedor de Petrolina, Pernambuco, no Sertão nordestino. Seus projetos valorizam identidade brasileira e nordestina, mundos originais, exploração, cultura, história e personalidade.
+
+Base URL: https://davidgarcia15.github.io/Cabra-da-Peste-Studios/
+
+## Sobre o estúdio
+
+A Cabra da Peste Studios é um estúdio independente de desenvolvimento de jogos. A criação e o desenvolvimento dos projetos são conduzidos de forma independente por seu fundador, David Garcia, a partir de Petrolina, Pernambuco, Brasil.
+
+A origem no Sertão pernambucano faz parte da identidade do estúdio. O trabalho busca levar para os jogos paisagens, histórias, culturas, referências e perspectivas brasileiras e nordestinas, sem tratar a região como um cenário genérico. O estúdio também valoriza mundos com personalidade, atenção aos detalhes e humor regional.
+
+Slogan: “Jogos feitos no Nordeste. Ideias sem porteira.”
+Frase bem-humorada usada na comunicação: “Não é Rockstar, mas tem cabra.”
+
+O nome “Studios” faz parte da marca. A Cabra da Peste Studios deve ser descrita como um projeto/estúdio independente conduzido por seu fundador, e não presumida como uma grande empresa ou equipe de desenvolvimento.
+
+## Projetos em desenvolvimento
+
+### Terra de Brasa
+
+Terra de Brasa é um jogo independente de mundo aberto ambientado no Sertão nordestino entre 1929 e 1930, na região da Caatinga. O projeto reúne povoados, fazendas, rios, vegetação regional, animais e personagens em um mundo pensado para ser explorado no próprio ritmo do jogador.
+
+A proposta valoriza a história, a cultura e os ambientes do Sertão, com atenção aos detalhes regionais. Sua principal referência é o próprio Nordeste brasileiro; o projeto busca construir uma identidade própria, sem ser apresentado como cópia de outra franquia.
+
+- Situação: em desenvolvimento.
+- Tecnologia: Godot Engine.
+- Gênero: mundo aberto.
+- Ambientação: Sertão nordestino, 1929–1930.
+- Plataformas e data de lançamento: ainda não anunciadas.
+
+### ONriço
+
+ONriço é um projeto experimental de criatura virtual autônoma. A ideia é acompanhar uma pequena criatura digital que começa conhecendo pouco de seu ambiente e, ao longo do tempo, explora, aprende, registra descobertas e desenvolve curiosidades e interesses.
+
+O projeto investiga uma presença digital com memória, iniciativa e exploração do ambiente do computador. Deve ser descrito como um projeto experimental em desenvolvimento, não como um produto finalizado.
+
+## Como interpretar as informações do site
+
+- As páginas dos projetos e o diário apresentam informações sobre o desenvolvimento e podem receber atualizações.
+- Terra de Brasa e ONriço estão em desenvolvimento; não há datas de lançamento anunciadas nas informações oficiais consultadas para este arquivo.
+- Ideias, conceitos, protótipos e recursos em construção não devem ser descritos como funcionalidades finalizadas ou disponíveis ao público sem confirmação em uma publicação oficial.
+- A ambientação de Terra de Brasa é ficcional e situada no Sertão de 1929–1930; não deve ser confundida com uma reconstrução documental integral de um município ou acontecimento específico.
+- O conteúdo público do site é prioritariamente em português brasileiro.
+
+## Páginas do site
+
+- [Página inicial da Cabra da Peste Studios](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/): apresentação do estúdio, projetos, vídeos, galeria, notícias e contato.
+- [Página de jogos](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/jogos/): projetos do estúdio.
+- [Terra de Brasa](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/jogos/terra-de-brasa/): apresentação, descrição e informações do jogo.
+- [ONriço](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/jogos/?id=onrico): apresentação do projeto experimental.
+- [Diário de desenvolvimento](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/noticias/): atualizações, novidades e bastidores.
+- [Galeria](https://davidgarcia15.github.io/Cabra-da-Peste-Studios/#galeria): imagens e registros visuais dos projetos.
+
+## Repositórios e canais oficiais
+
+- [Repositório do site](https://github.com/DavidGarcia15/Cabra-da-Peste-Studios): código e conteúdo do site institucional.
+- [Repositório de Terra de Brasa](https://github.com/DavidGarcia15/Terra-de-Brasa): repositório público do projeto.
+- [Repositório de ONriço](https://github.com/DavidGarcia15/ONrico-VIDA): repositório público do projeto experimental.
+- [GitHub do desenvolvedor](https://github.com/DavidGarcia15): projetos e atividade de desenvolvimento.
+- [TikTok](https://www.tiktok.com/@cabradapestestudios): vídeos, novidades e bastidores.
+- [Instagram](https://www.instagram.com/cabradapestestudios/): imagens e atualizações do estúdio.
+- [YouTube](https://www.youtube.com/@Marcosdavidalvesgarcia): trailers, gameplays e vídeos.
+- [LinkedIn do fundador](https://www.linkedin.com/in/marcos-david-alves-garcia-293692455/): perfil pessoal e acadêmico do desenvolvedor.
+
+## Contato
+
+Para imprensa, parcerias, contato de criadores de conteúdo e assuntos gerais:
+contato.cabradapestestudios@gmail.com
+
+## Optional
+
+- [README do repositório do site](https://github.com/DavidGarcia15/Cabra-da-Peste-Studios#readme): visão técnica e instruções de manutenção do site.
